@@ -1265,6 +1265,8 @@ async fn room_index(client: &Client) -> RoomIndex {
             empty: false,
             preview: None,
             voice_started: None,
+            voice_status: None,
+            may_set_voice_status: false,
         });
     }
     result.sort_by(|a, b| {

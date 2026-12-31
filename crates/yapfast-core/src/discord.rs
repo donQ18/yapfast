@@ -1038,6 +1038,8 @@ fn dm_room(snapshot: &Snapshot, dm: &Conversation, premium: u8, me: &str) -> Cha
             })
         }),
         voice_started: None,
+        voice_status: None,
+        may_set_voice_status: false,
     }
 }
 
@@ -1164,6 +1166,16 @@ fn server_rooms(
                 person: None,
                 people: in_voice(snapshot, &channel.id),
                 voice_started: voice_started(snapshot, &channel.id),
+                voice_status: snapshot.voice_statuses.get(&channel.id).cloned(),
+                may_set_voice_status: server.may_set_voice_status(
+                    channel,
+                    me,
+                    &server.marks.roles,
+                    snapshot
+                        .voice
+                        .get(&channel.id)
+                        .is_some_and(|members| members.iter().any(|member| member.user_id == me)),
+                ),
                 ringing: vec![],
                 recipients: Vec::new(),
                 call_region: None,
@@ -1252,6 +1264,8 @@ fn server_rooms(
                 empty: false,
                 preview: None,
                 voice_started: None,
+                voice_status: None,
+                may_set_voice_status: false,
             }
         });
         channels.push(id);
@@ -1439,6 +1453,8 @@ fn thread_room(
         empty: false,
         preview: None,
         voice_started: None,
+        voice_status: None,
+        may_set_voice_status: false,
     }
 }
 

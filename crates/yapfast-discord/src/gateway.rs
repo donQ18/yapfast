@@ -571,7 +571,7 @@ impl Gateway {
     /// started, as the web client does when the server opens. Discord
     /// answers with CHANNEL_INFO, and says when one starts or ends with
     /// VOICE_CHANNEL_START_TIME_UPDATE. It asks for the channels' statuses
-    /// too, unused, as the web client always asks for both.
+    /// too, which change with VOICE_CHANNEL_STATUS_UPDATE.
     pub async fn request_channel_info(&mut self, guild_id: &str) -> Result<()> {
         self.send(
             REQUEST_CHANNEL_INFO,

@@ -80,6 +80,10 @@ pub struct Room {
     /// Who is in a voice channel, and since when (Unix seconds).
     pub people: Vec<VoicePerson>,
     pub started: Option<u64>,
+    /// What the voice channel says it's for now, or, in the call this
+    /// account is in, that it may say so; and whether it may set it.
+    pub says: Option<String>,
+    pub sets_status: bool,
     /// A voice channel with a chat of its own, which a button opens.
     pub chat: bool,
     /// A Discord DM's close button on its row, by its label: Close DM, or
@@ -97,6 +101,9 @@ impl Room {
         theme.spacing().channel_row_height.unwrap_or(ROW)
     }
 }
+
+/// The height of a voice channel's status, under its name.
+pub(super) const STATUS: f32 = 18.0;
 
 /// A row of the list.
 #[derive(Clone, Debug, PartialEq)]
@@ -190,6 +197,7 @@ impl SideRow {
             SideRow::Heading { .. } => theme.spacing().channel_heading_height.unwrap_or(HEADING),
             SideRow::Room(room) => {
                 room.row_height(theme)
+                    + if room.says.is_some() { STATUS } else { 0.0 }
                     + if room.people.is_empty() {
                         0.0
                     } else {
@@ -861,6 +869,11 @@ fn room_row(
             Vec::new()
         },
         started: room.voice_started.filter(|_| room.voice && !room.direct),
+        says: room.voice_status.clone().or_else(|| {
+            let inside = state.voice.active() && state.voice.room.as_deref() == Some(&*room.id);
+            (inside && room.may_set_voice_status).then(|| tr("Set a channel status").to_owned())
+        }),
+        sets_status: room.may_set_voice_status,
         chat: !room.direct && room.voice_chat(),
         close: (room.direct && room.network == Network::Discord).then_some(
             if room.person.is_some() {

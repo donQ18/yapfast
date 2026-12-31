@@ -1869,6 +1869,16 @@ impl Api {
         self.empty(self.request(method, &path)).await
     }
 
+    /// Sets a voice channel's status, or clears it with an empty one.
+    pub async fn set_voice_status(&self, channel: &str, status: &str) -> Result<()> {
+        let path = format!("/channels/{channel}/voice-status");
+        self.empty(with_json(
+            self.request(Method::PUT, &path),
+            &json!({"status": status}),
+        ))
+        .await
+    }
+
     /// Sets the nickname this account gives a friend, or clears it with an
     /// empty one.
     pub async fn set_friend_nickname(&self, user: &str, nickname: &str) -> Result<()> {

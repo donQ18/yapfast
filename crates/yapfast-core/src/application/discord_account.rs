@@ -478,7 +478,7 @@ impl Application {
         };
         let mut server = None;
         let text = match ask {
-            PersonAsk::LocalNickname => return vec![],
+            PersonAsk::LocalNickname | PersonAsk::VoiceStatus => return vec![],
             PersonAsk::Note => None,
             PersonAsk::Nickname => match friend {
                 Some(friend) => Some(friend.nickname.clone().unwrap_or_default()),
@@ -553,6 +553,12 @@ impl Application {
             PersonAsk::Call => {
                 self.state.person_dialog = None;
                 return self.call_person(user);
+            }
+            PersonAsk::VoiceStatus => {
+                let Some(room) = dialog.server.clone() else {
+                    return vec![];
+                };
+                DiscordCommand::SetVoiceStatus { room, status: text }
             }
             PersonAsk::LocalNickname => return vec![],
             PersonAsk::Note => DiscordCommand::SetNote { user, note: text },

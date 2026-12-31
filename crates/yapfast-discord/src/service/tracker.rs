@@ -152,6 +152,9 @@ pub(super) struct Tracker {
     /// seconds, by channel id; shared with snapshots while it stays the
     /// same.
     voice_started: Arc<HashMap<String, u64>>,
+    /// What each server voice channel says it's for now, by channel id;
+    /// shared as those are.
+    voice_statuses: Arc<HashMap<String, String>>,
     /// Who the call's voice server says is connected, while in a call.
     heard: Option<Heard>,
     /// The ongoing calls in DMs and group DMs, by channel id.
@@ -296,6 +299,7 @@ impl Tracker {
             voice: HashMap::new(),
             embedded_activities: HashSet::new(),
             voice_started: Arc::default(),
+            voice_statuses: Arc::default(),
             heard: None,
             calls: HashMap::new(),
             my_roles: HashMap::new(),
@@ -886,6 +890,12 @@ impl Tracker {
                 };
                 self.voice_start(id, start_time(&data["voice_start_time"]))
             }
+            Event::VoiceChannelStatusUpdate => {
+                let Some(id) = data["id"].as_str() else {
+                    return false;
+                };
+                self.voice_status(id, data["status"].as_str())
+            }
             // The answer to op 43, which lists each of the server's voice
             // channels, with a start time only while one is busy.
             // The answer is whole: a voice channel of the server it gives no
@@ -919,6 +929,11 @@ impl Tracker {
                 }
                 for (channel, started) in given {
                     changed |= self.voice_start(channel, Some(started));
+                }
+                for channel in data["channels"].as_array().into_iter().flatten() {
+                    if let Some(id) = channel["id"].as_str() {
+                        changed |= self.voice_status(id, channel["status"].as_str());
+                    }
                 }
                 changed
             }
@@ -1261,6 +1276,21 @@ impl Tracker {
         self.voice
             .get(&(guild.to_owned(), self.me.clone()))
             .is_some_and(|entry| !self.elsewhere(entry))
+    }
+
+    /// Notes a voice channel's status, or with none that it has none;
+    /// returns whether that changed.
+    fn voice_status(&mut self, channel: &str, status: Option<&str>) -> bool {
+        let status = status.map(str::trim).filter(|status| !status.is_empty());
+        if self.voice_statuses.get(channel).map(String::as_str) == status {
+            return false;
+        }
+        let map = Arc::make_mut(&mut self.voice_statuses);
+        match status {
+            Some(status) => map.insert(channel.to_owned(), status.to_owned()),
+            None => map.remove(channel),
+        };
+        true
     }
 
     /// Notes when a voice channel's session started, or with none that it
@@ -2577,6 +2607,7 @@ impl Tracker {
             friend_requests: people.friend_requests,
             voice,
             voice_started: self.voice_started.clone(),
+            voice_statuses: self.voice_statuses.clone(),
             listed: None,
             viewing: self.viewing.iter().chain(&self.beside).cloned().collect(),
             names: super::SharedNames::new(self.names.clone()),
@@ -2902,6 +2933,32 @@ mod tests {
                 .is_some_and(|icon| icon.contains("/icons/10/ghi.png"))
         );
         assert_eq!(server.voice_channels.len(), 2, "the channels stay");
+    }
+
+    #[test]
+    fn keeps_what_voice_channels_say_they_are_for() {
+        let ready = json!({
+            "user": {"id": "1"},
+            "guilds": [{"id": "10", "properties": {"name": "Test"}, "channels": [
+                {"id": "11", "name": "Lounge", "type": 2, "position": 0},
+                {"id": "12", "name": "Games", "type": 2, "position": 1},
+            ]}],
+        });
+        let mut tracker = Tracker::from_ready("1".into(), &ready, Default::default());
+        let info = json!({"guild_id": "10", "channels": [
+            {"id": "11", "status": "Movie night"}, {"id": "12", "status": null},
+        ]});
+        assert!(tracker.apply(&Event::ChannelInfo, &info));
+        assert!(!tracker.apply(&Event::ChannelInfo, &info), "nothing new");
+        let status =
+            |tracker: &mut Tracker, id: &str| tracker.snapshot().voice_statuses.get(id).cloned();
+        assert_eq!(status(&mut tracker, "11").as_deref(), Some("Movie night"));
+        assert_eq!(status(&mut tracker, "12"), None);
+        let update = |id: &str, status: &str| json!({"guild_id": "10", "id": id, "status": status});
+        assert!(tracker.apply(&Event::VoiceChannelStatusUpdate, &update("12", "REPO")));
+        assert!(tracker.apply(&Event::VoiceChannelStatusUpdate, &update("11", "")));
+        assert_eq!(status(&mut tracker, "12").as_deref(), Some("REPO"));
+        assert_eq!(status(&mut tracker, "11"), None, "cleared");
     }
 
     #[test]

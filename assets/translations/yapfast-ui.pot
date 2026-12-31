@@ -4328,6 +4328,10 @@ msgstr ""
 msgid "Everyone online here"
 msgstr ""
 
+#: crates/yapfast-iced/src/person_menu.rs
+msgid "Everyone who can see {} sees it. Leave it empty to remove it."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/theme_page.rs
 msgid "Everything an installed theme has: every animation, at the rate it asks for."
 msgstr ""
@@ -9330,6 +9334,10 @@ msgstr ""
 msgid "Servers who reach Boosting Level 1 and above get unique invite embeds with custom Server Invite Backgrounds. The recommended minimum size is 1920x1080 and recommended aspect ratio is 16:9."
 msgstr ""
 
+#: crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/sidebar/rows.rs
+msgid "Set a channel status"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/card.rs crates/yapfast-iced/src/settings/pages/account.rs crates/yapfast-iced/src/status.rs
 msgid "Set a custom status"
 msgstr ""
@@ -9952,6 +9960,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/call/stage/layout.rs
 msgid "Starting your stream..."
+msgstr ""
+
+#: crates/yapfast-iced/src/person_menu.rs
+msgid "Status"
 msgstr ""
 
 #: crates/yapfast-iced/src/header_popovers.rs

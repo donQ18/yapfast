@@ -4327,6 +4327,10 @@ msgstr "Lo ve todo el servidor. Déjalo vacío para volver a su nombre."
 msgid "Everyone online here"
 msgstr "Todos los que están conectados aquí"
 
+#: crates/yapfast-iced/src/person_menu.rs
+msgid "Everyone who can see {} sees it. Leave it empty to remove it."
+msgstr "Lo ven todos los que pueden ver {}. Déjalo vacío para quitarlo."
+
 #: crates/yapfast-iced/src/settings/theme_page.rs
 msgid "Everything an installed theme has: every animation, at the rate it asks for."
 msgstr "Todo lo que trae un tema instalado: todas las animaciones, a la velocidad que pide."
@@ -9329,6 +9333,10 @@ msgstr "Servidores"
 msgid "Servers who reach Boosting Level 1 and above get unique invite embeds with custom Server Invite Backgrounds. The recommended minimum size is 1920x1080 and recommended aspect ratio is 16:9."
 msgstr "Los servidores con nivel de mejora 1 o superior tienen invitaciones con su propio fondo. El tamaño mínimo recomendado es 1920x1080, con proporción 16:9."
 
+#: crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/sidebar/rows.rs
+msgid "Set a channel status"
+msgstr "Establece un estado de canal"
+
 #: crates/yapfast-iced/src/profile/editor/card.rs crates/yapfast-iced/src/settings/pages/account.rs crates/yapfast-iced/src/status.rs
 msgid "Set a custom status"
 msgstr "Establecer un estado personalizado"
@@ -9952,6 +9960,10 @@ msgstr "Iniciando tu cámara..."
 #: crates/yapfast-iced/src/call/stage/layout.rs
 msgid "Starting your stream..."
 msgstr "Iniciando tu transmisión..."
+
+#: crates/yapfast-iced/src/person_menu.rs
+msgid "Status"
+msgstr "Estado"
 
 #: crates/yapfast-iced/src/header_popovers.rs
 msgid "Stay focused on a conversation with a thread - a temporary text channel."

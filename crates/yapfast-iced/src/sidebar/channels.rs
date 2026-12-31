@@ -924,6 +924,10 @@ impl<'a> super::View<'a> {
         if room.thread {
             return row![self.thread_line(room), line].into();
         }
+        let line = match &room.says {
+            Some(status) => column![line, self.status_line(room, status)].into(),
+            None => line,
+        };
         if room.people.is_empty() {
             return line;
         }
@@ -967,6 +971,38 @@ impl<'a> super::View<'a> {
             people = people.push(self.voice_person(&room.id, person, live));
         }
         column![line, people].spacing(GAP).into()
+    }
+
+    /// What a voice channel says it's for now, under its name; a click sets
+    /// it, for who may.
+    fn status_line(self, room: &'a Room, status: &'a str) -> Element<'a, Message> {
+        let theme = self.cx.look.theme;
+        let mut line = row![
+            crate::elide::elide(status.to_owned())
+                .size(12)
+                .color(theme.muted)
+        ]
+        .spacing(4)
+        .align_y(Alignment::Center);
+        if room.sets_status {
+            line = line.push(self.cx.look.glyph(Icon::Pencil, 11, theme.muted));
+        }
+        let line = container(line)
+            .width(Length::Fill)
+            .height(super::rows::STATUS)
+            .clip(true)
+            .padding(Padding {
+                left: 41.0,
+                right: 10.0,
+                ..Padding::ZERO
+            });
+        if !room.sets_status {
+            return line.into();
+        }
+        iced::widget::mouse_area(line)
+            .interaction(iced::mouse::Interaction::Pointer)
+            .on_press(Message::Side(Event::SetStatus(room.id.clone())))
+            .into()
     }
 
     /// The line into a thread and, while another follows, down through

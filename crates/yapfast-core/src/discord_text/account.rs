@@ -2013,6 +2013,7 @@ pub(super) fn command(
         | DiscordCommand::Note { .. }
         | DiscordCommand::SetNote { .. }
         | DiscordCommand::SetNickname { .. }
+        | DiscordCommand::SetVoiceStatus { .. }
         | DiscordCommand::CloseDm { .. }
         | DiscordCommand::Mute { .. }
         | DiscordCommand::ThreadNotifications { .. }
@@ -2353,9 +2354,9 @@ fn change_person(
                     user,
                     result: Err(why.into()),
                 },
-                DiscordCommand::SetNote { .. } | DiscordCommand::SetNickname { .. } => {
-                    Event::PersonSaved(Err(why.into()))
-                }
+                DiscordCommand::SetNote { .. }
+                | DiscordCommand::SetNickname { .. }
+                | DiscordCommand::SetVoiceStatus { .. } => Event::PersonSaved(Err(why.into())),
                 DiscordCommand::Member { change, .. } if from_dialog(&change) => {
                     Event::PersonSaved(Err(why.into()))
                 }
@@ -2379,6 +2380,13 @@ fn change_person(
             }
             DiscordCommand::SetNote { user, note } => {
                 let result = discord.set_note(&user, &note).await;
+                let _ = events.send(Event::PersonSaved(
+                    result.map_err(|error| error.to_string()),
+                ));
+                return;
+            }
+            DiscordCommand::SetVoiceStatus { room, status } => {
+                let result = discord.set_voice_status(&channel(&room), &status).await;
                 let _ = events.send(Event::PersonSaved(
                     result.map_err(|error| error.to_string()),
                 ));

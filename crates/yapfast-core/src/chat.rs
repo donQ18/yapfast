@@ -213,6 +213,10 @@ pub struct ChatRoom {
     /// When the session of a Discord voice channel with people in it
     /// started, in Unix seconds, as Discord says; its row counts from it.
     pub voice_started: Option<u64>,
+    /// What a Discord voice channel says it's for now, as its members set.
+    pub voice_status: Option<String>,
+    /// This account may set that.
+    pub may_set_voice_status: bool,
 }
 
 impl ChatRoom {
@@ -3679,6 +3683,11 @@ pub enum DiscordCommand {
     SetNote {
         user: String,
         note: String,
+    },
+    /// Sets what a voice channel says it's for now; empty clears it.
+    SetVoiceStatus {
+        room: String,
+        status: String,
     },
     SetNickname {
         user: String,

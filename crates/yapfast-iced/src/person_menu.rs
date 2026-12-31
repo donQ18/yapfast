@@ -618,6 +618,16 @@ fn prompt(state: &AppState, dialog: &yapfast_core::application::PersonDialog) ->
             tr("Save"),
             false,
         ),
+        PersonAsk::VoiceStatus => (
+            tr("Set a channel status").to_owned(),
+            i18n::fill(
+                tr("Everyone who can see {} sees it. Leave it empty to remove it."),
+                &[&name],
+            ),
+            tr("Status"),
+            tr("Save"),
+            false,
+        ),
         PersonAsk::Nickname => (
             i18n::fill(tr("Nickname for {}"), &[&name]),
             tr("Only you see the nickname you give a friend. Leave it empty to remove it.")

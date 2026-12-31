@@ -287,6 +287,8 @@ pub enum PersonAsk {
     Nickname,
     /// A private nickname kept by the client.
     LocalNickname,
+    /// What a voice channel, by its room id as `server`, says it's for now.
+    VoiceStatus,
     Unfriend,
     Block,
     /// Make another member of the open Discord group DM its owner.
@@ -2970,6 +2972,8 @@ pub enum Action {
         ask: PersonAsk,
         location: &'static str,
     },
+    /// Opens the dialog that sets a voice channel's status.
+    AskVoiceStatus(String),
     AskLocalNickname {
         user: String,
         name: String,
@@ -4597,6 +4601,29 @@ impl Application {
 
     fn dispatch_action(&mut self, action: Action) -> Vec<Effect> {
         match action {
+            Action::AskVoiceStatus(room) => {
+                let Some(channel) = self
+                    .state
+                    .rooms
+                    .iter()
+                    .find(|listed| listed.id == room)
+                    .filter(|channel| channel.may_set_voice_status)
+                else {
+                    return vec![];
+                };
+                self.state.person_dialog = Some(PersonDialog {
+                    user: String::new(),
+                    name: channel.name.clone(),
+                    ask: PersonAsk::VoiceStatus,
+                    location: "",
+                    text: Some(channel.voice_status.clone().unwrap_or_default()),
+                    saving: false,
+                    error: None,
+                    server: Some(room),
+                    choice: 0,
+                });
+                vec![]
+            }
             Action::AskLocalNickname {
                 user,
                 name,

@@ -335,6 +335,8 @@ const INVITE: f32 = 32.0;
 /// What's done in the sidebar.
 #[derive(Clone, Debug)]
 pub enum Event {
+    /// The dialog that sets a voice channel's status.
+    SetStatus(String),
     Scrolled(u64, Scroll),
     /// The pointer came onto a row or left it, by its key.
     Point(String, bool),
@@ -476,6 +478,7 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
         Event::Select(id) if !in_scope(app, &id) => app.client.dispatch(Action::Open(id)),
         Event::Select(id) => app.client.dispatch(Action::SelectRoom(id)),
         Event::Open(id) => app.client.dispatch(Action::Open(id)),
+        Event::SetStatus(id) => app.client.dispatch(Action::AskVoiceStatus(id)),
         // The core's `SelectRoom` joins a voice channel's call first, and
         // shows it once in it.
         Event::Voice(id) => {

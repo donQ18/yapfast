@@ -60,6 +60,7 @@ pub mod permission {
     /// Links sent show their previews.
     pub const EMBED_LINKS: u64 = 1 << 14;
     pub const ATTACH_FILES: u64 = 1 << 15;
+    pub const SET_VOICE_CHANNEL_STATUS: u64 = 1 << 48;
     pub const READ_MESSAGE_HISTORY: u64 = 1 << 16;
     pub const MENTION_EVERYONE: u64 = 1 << 17;
     pub const VIEW_GUILD_ANALYTICS: u64 = 1 << 19;
@@ -895,6 +896,20 @@ impl Server {
     pub fn may_attach(&self, channel: &Channel, user: &str, roles: &[String]) -> bool {
         self.roles.is_empty()
             || self.channel_permissions(channel, user, roles) & permission::ATTACH_FILES != 0
+    }
+
+    /// Whether `user`, holding `roles`, may set `channel`'s voice status:
+    /// while in it, or anywhere for who manages channels.
+    pub fn may_set_voice_status(
+        &self,
+        channel: &Channel,
+        user: &str,
+        roles: &[String],
+        inside: bool,
+    ) -> bool {
+        use permission::{MANAGE_CHANNELS, SET_VOICE_CHANNEL_STATUS};
+        let held = self.channel_permissions(channel, user, roles);
+        held & SET_VOICE_CHANNEL_STATUS != 0 && (inside || held & MANAGE_CHANNELS != 0)
     }
 
     /// Whether `user`, holding `roles`, waits out `channel`'s slowmode

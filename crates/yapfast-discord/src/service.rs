@@ -540,6 +540,8 @@ pub struct Snapshot {
     /// joined, which a channel's row counts from.
     #[serde(skip)]
     pub voice_started: Arc<HashMap<String, u64>>,
+    /// What each server voice channel says it's for now, by channel id.
+    pub voice_statuses: Arc<HashMap<String, String>>,
     /// The channel whose member list is on screen, and how many people can
     /// read it.
     #[serde(skip)]
@@ -3848,6 +3850,11 @@ impl Discord {
     /// Ignores someone, or stops ignoring them.
     pub async fn ignore(&self, user: &str, ignore: bool) -> Result<()> {
         self.api.ignore(user, ignore).await
+    }
+
+    /// Sets what a voice channel says it's for now; empty clears it.
+    pub async fn set_voice_status(&self, channel: &str, status: &str) -> Result<()> {
+        self.api.set_voice_status(channel, status).await
     }
 
     /// Sets the nickname this account gives a friend; empty clears it.
