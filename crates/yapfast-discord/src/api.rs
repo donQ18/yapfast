@@ -3114,6 +3114,7 @@ impl Api {
                 .execute(request)
                 .await
                 .context("Can't reach Discord.")?;
+            crate::clock::heard(response.headers());
             let status = response.status();
             if let Some(sent) = sent {
                 self.refusals.answered(status);

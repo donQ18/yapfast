@@ -152,6 +152,10 @@ pub(super) struct Tracker {
     /// seconds, by channel id; shared with snapshots while it stays the
     /// same.
     voice_started: Arc<HashMap<String, u64>>,
+    /// When someone was seen joining an empty server voice channel, in Unix
+    /// seconds by Discord's clock: its session starts then, and Discord's
+    /// word of it may come, or be stamped, some seconds later.
+    voice_filled: HashMap<String, u64>,
     /// What each server voice channel says it's for now, by channel id;
     /// shared as those are.
     voice_statuses: Arc<HashMap<String, String>>,
@@ -299,6 +303,7 @@ impl Tracker {
             voice: HashMap::new(),
             embedded_activities: HashSet::new(),
             voice_started: Arc::default(),
+            voice_filled: HashMap::new(),
             voice_statuses: Arc::default(),
             heard: None,
             calls: HashMap::new(),
@@ -1296,6 +1301,12 @@ impl Tracker {
     /// Notes when a voice channel's session started, or with none that it
     /// ended; returns whether that changed.
     fn voice_start(&mut self, channel: &str, started: Option<u64>) -> bool {
+        // The same session, seen starting a little earlier.
+        const LATE: u64 = 60;
+        let started = started.map(|started| match self.voice_filled.get(channel) {
+            Some(filled) if (1..LATE).contains(&started.saturating_sub(*filled)) => *filled,
+            _ => started,
+        });
         if self.voice_started.get(channel).copied() == started {
             return false;
         }
@@ -1366,6 +1377,21 @@ impl Tracker {
                         "{}",
                         if was.is_some() { "moved" } else { "joined" }
                     );
+                }
+                if guild != PRIVATE
+                    && matches!(event, Event::VoiceStateUpdate)
+                    && !self
+                        .voice
+                        .iter()
+                        .any(|((at, _), entry)| at == guild && entry.channel == channel)
+                {
+                    let now = crate::clock::now_ms() / 1000;
+                    self.voice_filled.insert(channel.to_owned(), now);
+                    // A time already there may be that of people this
+                    // account wasn't told of; Discord's word settles it.
+                    if !self.voice_started.contains_key(channel) {
+                        self.voice_start(channel, Some(now));
+                    }
                 }
                 self.voice.insert(
                     key,
@@ -2933,6 +2959,38 @@ mod tests {
                 .is_some_and(|icon| icon.contains("/icons/10/ghi.png"))
         );
         assert_eq!(server.voice_channels.len(), 2, "the channels stay");
+    }
+
+    /// The clock of a channel someone joins runs from that moment, not from
+    /// when Discord's word of it comes, which may name a later second.
+    #[test]
+    fn a_voice_channels_session_starts_as_someone_joins_it() {
+        let ready = json!({
+            "user": {"id": "1"},
+            "guilds": [{"id": "10", "properties": {"name": "Test"}, "channels": [
+                {"id": "11", "name": "Lounge", "type": 2, "position": 0},
+            ]}],
+        });
+        let mut tracker = Tracker::from_ready("1".into(), &ready, Default::default());
+        let join = |user: &str| json!({"guild_id": "10", "user_id": user, "channel_id": "11"});
+        let start = |at: Option<u64>| json!({"id": "11", "guild_id": "10", "voice_start_time": at});
+        let told = |tracker: &mut Tracker, at| {
+            tracker.apply(&Event::VoiceChannelStartTimeUpdate, &start(at));
+            tracker.snapshot().voice_started.get("11").copied()
+        };
+        tracker.apply(&Event::VoiceStateUpdate, &join("2"));
+        let seen = tracker.snapshot().voice_started["11"];
+        assert!(seen.abs_diff(crate::clock::now_ms() / 1000) <= 2);
+        assert_eq!(
+            told(&mut tracker, Some(seen + 9)),
+            Some(seen),
+            "stamped late"
+        );
+        tracker.apply(&Event::VoiceStateUpdate, &join("3"));
+        assert_eq!(tracker.snapshot().voice_started["11"], seen, "it goes on");
+        // Someone this account wasn't told of was there long before.
+        assert_eq!(told(&mut tracker, Some(seen - 900)), Some(seen - 900));
+        assert_eq!(told(&mut tracker, None), None);
     }
 
     #[test]

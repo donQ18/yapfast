@@ -187,6 +187,15 @@ pub fn now_ms() -> u64 {
         })
 }
 
+/// Now by Discord's clock, in Unix milliseconds, for how long ago a time it
+/// gave was; this computer's own without Discord.
+pub fn discord_now_ms() -> u64 {
+    #[cfg(feature = "discord")]
+    return yapfast_discord::clock::now_ms();
+    #[cfg(not(feature = "discord"))]
+    now_ms()
+}
+
 /// `text` with Discord's `<t:…>` timestamps written as times; as it is
 /// without Discord.
 pub fn render_timestamps(text: &str) -> String {

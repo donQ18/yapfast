@@ -1212,7 +1212,7 @@ impl<'a> super::View<'a> {
         if let Some(started) = room.started.filter(|_| limit.is_none()) {
             // It moves by itself, each second, as the dock's clock does.
             let clock = move || {
-                let now = yapfast_core::clock::now_ms() / 1000;
+                let now = yapfast_core::clock::discord_now_ms() / 1000;
                 crate::call::dock::elapsed(Duration::from_secs(now.saturating_sub(started)))
             };
             face = face.push(
