@@ -284,7 +284,7 @@ fn rgba(image: RgbaImage) -> Rgba {
 }
 
 /// The unread count as Windows lays it over the taskbar's icon: a red circle
-/// filling `size` pixels, as Discord's.
+/// 14 of the 16 pixels Windows gives it across, as Discord's.
 #[cfg(any(windows, test))]
 fn badge(size: u32, count: u8) -> Option<Rgba> {
     // Stroked digits stay readable at small sizes and need no font.
@@ -301,12 +301,12 @@ fn badge(size: u32, count: u8) -> Option<Rgba> {
     ];
     let digit = DIGITS[usize::from(count.clamp(1, 9) - 1)];
     let (place, width, plus) = if count > 9 {
-        ("translate(4.6 9.6) scale(.8)", 3.2, "M15 8H25M20 3V13")
+        ("translate(6.6 10.7) scale(.66)", 3.6, "M15 8H25M20 3V13")
     } else {
-        ("translate(10 8)", 3.0, "")
+        ("translate(11.5 10) scale(.75)", 3.4, "")
     };
     let svg = format!(
-        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#ee5757"/><path transform="{place}" d="{digit}{plus}" fill="none" stroke="#fff" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/></svg>"##
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#ee5757"/><path transform="{place}" d="{digit}{plus}" fill="none" stroke="#fff" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/></svg>"##
     );
     rasterize(svg.as_bytes(), size)
 }
@@ -693,8 +693,10 @@ mod tests {
             let shown = badge(64, count).unwrap();
             assert_eq!((shown.width, shown.height), (64, 64));
             let at = |x: usize, y: usize| shown.pixels.as_chunks::<4>().0[y * 64 + x];
-            assert_eq!(at(0, 0)[3], 0, "nothing past the circle");
-            for edge in [(32, 1), (1, 32), (62, 32), (32, 62)] {
+            for past in [(0, 0), (32, 2), (2, 32), (61, 32), (32, 61)] {
+                assert_eq!(at(past.0, past.1)[3], 0, "nothing past the circle");
+            }
+            for edge in [(32, 6), (6, 32), (57, 32), (32, 57)] {
                 assert_eq!(at(edge.0, edge.1)[..3], [0xee, 0x57, 0x57]);
             }
             assert!(shown.pixels.as_chunks::<4>().0.contains(&[255; 4]));
