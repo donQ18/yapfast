@@ -258,8 +258,18 @@ pub fn target_for(
     }
 }
 
+/// A build with changes of its own: the release's installer would put the
+/// official Yapfast in its place and take them away.
+const MODIFIED: bool = true;
+
 /// [`target_for`] for the running program.
 pub fn target(release: &Release) -> Result<Target, String> {
+    if MODIFIED {
+        return Err(tr(
+            "This is your modified Yapfast. The official version isn't installed over it, so your changes stay.",
+        )
+        .into());
+    }
     let program = std::env::current_exe().map_err(|error| error.to_string())?;
     let appimage = std::env::var_os("APPIMAGE").map(PathBuf::from);
     let mut source = super::source();
