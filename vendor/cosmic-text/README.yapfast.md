@@ -72,3 +72,8 @@ Changes, marked `Yapfast port` in the source:
    suit the shaper's preference for the text's own style, so italic and
    bold Cyrillic, Japanese and other scripts DM Sans lacks used to draw
    upright and at regular weight beside slanted, bold Latin.
+9. `src/shape.rs`: `NAME_EMOJI_LINE` and `NAME_EMOJI_ROOM`. Text whose line
+   height is that share of its size is an emoji in a channel's or a person's
+   name (`crates/yapfast-iced-kit/src/elide.rs`): it's lifted off the line
+   and gets room on both sides, as Discord's client places one. iced's spans
+   carry nothing else through to the shaper.

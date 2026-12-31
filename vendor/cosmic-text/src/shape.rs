@@ -223,11 +223,22 @@ fn shape_fallback(
         }
 
         let attrs = attrs_list.get_span(start_glyph);
+        // Yapfast: an emoji in a name, as `NAME_EMOJI_LINE` marks it.
+        let [before, after, raised] = if attrs.metrics_opt.is_some_and(|metrics| {
+            let metrics: Metrics = metrics.into();
+            (metrics.line_height / metrics.font_size - NAME_EMOJI_LINE).abs() < 1e-3
+        }) {
+            NAME_EMOJI_ROOM
+        } else {
+            [0.0; 3]
+        };
         let x_advance = pos.x_advance as f32 / font_scale
-            + attrs.letter_spacing_opt.map_or(0.0, |spacing| spacing.0);
+            + attrs.letter_spacing_opt.map_or(0.0, |spacing| spacing.0)
+            + before
+            + after;
         let y_advance = pos.y_advance as f32 / font_scale;
-        let x_offset = pos.x_offset as f32 / font_scale;
-        let y_offset = pos.y_offset as f32 / font_scale;
+        let x_offset = pos.x_offset as f32 / font_scale + before;
+        let y_offset = pos.y_offset as f32 / font_scale + raised;
 
         glyphs.push(ShapeGlyph {
             start: start_glyph,
@@ -687,6 +698,14 @@ fn shape_skip(
             }),
     );
 }
+
+/// Yapfast: text whose line height is this share of its size is an emoji in
+/// a name, which gets [`NAME_EMOJI_ROOM`].
+pub const NAME_EMOJI_LINE: f32 = 1.2875;
+
+/// Yapfast: the room before and after an emoji in a name and how far it's
+/// lifted off the line, in its em, as Discord's client places it.
+const NAME_EMOJI_ROOM: [f32; 3] = [0.16, 0.26, 0.2];
 
 /// A shaped glyph
 #[derive(Clone, Debug)]

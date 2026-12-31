@@ -358,7 +358,7 @@ impl cosmic_text::Fallback for Fallback {
 /// asked to be one with variation selector 16 (☀️, ©️), a keycap (1️⃣), a
 /// flag or a skin tone. A character that is text by default stays text on
 /// its own (©, ↔, ☀), as does any with the text selector.
-fn is_emoji(cluster: &str) -> bool {
+pub(crate) fn is_emoji(cluster: &str) -> bool {
     let Some(first) = cluster.chars().next() else {
         return false;
     };

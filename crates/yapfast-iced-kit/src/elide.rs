@@ -27,9 +27,10 @@ use iced::{
         widget::{Operation, Tree, tree},
     },
 };
+use unicode_segmentation::UnicodeSegmentation as _;
 
 use crate::{
-    fonts::REGULAR,
+    fonts::{REGULAR, is_emoji},
     piece::{TextLight, draw_light},
 };
 
@@ -145,7 +146,67 @@ struct State {
     effect_text: Option<String>,
 }
 
+/// An emoji's size against its line's in a name: 1.36 em as the emoji font
+/// draws it, for a message's, is a quarter more than Discord's in a
+/// channel's name, which are as tall as the words' em.
+const EMOJI: f32 = 0.76;
+/// The line height that marks an emoji of a name for the shaper, against
+/// its size: `vendor/cosmic-text` lifts one and leaves it room either side.
+const EMOJI_LINE: f32 = iced::advanced::graphics::text::cosmic_text::NAME_EMOJI_LINE;
+
+/// `content` cut where emoji and words meet, each piece with whether it's
+/// emoji.
+fn emoji_runs(content: &str) -> Vec<(&str, bool)> {
+    let mut runs: Vec<(&str, bool)> = Vec::new();
+    let mut start = 0;
+    for (at, cluster) in content.grapheme_indices(true) {
+        let emoji = is_emoji(cluster);
+        match runs.last_mut() {
+            Some((run, of)) if *of == emoji => *run = &content[start..at + cluster.len()],
+            _ => {
+                start = at;
+                runs.push((cluster, emoji));
+            }
+        }
+    }
+    runs
+}
+
 impl State {
+    /// `content` shaped on one line without an end, its emoji at
+    /// [`EMOJI`]'s size.
+    fn shaped(&self, content: &str, line_height: LineHeight) -> Paragraph {
+        let unbounded = Size::new(f32::INFINITY, f32::INFINITY);
+        // Most names have none.
+        if content.is_ascii() || !content.graphemes(true).any(is_emoji) {
+            return Paragraph::with_text(self.text(content, unbounded, line_height));
+        }
+        let spans: Vec<text::Span<'_, (), Font>> = emoji_runs(content)
+            .into_iter()
+            .map(|(run, emoji)| {
+                let span = text::Span::new(run);
+                if emoji {
+                    span.size(self.size * EMOJI)
+                        .line_height(LineHeight::Relative(EMOJI_LINE))
+                } else {
+                    span
+                }
+            })
+            .collect();
+        let text = self.text("", unbounded, line_height);
+        Paragraph::with_spans(text::Text {
+            content: &spans[..],
+            bounds: text.bounds,
+            size: text.size,
+            line_height: text.line_height,
+            font: text.font,
+            align_x: text.align_x,
+            align_y: text.align_y,
+            shaping: text.shaping,
+            wrapping: text.wrapping,
+        })
+    }
+
     fn text<'t>(
         &self,
         content: &'t str,
@@ -277,19 +338,17 @@ impl<M> Widget<M, Theme, Renderer> for Elide<'_> {
                 state.version = version;
             }
             state.room = room;
-            let unbounded = Size::new(f32::INFINITY, f32::INFINITY);
-            let whole = Paragraph::with_text(state.text(content, unbounded, line_height));
+            let whole = state.shaped(content, line_height);
             let natural = whole.min_width();
             state.cut = None;
             state.shown = if natural <= room + 0.5 {
                 whole
             } else {
-                let tail =
-                    Paragraph::with_text(state.text(ELLIPSIS, unbounded, line_height)).min_width();
+                let tail = state.shaped(ELLIPSIS, line_height).min_width();
                 let end = content.floor_char_boundary(cut_at(&whole, room, tail));
                 let kept = content[..end].trim_end();
                 let cut = format!("{kept}{ELLIPSIS}");
-                let shown = Paragraph::with_text(state.text(&cut, unbounded, line_height));
+                let shown = state.shaped(&cut, line_height);
                 state.cut = Some(cut);
                 shown
             };
