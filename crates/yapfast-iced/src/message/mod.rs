@@ -1876,16 +1876,17 @@ fn author_name_line<'a>(
     #[cfg(feature = "plugins")]
     let line = if message.deleted && ctx.state.retained_look.tag {
         let tip = match ctx.state.retained_at.get(&message.item) {
-            Some(at) => chrono::DateTime::from_timestamp_millis(*at as i64)
-                .map(|at| {
-                    yapfast_core::i18n::fill(
-                        yapfast_core::i18n::tr("Deleted at {}"),
-                        &[&(at
-                            .with_timezone(&chrono::Local)
-                            .format("%H:%M:%S, %d %b %Y"))],
-                    )
-                })
-                .unwrap_or_else(|| tr("Deleted").to_owned()),
+            Some(at) => {
+                let seconds = *at / 1000;
+                let time = yapfast_core::clock::time(seconds);
+                yapfast_core::i18n::fill(
+                    yapfast_core::i18n::tr("Deleted at {}"),
+                    &[&format_args!(
+                        "{time}, {}",
+                        yapfast_core::clock::day(seconds)
+                    )],
+                )
+            }
             None => tr("Deleted").to_owned(),
         };
         let danger = theme.danger;

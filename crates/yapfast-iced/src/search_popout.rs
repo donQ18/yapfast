@@ -974,12 +974,15 @@ pub(crate) fn calendar<'a>(
             -1,
             (year, month) > (first_day.year(), first_day.month())
         ),
-        text(first.format("%B %Y").to_string())
-            .size(14)
-            .font(SEMIBOLD)
-            .color(theme.text)
-            .width(Length::Fill)
-            .align_x(Alignment::Center),
+        text(yapfast_core::clock::calendar_month(
+            first.year(),
+            first.month()
+        ))
+        .size(14)
+        .font(SEMIBOLD)
+        .color(theme.text)
+        .width(Length::Fill)
+        .align_x(Alignment::Center),
         arrow(
             Icon::ChevronRight,
             1,

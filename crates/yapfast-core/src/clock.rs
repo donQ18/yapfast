@@ -205,6 +205,23 @@ pub fn render_timestamps(text: &str) -> String {
     text.to_owned()
 }
 
+/// How the current language writes a date in words in Discord's messages;
+/// none in English, or where the year comes first, which stays in digits.
+#[cfg(feature = "discord")]
+fn date_words(dates: DateFormat) -> Option<yapfast_discord::message::DateWords> {
+    let language = language();
+    language.date_order()?;
+    if dates == DateFormat::YearMonthDay {
+        return None;
+    }
+    use chrono::Weekday::*;
+    Some(yapfast_discord::message::DateWords {
+        pattern: dates.words(language),
+        months: std::array::from_fn(|month| month_name(month as u32 + 1, language)),
+        weekdays: [Mon, Tue, Wed, Thu, Fri, Sat, Sun].map(|day| weekday_name(day, language)),
+    })
+}
+
 /// Writes the `<t:…>` timestamps in Discord messages on a 12-hour clock from
 /// now on, or a 24-hour one, as the app's setting says, and their dates in
 /// the format [`set_date_format`] set.
@@ -216,6 +233,7 @@ pub fn set_twelve_hour_clock(on: bool) {
             twelve_hour: on,
             short_date: dates.numeric(),
             long_date: dates.long(),
+            words: date_words(dates),
         });
     }
     #[cfg(not(feature = "discord"))]
@@ -242,7 +260,8 @@ pub fn day(seconds: u64) -> String {
 }
 
 /// A profile's date as Discord's client writes it, such as `Nov 5, 2026`,
-/// whatever the date format chosen; empty when unknown.
+/// whatever the date format chosen, or in the language's own words; empty
+/// when unknown.
 pub fn profile_day(seconds: u64) -> String {
     if seconds == 0 {
         return String::new();
@@ -263,14 +282,35 @@ fn month_in<Tz: TimeZone>(zone: &Tz, seconds: u64) -> String
 where
     Tz::Offset: std::fmt::Display,
 {
-    at(zone, seconds).format("%b %Y").to_string()
+    let then = at(zone, seconds);
+    let language = language();
+    if language.date_order().is_none() {
+        return then.format("%b %Y").to_string();
+    }
+    month_and_year(then.year(), then.month(), language)
+}
+
+/// A month of a calendar, such as `October 2026`.
+pub fn calendar_month(year: i32, month: u32) -> String {
+    month_and_year(year, month, language())
+}
+
+fn month_and_year(year: i32, month: u32, language: Language) -> String {
+    named(
+        tr_ctx_in(language, "month and year", "{month} {year}"),
+        &[("month", &month_name(month, language)), ("year", &year)],
+    )
 }
 
 fn profile_day_in<Tz: TimeZone>(zone: &Tz, seconds: u64) -> String
 where
     Tz::Offset: std::fmt::Display,
 {
-    at(zone, seconds).format("%b %-d, %Y").to_string()
+    let then = at(zone, seconds);
+    match language().date_order() {
+        None => then.format("%b %-d, %Y").to_string(),
+        Some(dates) => date_text(&then, dates, true),
+    }
 }
 
 #[cfg(feature = "plugins")]
@@ -526,6 +566,13 @@ mod tests {
         assert_eq!(profile_day(0), "");
         assert_eq!(month_in(&utc, 1_793_880_000), "Nov 2026");
         assert_eq!(month(0), "");
+        // In another language, in its own words.
+        crate::i18n::pin_language(Language::from_code("es"));
+        let profile = profile_day_in(&utc, 1_793_880_000);
+        let month = month_in(&utc, 1_793_880_000);
+        crate::i18n::pin_language(None);
+        assert_eq!(profile, "5 de noviembre de 2026");
+        assert_eq!(month, "noviembre de 2026");
     }
 
     #[test]

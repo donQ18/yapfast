@@ -2663,6 +2663,33 @@ pub struct TimestampFormat {
     pub twelve_hour: bool,
     pub short_date: &'static str,
     pub long_date: &'static str,
+    /// In a language other than English, how it writes a date in words, in
+    /// place of `long_date`.
+    pub words: Option<DateWords>,
+}
+
+/// A date in words in some language: its months and weekdays, from January
+/// and Monday, and how `{day}`, `{month}` and `{year}` go together.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DateWords {
+    pub pattern: &'static str,
+    pub months: [&'static str; 12],
+    pub weekdays: [&'static str; 7],
+}
+
+impl DateWords {
+    fn date(&self, at: &chrono::DateTime<chrono::Local>) -> String {
+        use chrono::Datelike;
+        self.pattern
+            .replace("{day}", &at.day().to_string())
+            .replace("{month}", self.months[at.month0() as usize])
+            .replace("{year}", &at.year().to_string())
+    }
+
+    fn weekday(&self, at: &chrono::DateTime<chrono::Local>) -> &'static str {
+        use chrono::Datelike;
+        self.weekdays[at.weekday().num_days_from_monday() as usize]
+    }
 }
 
 impl TimestampFormat {
@@ -2671,6 +2698,7 @@ impl TimestampFormat {
         twelve_hour: false,
         short_date: "%d/%m/%Y",
         long_date: "%-d %B %Y",
+        words: None,
     };
 }
 
@@ -2710,14 +2738,18 @@ fn timestamp_at(seconds: i64, style: Option<&str>, now: i64, format: TimestampFo
     let TimestampFormat {
         short_date,
         long_date,
+        words,
         ..
     } = format;
+    // Names have no `%`, so they go in the pattern as they are.
+    let long_date = words.map_or_else(|| long_date.to_owned(), |words| words.date(&at));
+    let weekday = words.map_or("%A", |words| words.weekday(&at));
     let pattern = match style {
         Some("t") => time.to_owned(),
         Some("T") => time_seconds.to_owned(),
         Some("d") => short_date.to_owned(),
-        Some("D") => long_date.to_owned(),
-        Some("F") => format!("%A, {long_date} {time}"),
+        Some("D") => long_date,
+        Some("F") => format!("{weekday}, {long_date} {time}"),
         Some("s") => format!("{short_date} {time}"),
         Some("S") => format!("{short_date} {time_seconds}"),
         Some("R") => return relative(seconds - now),
@@ -2769,11 +2801,17 @@ fn relative(seconds: i64) -> String {
     }
 }
 
-/// A day in Unix milliseconds as profiles show it, in the local time zone: `6 Oct 2026`.
+/// A day in Unix milliseconds as profiles show it, in the local time zone:
+/// `6 Oct 2026`, or as the language writes it.
 pub fn date(ms: u64) -> String {
-    local(i64::try_from(ms / 1000).unwrap_or(i64::MAX))
-        .format("%-d %b %Y")
-        .to_string()
+    let at = local(i64::try_from(ms / 1000).unwrap_or(i64::MAX));
+    let format = *TIMESTAMP_FORMAT
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    match format.words {
+        Some(words) => words.date(&at),
+        None => at.format("%-d %b %Y").to_string(),
+    }
 }
 
 fn local(seconds: i64) -> chrono::DateTime<chrono::Local> {
@@ -4165,6 +4203,50 @@ mod tests {
     }
 
     #[test]
+    fn a_timestamp_is_written_in_the_languages_words() {
+        let spanish = TimestampFormat {
+            words: Some(DateWords {
+                pattern: "{day} de {month} de {year}",
+                months: [
+                    "enero",
+                    "febrero",
+                    "marzo",
+                    "abril",
+                    "mayo",
+                    "junio",
+                    "julio",
+                    "agosto",
+                    "septiembre",
+                    "octubre",
+                    "noviembre",
+                    "diciembre",
+                ],
+                weekdays: [
+                    "lunes",
+                    "martes",
+                    "miércoles",
+                    "jueves",
+                    "viernes",
+                    "sábado",
+                    "domingo",
+                ],
+            }),
+            ..TimestampFormat::DEFAULT
+        };
+        // Noon of 31 December 2026, wherever this runs.
+        let noon = chrono::NaiveDate::from_ymd_opt(2026, 12, 31)
+            .and_then(|day| day.and_hms_opt(12, 0, 0))
+            .and_then(|noon| noon.and_local_timezone(chrono::Local).single())
+            .expect("noon")
+            .timestamp();
+        let shown = |style| timestamp_at(noon, style, noon, spanish);
+        assert_eq!(shown(Some("D")), "31 de diciembre de 2026");
+        assert_eq!(shown(None), "31 de diciembre de 2026 12:00");
+        assert_eq!(shown(Some("F")), "jueves, 31 de diciembre de 2026 12:00");
+        assert_eq!(shown(Some("d")), "31/12/2026");
+    }
+
+    #[test]
     fn timestamps_show_their_style() {
         let at = 1_791_295_500;
         let local = local(at);
@@ -4173,6 +4255,7 @@ mod tests {
             twelve_hour: true,
             short_date: "%m/%d/%Y",
             long_date: "%B %-d, %Y",
+            words: None,
         };
         let shown = |style, format| timestamp_at(at, style, at, format);
         let written = |pattern: &str| local.format(pattern).to_string();
