@@ -666,11 +666,11 @@ fn total(rows: &[Row], order: &[String], counts: &HashMap<String, u64>) -> usize
 /// A group's heading, with its size once Discord has said it.
 fn heading(id: &str, counts: &HashMap<String, u64>, server: Option<&Server>) -> String {
     let name = match id {
-        "online" => "Online",
-        "offline" => "Offline",
+        "online" => crate::words::say("Online"),
+        "offline" => crate::words::say("Offline"),
         role => server
             .and_then(|server| server.role_names.get(role))
-            .map_or("Members", String::as_str),
+            .map_or_else(|| crate::words::say("Members"), String::as_str),
     };
     match counts.get(id) {
         Some(count) => format!("{name} — {count}"),

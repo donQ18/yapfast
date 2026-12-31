@@ -315,6 +315,7 @@ pub fn run(
     }
     // The kit's own few texts read in the window's language.
     yapfast_iced_kit::words::translate_with(yapfast_core::i18n::tr);
+    yapfast_core::i18n::translate_discord();
     let test_size = test_size();
     let size = test_size.unwrap_or(SIZE);
     // iced calls `boot` once; the client goes into the window then. It runs

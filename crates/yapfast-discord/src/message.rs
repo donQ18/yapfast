@@ -817,11 +817,11 @@ pub fn nonce() -> String {
 fn lasted(ms: u64) -> String {
     let minutes = (ms + 30_000) / 60_000;
     match minutes {
-        0 => "a few seconds".into(),
-        1 => "a minute".into(),
-        2..45 => format!("{minutes} minutes"),
-        45..90 => "an hour".into(),
-        _ => format!("{} hours", (minutes + 30) / 60),
+        0 => crate::words::say("a few seconds").into(),
+        1 => crate::words::say("a minute").into(),
+        2..45 => crate::words::say_with("{} minutes", minutes),
+        45..90 => crate::words::say("an hour").into(),
+        _ => crate::words::say_with("{} hours", (minutes + 30) / 60),
     }
 }
 
@@ -899,41 +899,41 @@ pub fn parse(value: &Value) -> Option<Message> {
     let system = match kind {
         kind if written(kind) => None,
         RECIPIENT_ADD => Some(match recipient.as_ref() {
-            Some((_, name)) => format!("added {name} to the group."),
-            None => "added someone to the group.".to_owned(),
+            Some((_, name)) => crate::words::say_with("added {} to the group.", name),
+            None => crate::words::say("added someone to the group.").to_owned(),
         }),
         RECIPIENT_REMOVE => Some(match removed_recipient.as_ref() {
-            Some((_, name)) => format!("removed {name} from the group."),
-            None => "left the group.".to_owned(),
+            Some((_, name)) => crate::words::say_with("removed {} from the group.", name),
+            None => crate::words::say("left the group.").to_owned(),
         }),
         CHANNEL_NAME_CHANGE => {
             let name = renamed.as_deref().unwrap_or_default();
             Some(if name.is_empty() {
-                "removed the custom group name.".to_owned()
+                crate::words::say("removed the custom group name.").to_owned()
             } else {
-                format!("changed the group name: {name}.")
+                crate::words::say_with("changed the group name: {}.", name)
             })
         }
-        CHANNEL_ICON_CHANGE => Some("changed the group icon.".to_owned()),
-        THREAD_CREATED => Some(format!(
+        CHANNEL_ICON_CHANGE => Some(crate::words::say("changed the group icon.").to_owned()),
+        THREAD_CREATED => Some(crate::words::say_with(
             "started a thread: {}.",
-            value["content"].as_str().unwrap_or_default()
+            value["content"].as_str().unwrap_or_default(),
         )),
-        MEMBER_JOIN => Some("joined the server.".to_owned()),
+        MEMBER_JOIN => Some(crate::words::say("joined the server.").to_owned()),
         // Its author is the poll's.
         POLL_RESULT => Some(poll_result(&value["embeds"][0])),
-        PINNED => Some("pinned a message.".to_owned()),
+        PINNED => Some(crate::words::say("pinned a message.").to_owned()),
         // Discord updates it with when the call ended.
         CALL => Some(
             match value["call"]["ended_timestamp"].as_str().and_then(iso_ms) {
                 Some(ended) => {
                     let started = value["id"].as_str().map_or(ended, snowflake_ms);
-                    format!(
+                    crate::words::say_with(
                         "started a call that lasted {}.",
-                        lasted(ended.saturating_sub(started))
+                        lasted(ended.saturating_sub(started)),
                     )
                 }
-                None => "started a call.".to_owned(),
+                None => crate::words::say("started a call.").to_owned(),
             },
         ),
         _ => return None,
@@ -1272,22 +1272,25 @@ fn poll_result(embed: &Value) -> String {
                 .filter(|total| *total > 0)
                 .map(|total| format!(" ({}%)", (votes * 100 + total / 2) / total))
                 .unwrap_or_default();
-            format!(
-                "Winning answer: {emoji}{text}, {}{share}.",
-                votes_text(votes)
+            crate::words::say_with(
+                "Winning answer: {}.",
+                format!("{emoji}{text}, {}{share}", votes_text(votes)),
             )
         }
-        _ => "There was no winner.".to_owned(),
+        _ => crate::words::say("There was no winner.").to_owned(),
     };
-    format!("'s poll \u{201c}{question}\u{201d} has closed. {winner}")
+    // The name comes right before it: `'s poll` in English, `: ` elsewhere.
+    crate::words::say("'s poll “{0}” has closed. {1}")
+        .replacen("{1}", &winner, 1)
+        .replacen("{0}", &question, 1)
 }
 
 /// "1 vote", "3 votes".
 pub fn votes_text(votes: u64) -> String {
     if votes == 1 {
-        "1 vote".to_owned()
+        crate::words::say("1 vote").to_owned()
     } else {
-        format!("{votes} votes")
+        crate::words::say_with("{} votes", votes)
     }
 }
 
@@ -2737,32 +2740,32 @@ fn relative(seconds: i64) -> String {
         (rounded(span / 60.0), rounded(span / 3600.0), rounded(days));
     let (months, years) = (rounded(days / 30.436_875), rounded(days / 365.242_5));
     let words = if rounded(span) < 60 {
-        "a few seconds".to_owned()
+        crate::words::say("a few seconds").to_owned()
     } else if minutes <= 1 {
-        "a minute".to_owned()
+        crate::words::say("a minute").to_owned()
     } else if minutes < 60 {
-        format!("{minutes} minutes")
+        crate::words::say_with("{} minutes", minutes)
     } else if hours <= 1 {
-        "an hour".to_owned()
+        crate::words::say("an hour").to_owned()
     } else if hours < 22 {
-        format!("{hours} hours")
+        crate::words::say_with("{} hours", hours)
     } else if whole_days <= 1 {
-        "a day".to_owned()
+        crate::words::say("a day").to_owned()
     } else if whole_days < 26 {
-        format!("{whole_days} days")
+        crate::words::say_with("{} days", whole_days)
     } else if months <= 1 {
-        "a month".to_owned()
+        crate::words::say("a month").to_owned()
     } else if months < 11 {
-        format!("{months} months")
+        crate::words::say_with("{} months", months)
     } else if years <= 1 {
-        "a year".to_owned()
+        crate::words::say("a year").to_owned()
     } else {
-        format!("{years} years")
+        crate::words::say_with("{} years", years)
     };
     if seconds >= 0 {
-        format!("in {words}")
+        crate::words::say_with("in {}", words)
     } else {
-        format!("{words} ago")
+        crate::words::say_with("{} ago", words)
     }
 }
 

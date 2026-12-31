@@ -68,9 +68,9 @@ fn widget(value: &Value) -> Option<Widget> {
         "current_games" => ("Games in Rotation", true),
         "want_to_play_games" => ("Want to Play", true),
         "played_games" => ("Games I Like", true),
-        "application" => ("Application", false),
-        "personal" => ("Personal", false),
-        "clips_gallery" => ("Clips Gallery", false),
+        "application" => (crate::words::say("Application"), false),
+        "personal" => (crate::words::say("Personal"), false),
+        "clips_gallery" => (crate::words::say("Clips Gallery"), false),
         _ => return None,
     };
     let mut seen = std::collections::HashSet::new();

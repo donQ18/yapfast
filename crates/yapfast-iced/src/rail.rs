@@ -2089,9 +2089,9 @@ impl<'a> View<'a> {
         let face = self.glyph_tile(icon, home.selected || pointed);
         let face = crate::theme_effects::rail_icon(face, self.cx, true, 0);
         let tip = if home.tip.is_empty() {
-            Cow::Borrowed("Direct messages")
+            Cow::Borrowed(tr("Direct messages"))
         } else {
-            Cow::Owned(format!("Direct messages\n{}", home.tip))
+            Cow::Owned(format!("{}\n{}", tr("Direct messages"), home.tip))
         };
         let marks = Marks {
             selected: home.selected,

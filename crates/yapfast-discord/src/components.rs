@@ -411,7 +411,7 @@ fn select(component: &Value, from_embed: bool) -> Row {
     let text = if picked.is_empty() {
         component["placeholder"]
             .as_str()
-            .unwrap_or("Make a selection")
+            .unwrap_or_else(|| crate::words::say("Make a selection"))
             .to_owned()
     } else {
         picked.join(", ")

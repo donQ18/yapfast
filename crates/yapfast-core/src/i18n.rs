@@ -310,6 +310,24 @@ const ELSEWHERE: &[&str] = &[
     later("Games in Rotation"),
     later("Want to Play"),
     later("Games I Like"),
+    later("This invite isn't to a server."),
+    later(
+        "You subscribe to Nitro through another provider, such as an app store, so you can't redeem Nitro gifts.",
+    ),
+    later("Discord asks to confirm with two-factor authentication."),
+    later("Discord returned different accounts while linking. Try again."),
+    later("Discord is still getting these threads ready to search. Try again in a moment."),
+    later(
+        "Discord refused this login. Unlock the credential store and log out before linking again.",
+    ),
+    later("Discord refused the Gateway configuration. Check for a Yapfast update."),
+    later(
+        "Discord keeps ending the connection, so Yapfast stopped reconnecting. Restart Yapfast to try again.",
+    ),
+    later("Discord didn't assign a voice server. Try again."),
+    later("Going live again replaced this attempt."),
+    later("Watching again replaced this attempt."),
+    later("That isn't a stream Yapfast knows how to watch."),
 ];
 
 /// The same with a name, a number or a reason in them.
@@ -326,9 +344,17 @@ const ELSEWHERE_WITH: &[&str] = &[
     later(
         "Discord refused too many of Yapfast's requests lately, so Yapfast stopped asking. Try again in {} min.",
     ),
+    later(
+        "You started 8 new DMs in the last few minutes, and Discord treats more as spam. Try again in {} min.",
+    ),
     later("Discord refused: {}"),
     later("Discord answered {}."),
 ];
+
+/// Has the texts the Discord crate words itself read in this language.
+pub fn translate_discord() {
+    yapfast_discord::words::translate_with(tr);
+}
 
 /// A text made elsewhere (see [`ELSEWHERE`]) in the current language; any
 /// other as it is.
@@ -336,16 +362,25 @@ pub fn known(text: &str) -> String {
     if let Some(whole) = whole(text) {
         return whole.to_owned();
     }
-    for form in ELSEWHERE_WITH {
+    filled(text, ELSEWHERE_WITH.iter().copied()).unwrap_or_else(|| text.to_owned())
+}
+
+/// A reason from the Discord crate in the current language. Only whole
+/// sentences of its own count, never what a person may have named something.
+fn reason(text: &str) -> Option<String> {
+    let sentence = |form: &&str| form.ends_with('.') && form.len() > 20;
+    whole(text)
+        .map(str::to_owned)
+        .or_else(|| filled(text, ELSEWHERE_WITH.iter().copied().filter(sentence)))
+}
+
+/// `text` in the current language, where it's one of `forms` filled in.
+fn filled(text: &str, mut forms: impl Iterator<Item = &'static str>) -> Option<String> {
+    forms.find_map(|form| {
         let (before, after) = form.split_once("{}").unwrap_or((form, ""));
-        if let Some(value) = text
-            .strip_prefix(before)
-            .and_then(|rest| rest.strip_suffix(after))
-        {
-            return fill(tr(form), &[&value]);
-        }
-    }
-    text.to_owned()
+        let value = text.strip_prefix(before)?.strip_suffix(after)?;
+        Some(tr(form).replacen("{}", value, 1))
+    })
 }
 
 fn whole(text: &str) -> Option<&'static str> {
@@ -404,7 +439,10 @@ fn render<'a>(mut text: &str, mut value: impl FnMut(&str) -> Option<&'a dyn Disp
             // A reason told by the Discord crate is translated here.
             Some(value) => {
                 let value = value.to_string();
-                out.push_str(whole(&value).unwrap_or(&value));
+                match reason(&value) {
+                    Some(value) => out.push_str(&value),
+                    None => out.push_str(&value),
+                }
             }
             None => write!(out, "{{{field}}}").unwrap(),
         }

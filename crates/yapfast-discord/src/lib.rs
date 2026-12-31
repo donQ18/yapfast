@@ -72,3 +72,4 @@ mod voice_regions;
 mod websocket;
 pub mod widgets;
 pub mod wishlist;
+pub mod words;

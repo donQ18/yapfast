@@ -1304,7 +1304,7 @@ pub fn notice(message: &ChatMessage, notice: &Notice, text: u32, muted: u32) -> 
             &[&EDIT_GROUP_LINK],
         ),
         // A possessive follows the name without a space.
-        _ if notice.text.starts_with('\'') => links::escape_markdown(&notice.text),
+        _ if notice.text.starts_with(['\'', ':']) => links::escape_markdown(&notice.text),
         _ => format!(" {}", links::escape_markdown(&notice.text)),
     };
     let mut runs = inline(&format!("{author}{what}"));

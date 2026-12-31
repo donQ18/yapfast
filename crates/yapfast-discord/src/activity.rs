@@ -546,13 +546,13 @@ fn time(value: &Value) -> Option<u64> {
 /// A Hang status's words for one of Discord's preset states.
 fn hang_words(state: &str) -> &'static str {
     match state.split(':').next().unwrap_or_default() {
-        "chilling" => "Chilling",
-        "gaming" => "Gaming",
-        "focusing" => "Focusing",
-        "brb" => "Be right back",
-        "eating" => "Eating",
-        "watching" => "Watching stuff",
-        _ => "Hanging out",
+        "chilling" => crate::words::say("Chilling"),
+        "gaming" => crate::words::say("Gaming"),
+        "focusing" => crate::words::say("Focusing"),
+        "brb" => crate::words::say("Be right back"),
+        "eating" => crate::words::say("Eating"),
+        "watching" => crate::words::say("Watching stuff"),
+        _ => crate::words::say("Hanging out"),
     }
 }
 

@@ -2,6 +2,7 @@
 //! them.
 
 use super::{channels::SharedPreviews, *};
+use crate::i18n::{self, tr};
 use yapfast_discord::message::MentionTarget;
 use yapfast_discord::ready::Access;
 
@@ -262,19 +263,21 @@ pub(super) fn chat_notice(
         Notice::PollResult => (NoticeKind::PollResult, message.system.clone()?),
         Notice::RecipientAdd(target) => {
             let target = resolve(target);
-            let place = if group { "group" } else { "thread" };
             let text = match target.as_ref() {
-                Some((_, name)) => format!("added {name} to the {place}."),
-                None => format!("added someone to the {place}."),
+                Some((_, name)) if group => i18n::fill(tr("added {} to the group."), &[name]),
+                Some((_, name)) => i18n::fill(tr("added {} to the thread."), &[name]),
+                None if group => tr("added someone to the group.").to_owned(),
+                None => tr("added someone to the thread.").to_owned(),
             };
             (NoticeKind::RecipientAdd { target, group }, text)
         }
         Notice::RecipientRemove(target) => {
             let target = resolve(target);
-            let place = if group { "group" } else { "thread" };
             let text = match target.as_ref() {
-                Some((_, name)) => format!("removed {name} from the {place}."),
-                None => format!("left the {place}."),
+                Some((_, name)) if group => i18n::fill(tr("removed {} from the group."), &[name]),
+                Some((_, name)) => i18n::fill(tr("removed {} from the thread."), &[name]),
+                None if group => tr("left the group.").to_owned(),
+                None => tr("left the thread.").to_owned(),
             };
             (NoticeKind::RecipientRemove { target, group }, text)
         }
@@ -285,10 +288,10 @@ pub(super) fn chat_notice(
                     .and_then(|server| server.parent(server.channel(&message.channel_id)?))
                     .is_some_and(|parent| parent.forum.is_some());
             let text = match (group, post) {
-                (true, _) if name.is_empty() => "removed the custom group name.".to_owned(),
-                (true, _) => format!("changed the group name: {name}."),
-                (false, true) => format!("changed the post title: {name}"),
-                (false, false) => format!("changed the channel name: {name}"),
+                (true, _) if name.is_empty() => tr("removed the custom group name.").to_owned(),
+                (true, _) => i18n::fill(tr("changed the group name: {}."), &[name]),
+                (false, true) => i18n::fill(tr("changed the post title: {}"), &[name]),
+                (false, false) => i18n::fill(tr("changed the channel name: {}"), &[name]),
             };
             (
                 NoticeKind::ChannelNameChange {
@@ -301,7 +304,7 @@ pub(super) fn chat_notice(
         }
         Notice::ChannelIconChange => (
             NoticeKind::ChannelIconChange,
-            "changed the group icon.".to_owned(),
+            tr("changed the group icon.").to_owned(),
         ),
     };
     Some(crate::chat::Notice { kind, text })
@@ -310,7 +313,7 @@ pub(super) fn chat_notice(
 /// What a notice, such as a pin or a call, says: its author's name, then
 /// what they did. A closed poll's says "Ann's poll".
 pub(super) fn system_body(author: &str, system: &str) -> String {
-    if system.starts_with('\'') {
+    if system.starts_with(['\'', ':']) {
         format!("{author}{system}")
     } else {
         format!("{author} {system}")

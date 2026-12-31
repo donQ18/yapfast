@@ -341,9 +341,9 @@ impl Autocompletes {
 pub fn failure_reason(code: u64) -> &'static str {
     match code {
         // TIMEOUT: the app didn't answer within 3 seconds.
-        2 => "The application did not respond",
+        2 => crate::words::say("The application did not respond"),
         // UNKNOWN, and 3-20, which are about launching an activity.
-        _ => "This interaction failed",
+        _ => crate::words::say("This interaction failed"),
     }
 }
 

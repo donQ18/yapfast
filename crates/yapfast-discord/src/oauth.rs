@@ -192,48 +192,60 @@ impl Request {
 /// as `webhook.incoming`, which needs a channel picked.
 pub fn scope_wants(scope: &str) -> Option<&'static str> {
     Some(match scope {
-        "bot" => "Add a bot to a server",
-        "applications.commands" => "Create commands",
-        "applications.commands.update" => "Update commands",
-        "identify" => "Access your username, avatar, and banner",
-        "identify.premium" => "Access your Nitro status",
-        "openid" => "Access your profile information",
-        "email" => "Access your email address",
-        "connections" => "Access your third-party connections",
-        "role_connections.write" => "Update your connection and metadata for this application",
-        "guilds" => "Know what servers you're in",
-        "guilds.join" => "Join servers for you",
-        "guilds.members.read" => {
-            "Read your member info (nickname, avatar, roles, etc...) for servers you belong to"
+        "bot" => crate::words::say("Add a bot to a server"),
+        "applications.commands" => crate::words::say("Create commands"),
+        "applications.commands.update" => crate::words::say("Update commands"),
+        "identify" => crate::words::say("Access your username, avatar, and banner"),
+        "identify.premium" => crate::words::say("Access your Nitro status"),
+        "openid" => crate::words::say("Access your profile information"),
+        "email" => crate::words::say("Access your email address"),
+        "connections" => crate::words::say("Access your third-party connections"),
+        "role_connections.write" => {
+            crate::words::say("Update your connection and metadata for this application")
         }
-        "guilds.channels.read" => {
-            "Read the channel list for servers you belong to and some channel info (name, type, sort order, etc...)"
+        "guilds" => crate::words::say("Know what servers you're in"),
+        "guilds.join" => crate::words::say("Join servers for you"),
+        "guilds.members.read" => crate::words::say(
+            "Read your member info (nickname, avatar, roles, etc...) for servers you belong to",
+        ),
+        "guilds.channels.read" => crate::words::say(
+            "Read the channel list for servers you belong to and some channel info (name, type, sort order, etc...)",
+        ),
+        "gdm.join" => crate::words::say("Join group DMs for you"),
+        "messages.read" => crate::words::say("Read all messages"),
+        "dm_channels.read" => {
+            crate::words::say("See information about the DMs and GDMs you are in")
         }
-        "gdm.join" => "Join group DMs for you",
-        "messages.read" => "Read all messages",
-        "dm_channels.read" => "See information about the DMs and GDMs you are in",
-        "dm_channels.messages.read" => "Read your direct messages",
-        "dm_channels.messages.write" => "Send messages in your DMs",
-        "relationships.read" => "See your friends, pending friend requests, and blocked users",
-        "relationships.write" => "Manage your friends and blocked users",
-        "presences.read" => "See who is online",
-        "presences.write" => "Set your online status and current activity",
-        "activities.read" => "Access your Active Now activities",
-        "activities.write" => "Update your current activity",
-        "activities.invites.write" => "Send activity invites",
-        "voice" => {
-            "Connect to voice on your behalf and see others who are in any voice channel or call"
+        "dm_channels.messages.read" => crate::words::say("Read your direct messages"),
+        "dm_channels.messages.write" => crate::words::say("Send messages in your DMs"),
+        "relationships.read" => {
+            crate::words::say("See your friends, pending friend requests, and blocked users")
         }
-        "gateway.connect" => "Start a gateway session on your behalf",
-        "rpc" => "Interface with your Discord client",
-        "rpc.notifications.read" => "Listen to notifications over your Discord client",
-        "rpc.voice.read" => "Read your voice settings and listen for voice events",
-        "rpc.voice.write" => "Alter your voice settings and use soundboard",
-        "rpc.video.read" => "Read your video state",
-        "rpc.video.write" => "Alter your video settings and start video",
-        "rpc.screenshare.read" => "Read your screenshare state",
-        "rpc.screenshare.write" => "Alter your screenshare settings and start screenshare",
-        "rpc.activities.write" => "Set your current activity",
+        "relationships.write" => crate::words::say("Manage your friends and blocked users"),
+        "presences.read" => crate::words::say("See who is online"),
+        "presences.write" => crate::words::say("Set your online status and current activity"),
+        "activities.read" => crate::words::say("Access your Active Now activities"),
+        "activities.write" => crate::words::say("Update your current activity"),
+        "activities.invites.write" => crate::words::say("Send activity invites"),
+        "voice" => crate::words::say(
+            "Connect to voice on your behalf and see others who are in any voice channel or call",
+        ),
+        "gateway.connect" => crate::words::say("Start a gateway session on your behalf"),
+        "rpc" => crate::words::say("Interface with your Discord client"),
+        "rpc.notifications.read" => {
+            crate::words::say("Listen to notifications over your Discord client")
+        }
+        "rpc.voice.read" => {
+            crate::words::say("Read your voice settings and listen for voice events")
+        }
+        "rpc.voice.write" => crate::words::say("Alter your voice settings and use soundboard"),
+        "rpc.video.read" => crate::words::say("Read your video state"),
+        "rpc.video.write" => crate::words::say("Alter your video settings and start video"),
+        "rpc.screenshare.read" => crate::words::say("Read your screenshare state"),
+        "rpc.screenshare.write" => {
+            crate::words::say("Alter your screenshare settings and start screenshare")
+        }
+        "rpc.activities.write" => crate::words::say("Set your current activity"),
         _ => return None,
     })
 }
