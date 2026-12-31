@@ -231,7 +231,8 @@ impl Default for Prefs {
     fn default() -> Self {
         Self {
             on: false,
-            while_sharing: true,
+            // donQ's: sharing alone covers nothing until it's asked for.
+            while_sharing: false,
             while_capturing: false,
             capture_apps: CAPTURE_APPS.iter().map(|name| (*name).to_owned()).collect(),
             level: Level::Strong.number(),
@@ -1052,7 +1053,7 @@ mod tests {
         assert_eq!(prefs.level_of(Detail::Usernames), Level::Redacted);
         assert_eq!(prefs.level_of(Detail::Profiles), Level::Soft);
         assert!(prefs.covers(Detail::Servers) && prefs.covers(Detail::Messages));
-        assert!(prefs.while_sharing, "defaults fill what's absent");
+        assert!(!prefs.while_sharing, "defaults fill what's absent");
     }
 
     #[test]

@@ -65,7 +65,11 @@ fn sharing_turns_it_on_and_a_hand_turns_it_off_until_the_share_ends() {
     let (mut app, _folder) = preview();
     assert!(!on(&app), "off out of the box");
     share(&mut app, true);
-    assert!(on(&app), "on while sharing, by default");
+    assert!(!on(&app), "sharing covers nothing until that's asked for");
+    share(&mut app, false);
+    set(&mut app, Change::WhileSharing(true));
+    share(&mut app, true);
+    assert!(on(&app), "on while sharing, when that's on");
     privacy(&mut app, Event::Toggle);
     assert!(!on(&app), "the hand's off holds while the share goes on");
     assert!(!app.layout.streamer_mode.on);
@@ -281,6 +285,7 @@ fn plugins_hold_it_on_or_keep_it_off() {
     use yapfast_core::plugins::slots::{Output, Slots};
     use yapfast_core::plugins::ui::PluginName;
     let (mut app, _folder) = preview();
+    set(&mut app, Change::WhileSharing(true));
     app.client.app.state.plugin_slots = Some(Box::new(Slots::new(vec![
         PluginName {
             id: "com.example.obs".into(),
@@ -436,6 +441,7 @@ fn a_pill_on_the_account_card_says_its_on_and_no_strip_does() {
 #[test]
 fn a_toast_says_it_came_on_by_itself() {
     let (mut app, _folder) = preview();
+    set(&mut app, Change::WhileSharing(true));
     share(&mut app, true);
     assert!(on(&app));
     let toast = app.privacy.toast.as_ref().expect("the toast");
