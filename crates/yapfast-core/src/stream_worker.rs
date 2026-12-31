@@ -12,6 +12,7 @@
 //! closing its input, ends the job. Frames go to the UI through [`crate::frames`].
 
 use std::{
+    collections::{HashMap, hash_map::Entry},
     io::{BufRead, BufReader, Write},
     path::PathBuf,
     process::{Child, ChildStdin, Command, ExitStatus, Stdio},
@@ -158,6 +159,11 @@ pub enum Job {
         windows: Vec<u64>,
         width: u32,
         height: u32,
+        /// Goes on taking them, until told to stop, of what
+        /// [`Control::Look`] says from then on; one comes again only as it
+        /// changes.
+        #[serde(default)]
+        live: bool,
     },
 }
 
@@ -251,6 +257,15 @@ fn display_title(index: usize, count: usize) -> String {
     }
 }
 
+/// The windows of [`shareable`] alone, which come and go while the share
+/// panel is open.
+pub fn shareable_windows() -> Vec<Shareable> {
+    if portal_picks() {
+        return Vec::new();
+    }
+    windows()
+}
+
 fn screens_and_windows() -> Vec<Shareable> {
     if portal_picks() {
         return Vec::new();
@@ -266,6 +281,11 @@ fn screens_and_windows() -> Vec<Shareable> {
             title: display_title(index, count),
             program: None,
         });
+    screens.chain(windows()).collect()
+}
+
+fn windows() -> Vec<Shareable> {
+    use livekit::webrtc::desktop_capturer::DesktopCaptureSourceType;
     // The console belongs to its host, so libwebrtc lists it as another
     // application's window.
     #[cfg(windows)]
@@ -273,24 +293,29 @@ fn screens_and_windows() -> Vec<Shareable> {
     let console = unsafe { windows::Win32::System::Console::GetConsoleWindow() }.0 as u64;
     #[cfg(not(windows))]
     let console = 0;
-    let windows: Vec<(u64, String)> = sources(DesktopCaptureSourceType::Window)
+    let mut windows: Vec<(u64, String)> = sources(DesktopCaptureSourceType::Window)
         .into_iter()
         .filter_map(|window| {
             let title = window.title();
             (!title.trim().is_empty() && window.id() != console).then(|| (window.id(), title))
         })
         .collect();
+    for (id, title) in crate::minimized::list() {
+        if id != console && !windows.iter().any(|(listed, _)| *listed == id) {
+            windows.push((id, title));
+        }
+    }
     let ids: Vec<u64> = windows.iter().map(|(id, _)| *id).collect();
     let programs = crate::audio_io::window_programs(&ids);
-    let windows = windows
+    windows
         .into_iter()
         .zip(programs)
         .map(|((id, title), program)| Shareable {
             source: Source::Window(id),
             title,
             program,
-        });
-    screens.chain(windows).collect()
+        })
+        .collect()
 }
 
 /// The options to capture `kind` with. On macOS a screen is captured by its
@@ -367,6 +392,12 @@ pub enum Control {
     Hear(bool),
     /// Play a watched stream's or a video's sound this loud.
     Volume(f32),
+    /// Take pictures of these screens and windows from now on, for a live
+    /// [`Job::Glance`].
+    Look {
+        screens: Vec<u64>,
+        windows: Vec<u64>,
+    },
     /// Play the video, from the start once it has ended.
     Play,
     Pause,
@@ -645,9 +676,11 @@ fn serve(mut input: Box<dyn BufRead + Send>, report: &mut dyn FnMut(Report)) {
             windows,
             width,
             height,
+            live,
         } => {
             report(Report::Ready);
-            glance(&screens, &windows, width, height, &stop, report);
+            let looks = live.then_some(received);
+            glance((screens, windows), looks, (width, height), &stop, report);
             Ok(())
         }
     });
@@ -1791,88 +1824,189 @@ fn desktop_picture<'a>(
 /// before showing the last it took, or none.
 const GLANCE_WAIT: Duration = Duration::from_millis(1500);
 
+/// How often a live [`Job::Glance`] looks again, and the longest it waits for
+/// a picture then.
+const GLANCE_EVERY: Duration = Duration::from_millis(750);
+const GLANCE_AGAIN_WAIT: Duration = Duration::from_millis(200);
+
 /// Takes one thumbnail per display or window. Unavailable sources are skipped
 /// so a closed or minimized window does not prevent the remaining previews.
+/// With `looks`, it goes on until told to stop, and sends a thumbnail again
+/// only as it changes.
 fn glance(
-    screens: &[u64],
-    windows: &[u64],
-    max_width: u32,
-    max_height: u32,
+    (mut screens, mut windows): (Vec<u64>, Vec<u64>),
+    looks: Option<channel::Receiver<Control>>,
+    bounds: (u32, u32),
     stop: &AtomicBool,
     report: &mut dyn FnMut(Report),
 ) {
+    use std::hash::{DefaultHasher, Hash, Hasher};
     let mut scratch = Vec::new();
-    for (id, window) in screens
-        .iter()
-        .map(|&id| (id, false))
-        .chain(windows.iter().map(|&id| (id, true)))
-    {
-        if stop.load(Ordering::Relaxed) {
-            return;
-        }
-        match glance_at(id, window, stop) {
-            Ok(Some(picture)) => {
-                let (source_width, source_height) = (picture.width(), picture.height());
-                let (width, height) = fit(source_width, source_height, (max_width, max_height));
-                let mut rgba = vec![0; (width * height * 4) as usize];
-                i420(&picture).to_rgba(&mut scratch, &mut rgba, width, height);
-                report(Report::Screen {
-                    id,
-                    source_width,
-                    source_height,
-                    window,
-                    width,
-                    height,
-                    rgba,
-                });
+    // What each last showed. The screens' capturers stay, as starting one
+    // over and over can flicker a game on that screen; the windows' would
+    // hold a few pictures of each window's size.
+    let mut shown: HashMap<(u64, bool), u64> = HashMap::new();
+    let mut eyes: HashMap<u64, Eye> = HashMap::new();
+    loop {
+        let began = Instant::now();
+        let mut next = None;
+        let mut sources: Vec<(u64, bool)> = (screens.iter().map(|&id| (id, false)))
+            .chain(windows.iter().map(|&id| (id, true)))
+            .collect();
+        // One that hasn't shown yet comes before those that have.
+        sources.sort_by_key(|source| shown.contains_key(source));
+        for (id, window) in sources {
+            if stop.load(Ordering::Relaxed) {
+                return;
             }
-            Ok(None) => tracing::info!(id, "no picture of the screen came"),
-            Err(error) => tracing::warn!(id, "no picture of the screen: {error:#}"),
+            if let Some(looks) = &looks {
+                while let Ok(control) = looks.try_recv() {
+                    next = looked_at(control).or(next);
+                }
+                if next.is_some() {
+                    break;
+                }
+            }
+            let looked = Instant::now();
+            let wait = if shown.contains_key(&(id, window)) {
+                GLANCE_AGAIN_WAIT
+            } else {
+                GLANCE_WAIT
+            };
+            let taken = if looks.is_none() || window {
+                Eye::open(id, window).map(|mut eye| eye.look(wait, stop))
+            } else {
+                match eyes.entry(id) {
+                    Entry::Occupied(eye) => Ok(eye.into_mut()),
+                    Entry::Vacant(place) => Eye::open(id, window).map(|eye| place.insert(eye)),
+                }
+                .map(|eye| eye.look(wait, stop))
+            };
+            match taken {
+                Ok(Some(picture)) => {
+                    let (source_width, source_height) = (picture.width(), picture.height());
+                    let (width, height) = fit(source_width, source_height, bounds);
+                    let mut rgba = vec![0; (width * height * 4) as usize];
+                    i420(&picture).to_rgba(&mut scratch, &mut rgba, width, height);
+                    let mut hasher = DefaultHasher::new();
+                    (width, &rgba).hash(&mut hasher);
+                    let now = hasher.finish();
+                    if shown.insert((id, window), now) != Some(now) {
+                        report(Report::Screen {
+                            id,
+                            source_width,
+                            source_height,
+                            window,
+                            width,
+                            height,
+                            rgba,
+                        });
+                    }
+                }
+                // Nothing new of one that has shown.
+                Ok(None) if shown.contains_key(&(id, window)) => {}
+                Ok(None) => tracing::info!(id, "no picture of the screen came"),
+                Err(error) if looks.is_some() => {
+                    tracing::debug!(id, "no picture of the screen: {error:#}");
+                }
+                Err(error) => tracing::warn!(id, "no picture of the screen: {error:#}"),
+            }
+            // One that stopped for good starts over.
+            eyes.retain(|_, eye| !eye.ended());
+            // Live, it works half the time at most.
+            if looks.is_some() {
+                std::thread::sleep(looked.elapsed().min(Duration::from_millis(100)));
+            }
+        }
+        let Some(looks) = &looks else { return };
+        // What to look at next, at once when that changes.
+        while next.is_none() && began.elapsed() < GLANCE_EVERY {
+            if stop.load(Ordering::Relaxed) {
+                return;
+            }
+            match looks.recv_timeout(Duration::from_millis(50)) {
+                Ok(control) => next = looked_at(control),
+                Err(channel::RecvTimeoutError::Timeout) => {}
+                Err(channel::RecvTimeoutError::Disconnected) => return,
+            }
+        }
+        if let Some((others, more)) = next {
+            (screens, windows) = (others, more);
+            eyes.retain(|id, _| screens.contains(id));
+            // One looked at again shows at once.
+            shown.retain(|(id, window), _| if *window { &windows } else { &screens }.contains(id));
         }
     }
 }
 
-/// A picture of the display or window listed by `id`, at its own size.
-fn glance_at(id: u64, window: bool, stop: &AtomicBool) -> Result<Option<I420Buffer>> {
-    use livekit::webrtc::desktop_capturer::{
-        CaptureError, DesktopCaptureSourceType, DesktopCapturer,
-    };
-    let mut capturer = DesktopCapturer::new(capturer_options(if window {
-        DesktopCaptureSourceType::Window
-    } else {
-        DesktopCaptureSourceType::Screen
-    }))
-    .context("Screen sharing isn't available on this system.")?;
-    let source = capturer
-        .get_source_list()
-        .into_iter()
-        .find(|listed| listed.id() == id)
-        .context("That screen is gone.")?;
-    // The last picture taken, and whether capture stopped for good.
-    let taken = Arc::new(Mutex::new((None::<I420Buffer>, false)));
-    let into = taken.clone();
-    capturer.start_capture(Some(source), move |result| {
-        let mut taken = into.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-        match result {
-            Ok(frame) => taken.0 = Some(picture_of(&frame)),
-            Err(CaptureError::Temporary) => {}
-            Err(CaptureError::Permanent) => taken.1 = true,
+/// The screens and windows [`Control::Look`] names.
+fn looked_at(control: Control) -> Option<(Vec<u64>, Vec<u64>)> {
+    match control {
+        Control::Look { screens, windows } => Some((screens, windows)),
+        _ => None,
+    }
+}
+
+/// A capturer of one display or window, for pictures now and then.
+struct Eye {
+    capturer: livekit::webrtc::desktop_capturer::DesktopCapturer,
+    /// The last picture taken, and whether capture stopped for good.
+    taken: Arc<Mutex<(Option<I420Buffer>, bool)>>,
+}
+
+impl Eye {
+    /// One on the display or window listed by `id`.
+    fn open(id: u64, window: bool) -> Result<Self> {
+        use livekit::webrtc::desktop_capturer::{
+            CaptureError, DesktopCaptureSourceType, DesktopCapturer,
+        };
+        let mut capturer = DesktopCapturer::new(capturer_options(if window {
+            DesktopCaptureSourceType::Window
+        } else {
+            DesktopCaptureSourceType::Screen
+        }))
+        .context("Screen sharing isn't available on this system.")?;
+        let source = capturer
+            .get_source_list()
+            .into_iter()
+            .find(|listed| listed.id() == id)
+            .context("That screen is gone.")?;
+        let taken = Arc::new(Mutex::new((None::<I420Buffer>, false)));
+        let into = taken.clone();
+        capturer.start_capture(Some(source), move |result| {
+            let mut taken = into.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+            match result {
+                Ok(frame) => taken.0 = Some(picture_of(&frame)),
+                Err(CaptureError::Temporary) => {}
+                Err(CaptureError::Permanent) => taken.1 = true,
+            }
+        });
+        Ok(Self { capturer, taken })
+    }
+
+    fn ended(&self) -> bool {
+        let taken = self.taken.lock();
+        taken.unwrap_or_else(|poisoned| poisoned.into_inner()).1
+    }
+
+    /// A picture at the source's own size, within `wait`.
+    fn look(&mut self, wait: Duration, stop: &AtomicBool) -> Option<I420Buffer> {
+        // A screen's first picture can come black, before the system has
+        // drawn it for the capturer.
+        let deadline = Instant::now() + wait;
+        loop {
+            self.capturer.capture_frame();
+            let mut taken = self
+                .taken
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+            let lit = taken.0.as_ref().is_some_and(|picture| !is_black(picture));
+            if lit || taken.1 || Instant::now() >= deadline || stop.load(Ordering::Relaxed) {
+                return taken.0.take();
+            }
+            drop(taken);
+            std::thread::sleep(Duration::from_millis(50));
         }
-    });
-    // A screen's first picture can come black, before the system has
-    // drawn it for the capturer.
-    let deadline = Instant::now() + GLANCE_WAIT;
-    loop {
-        capturer.capture_frame();
-        let mut taken = taken
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        let lit = taken.0.as_ref().is_some_and(|picture| !is_black(picture));
-        if lit || taken.1 || Instant::now() >= deadline || stop.load(Ordering::Relaxed) {
-            return Ok(taken.0.take());
-        }
-        drop(taken);
-        std::thread::sleep(Duration::from_millis(50));
     }
 }
 
@@ -1981,18 +2115,21 @@ impl Worker {
 
     /// Starts taking pictures of `screens` for the share menu, each fitting
     /// `width` by `height`. They come as [`Report::Screen`]s, then
-    /// [`Report::Ended`].
+    /// [`Report::Ended`]; `live`, they go on coming as they change, of what
+    /// [`Control::Look`] says.
     pub fn glance(
         screens: Vec<u64>,
         windows: Vec<u64>,
         width: u32,
         height: u32,
+        live: bool,
     ) -> Result<(Self, mpsc::UnboundedReceiver<Report>)> {
         Self::start(&Job::Glance {
             screens,
             windows,
             width,
             height,
+            live,
         })
     }
 
@@ -2486,6 +2623,7 @@ mod tests {
                 windows: vec![],
                 width: 320,
                 height: 180,
+                live: false,
             })
             .unwrap();
             assert_eq!(
@@ -3069,6 +3207,7 @@ mod tests {
             windows: windows.clone(),
             width: 240,
             height: 135,
+            live: false,
         };
         let (input, mut feed) = std::io::pipe().unwrap();
         writeln!(feed, "{}", serde_json::to_string(&job).unwrap()).unwrap();
@@ -3129,6 +3268,7 @@ mod tests {
             windows: vec![],
             width: 320,
             height: 180,
+            live: false,
         };
         let (input, mut feed) = std::io::pipe().unwrap();
         writeln!(feed, "{}", serde_json::to_string(&job).unwrap()).unwrap();

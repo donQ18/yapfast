@@ -587,7 +587,8 @@ fn take(shared: &Shared, progress: &Progress, control: Control) {
             Some(size) => progress.downloaded(size),
             None => progress.failed(),
         },
-        Control::Send(_)
+        Control::Look { .. }
+        | Control::Send(_)
         | Control::Switch(_)
         | Control::Audio(_)
         | Control::Quality { .. }

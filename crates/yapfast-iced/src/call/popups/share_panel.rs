@@ -80,7 +80,9 @@ pub(super) fn panel<'a>(ctx: crate::ctx::Ctx<'a>, share: &'a Share) -> Element<'
                     Shown {
                         title,
                         picture: picture.as_ref().map(|preview| &preview.handle),
-                        icon: icon.and_then(Option::as_ref).map(|icon| &icon.small),
+                        icon: icon.and_then(Option::as_ref),
+                        minimized: !screens
+                            && share.minimized.get(index).copied().unwrap_or_default(),
                         glyph: if screens {
                             Icon::Monitor
                         } else {
@@ -101,6 +103,7 @@ pub(super) fn panel<'a>(ctx: crate::ctx::Ctx<'a>, share: &'a Share) -> Element<'
                         title,
                         picture: None,
                         icon: None,
+                        minimized: false,
                         glyph: Icon::Video,
                     },
                     card,
@@ -221,7 +224,9 @@ fn choice<'a>(
 struct Shown<'a> {
     title: &'a str,
     picture: Option<&'a Handle>,
-    icon: Option<&'a Handle>,
+    icon: Option<&'a super::share::ProgramIcon>,
+    /// It gives no picture until it's back, which sharing it does.
+    minimized: bool,
     glyph: Icon,
 }
 
@@ -240,17 +245,33 @@ fn source_card<'a>(
     let device = share.tab == Tab::Devices;
     let chosen = device && share.pick == Some(at);
     let over = share.over == Some(at);
-    let picture: Element<'a, Message> = match shown.picture {
+    // Its last picture, if it's minimized, would say it still shows that.
+    let taken = shown.picture.filter(|_| !shown.minimized);
+    let picture: Element<'a, Message> = match taken {
         Some(handle) => image(handle.clone())
             .width(width)
             .height(height)
             .content_fit(iced::ContentFit::Contain)
             .into(),
-        None => container(ctx.look.glyph(shown.glyph, 48, theme.faint))
+        None => {
+            let mark: Element<'a, Message> = match shown.icon {
+                Some(icon) => image(icon.large.clone()).width(48).height(48).into(),
+                None => ctx.look.glyph(shown.glyph, 48, theme.faint).into(),
+            };
+            let words = shown
+                .minimized
+                .then(|| text(tr("Minimized")).size(13).color(theme.muted));
+            container(
+                column![mark]
+                    .extend(words.map(Element::from))
+                    .spacing(12)
+                    .align_x(Alignment::Center),
+            )
             .center(Length::Fill)
-            .into(),
+            .into()
+        }
     };
-    let ground = if shown.picture.is_some() {
+    let ground = if taken.is_some() {
         Color::BLACK
     } else {
         well(theme)
@@ -303,7 +324,7 @@ fn source_card<'a>(
         );
     }
     let icon: Element<'a, Message> = match shown.icon {
-        Some(handle) => image(handle.clone()).width(16).height(16).into(),
+        Some(icon) => image(icon.small.clone()).width(16).height(16).into(),
         None => ctx.look.glyph(shown.glyph, 16, theme.secondary).into(),
     };
     let name = row![

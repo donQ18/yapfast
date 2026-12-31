@@ -6512,6 +6512,10 @@ msgstr ""
 msgid "Microphone volume"
 msgstr ""
 
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "Minimized"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/mod.rs
 msgid "MODERATION"
 msgstr ""

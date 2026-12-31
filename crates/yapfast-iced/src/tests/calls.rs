@@ -554,6 +554,70 @@ fn discord_ceniza_shares_from_discords_panel() {
     );
 }
 
+/// Windows that open, close or are minimized while the panel is open show so,
+/// and those that stay keep their place, their picture and what's chosen.
+#[test]
+fn the_panels_windows_come_and_go_while_it_is_open() {
+    use crate::call::popups::{
+        ShareEvent,
+        share::{SourcePreview, Windows},
+    };
+    let (mut app, _folder, _) = in_call();
+    app.theme = app.themes.find("ash").expect("the theme");
+    let spot = Point::new(300.0, 740.0);
+    open_share_menu(&mut app, Size::new(1200.0, 800.0), spot, sources(3), true);
+    let count = app.call.listings;
+    let send = |app: &mut App, event| {
+        let _ = crate::call::update(app, Event::Share(event));
+    };
+    let preview = SourcePreview {
+        handle: iced::advanced::image::Handle::from_rgba(1, 1, vec![0, 0, 0, 255]),
+        width: 1,
+        height: 1,
+    };
+    let source = Source::Window(1);
+    send(&mut app, ShareEvent::Picture(count, source, preview));
+    // The camera, after the screen and three windows.
+    send(&mut app, ShareEvent::Choose(4));
+    // Window 0 closes, 1 is minimized under another title, 7 opens on top.
+    let window = |id: u64, title: &str| Shareable {
+        source: Source::Window(id),
+        title: title.into(),
+        program: None,
+    };
+    let now = || Windows {
+        listed: vec![window(7, "New"), window(2, "Window 2"), window(1, "Later")],
+        icons: Default::default(),
+        minimized: [1].into(),
+    };
+    let stale = ShareEvent::Windows(count + 1, std::sync::Arc::new(now()));
+    send(&mut app, stale);
+    assert_eq!(app.call.share.as_ref().unwrap().windows.len(), 3);
+    send(
+        &mut app,
+        ShareEvent::Windows(count, std::sync::Arc::new(now())),
+    );
+    let share = app.call.share.as_ref().expect("the panel");
+    let titles: Vec<&str> = (share.windows.iter())
+        .map(|(title, _)| title.as_str())
+        .collect();
+    assert_eq!(titles, ["Later", "Window 2", "New"]);
+    assert!(share.windows[0].1.is_some(), "it keeps its picture");
+    assert_eq!(share.minimized, [true, false, false]);
+    assert_eq!(share.sources[1..4], [1, 2, 7].map(Source::Window));
+    assert_eq!(share.pick, Some(4), "still the camera");
+    assert!(matches!(share.sources[4], Source::Camera(_)));
+    assert!(shows(&app, "Minimized"));
+    // The camera again, one place earlier once a window goes.
+    let mut fewer = now();
+    fewer.listed.remove(0);
+    send(
+        &mut app,
+        ShareEvent::Windows(count, std::sync::Arc::new(fewer)),
+    );
+    assert_eq!(app.call.share.as_ref().unwrap().pick, Some(3));
+}
+
 /// Where nothing could be listed, a button still shares, as the system may
 /// offer something of its own.
 #[test]

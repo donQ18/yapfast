@@ -100,6 +100,8 @@ pub mod theme;
 #[cfg(feature = "plugins")]
 pub use yapfast_plugins::tweaks;
 
+#[cfg(feature = "discord")]
+pub mod minimized;
 pub mod themes;
 #[cfg(feature = "discord")]
 pub mod video;

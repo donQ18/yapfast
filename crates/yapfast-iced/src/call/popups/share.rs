@@ -5,9 +5,10 @@
 
 use crate::widgets::scroll_view;
 use std::{
+    collections::{HashMap, HashSet},
     sync::{
         Arc,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU8, Ordering},
     },
     time::Duration,
 };
@@ -19,7 +20,7 @@ use iced::{
 };
 use yapfast_core::{
     application::Action,
-    stream_worker::Source,
+    stream_worker::{Shareable, Source},
     voice::{Command, Resolution, StreamAudio, StreamQuality},
 };
 
@@ -237,6 +238,8 @@ pub struct Share {
     preview_stop: Arc<AtomicBool>,
     pub(super) audio: StreamAudio,
     pub(super) audio_options: Vec<(StreamAudio, String)>,
+    /// The sound can be one application's, by its window.
+    windowed_audio: bool,
     /// The setting whose choices show beside its row.
     pub side: Option<Setting>,
     /// In the panel as Discord's: the tab shown, the source under the
@@ -244,6 +247,10 @@ pub struct Share {
     /// took the place of.
     pub tab: Tab,
     pub over: Option<usize>,
+    /// Which windows are minimized, in the windows' order.
+    pub minimized: Vec<bool>,
+    /// The tab shown, for the thread that keeps its pictures live.
+    looking: Arc<AtomicU8>,
     pub games: bool,
     pub custom: Option<StreamQuality>,
 }
@@ -315,6 +322,66 @@ impl Share {
             .into()
     }
 
+    /// Takes in the windows there are now. Those that stay keep their place
+    /// and their picture, so no card moves from under the pointer, and the
+    /// new ones come after them.
+    fn relist(&mut self, now: &Windows) {
+        let at = |share: &Self, index: Option<usize>| {
+            index.and_then(|index| share.sources.get(index).cloned())
+        };
+        let (pick, over) = (at(self, self.pick), at(self, self.over));
+        let first = self.screens.len();
+        let old = self.sources.splice(first..first + self.windows.len(), []);
+        let mut kept: Vec<(Source, Option<SourcePreview>)> = old
+            .zip(self.windows.drain(..).map(|(_, picture)| picture))
+            .collect();
+        kept.retain(|(source, _)| now.listed.iter().any(|listed| listed.source == *source));
+        for listed in &now.listed {
+            if !kept.iter().any(|(source, _)| *source == listed.source) {
+                kept.push((listed.source.clone(), None));
+            }
+        }
+        self.icons.clear();
+        self.minimized.clear();
+        let mut sources = Vec::with_capacity(kept.len());
+        for (source, picture) in kept {
+            let listed = now.listed.iter().find(|listed| listed.source == source);
+            let title = listed.map_or_else(String::new, |listed| listed.title.clone());
+            let id = window_of(&source);
+            self.icons
+                .push(id.and_then(|id| now.icons.get(&id).cloned()));
+            self.minimized
+                .push(id.is_some_and(|id| now.minimized.contains(&id)));
+            self.windows.push((title, picture));
+            sources.push(source);
+        }
+        self.sources.splice(first..first, sources);
+        // Each application's sound is offered by its window.
+        if self.windowed_audio {
+            self.audio_options.retain(|(audio, _)| {
+                !matches!(audio, StreamAudio::Window(_)) || *audio == self.audio
+            });
+            for listed in &now.listed {
+                let Some(id) = window_of(&listed.source) else {
+                    continue;
+                };
+                let audio = StreamAudio::Window(id);
+                match self
+                    .audio_options
+                    .iter_mut()
+                    .find(|(option, _)| *option == audio)
+                {
+                    Some((_, title)) => title.clone_from(&listed.title),
+                    None => self.audio_options.push((audio, listed.title.clone())),
+                }
+            }
+        }
+        let place = |source: Option<Source>| {
+            source.and_then(|source| self.sources.iter().position(|listed| *listed == source))
+        };
+        (self.pick, self.over) = (place(pick), place(over));
+    }
+
     fn go_live(&self) -> Command {
         Command::GoLive {
             quality: self.quality,
@@ -367,10 +434,40 @@ impl Drop for Share {
 /// What's listed to share, as it comes from the thread that lists it.
 #[derive(Default)]
 pub struct Listing {
-    pub sources: Vec<yapfast_core::stream_worker::Shareable>,
+    pub sources: Vec<Shareable>,
     pub playback: Vec<Arc<yapfast_core::voice::PlaybackApp>>,
     /// The windows' programs' icons, by the window's id.
-    pub icons: std::collections::HashMap<u64, ProgramIcon>,
+    pub icons: HashMap<u64, ProgramIcon>,
+    /// The windows that are minimized.
+    pub minimized: HashSet<u64>,
+}
+
+/// The windows there are now, while the panel is open.
+pub struct Windows {
+    pub listed: Vec<Shareable>,
+    pub icons: HashMap<u64, ProgramIcon>,
+    pub minimized: HashSet<u64>,
+}
+
+impl std::fmt::Debug for Windows {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(formatter, "{} windows", self.listed.len())
+    }
+}
+
+/// The window's id, of a source that's one.
+fn window_of(source: &Source) -> Option<u64> {
+    match source {
+        Source::Window(id) => Some(*id),
+        _ => None,
+    }
+}
+
+/// Which of the windows are minimized.
+fn minimized(listed: &[Shareable]) -> HashSet<u64> {
+    (listed.iter().filter_map(|listed| window_of(&listed.source)))
+        .filter(|id| yapfast_core::minimized::is(*id))
+        .collect()
 }
 
 impl std::fmt::Debug for Listing {
@@ -386,6 +483,8 @@ pub enum ShareEvent {
     Listed(u64, Arc<Listing>),
     /// A picture from this listing, keyed by source kind and id.
     Picture(u64, Source, SourcePreview),
+    /// The windows of this listing's panel came, went or changed.
+    Windows(u64, Arc<Windows>),
     /// Shares the source at this index at once, as Discord's client does.
     Pick(usize),
     /// A setting's choices open beside its row, or close.
@@ -425,11 +524,13 @@ pub(super) fn list_sources(count: u64) -> Task<Message> {
                     _ => None,
                 })
                 .collect();
+            let minimized = minimized(&sources);
             sender
                 .send(Listing {
                     sources,
                     playback,
                     icons,
+                    minimized,
                 })
                 .ok();
         });
@@ -470,81 +571,199 @@ fn program_icon(window: u64) -> Option<ProgramIcon> {
     })
 }
 
-/// Pictures of the screens and windows to share, from a worker, so capturing them
-/// takes memory only until they're in.
+/// How often the panel looks for windows that came or went.
+const RELIST_EVERY: Duration = Duration::from_secs(1);
+
+/// What the panel as Discord's keeps up to date while it's open.
+struct Live {
+    /// The windows as listed, their programs' icons and the minimized ones.
+    windows: Windows,
+    /// The tab shown.
+    looking: Arc<AtomicU8>,
+}
+
+impl Live {
+    /// What the tab shown has pictures of: the screens and the windows, but
+    /// for the minimized, which give none.
+    fn look(&self, screens: &[u64]) -> (Vec<u64>, Vec<u64>) {
+        match self.looking.load(Ordering::Relaxed) {
+            tab if tab == Tab::Screens as u8 => (screens.to_vec(), Vec::new()),
+            tab if tab == Tab::Windows as u8 => {
+                let windows = (self.windows.listed.iter())
+                    .filter_map(|listed| window_of(&listed.source))
+                    .filter(|id| !self.windows.minimized.contains(id));
+                (Vec::new(), windows.collect())
+            }
+            _ => (Vec::new(), Vec::new()),
+        }
+    }
+
+    /// Lists the windows again; whether anything changed.
+    fn relist(&mut self) -> bool {
+        let listed = yapfast_core::stream_worker::shareable_windows();
+        let minimized = minimized(&listed);
+        if listed == self.windows.listed && minimized == self.windows.minimized {
+            return false;
+        }
+        let ids: Vec<u64> = (listed.iter())
+            .filter_map(|listed| window_of(&listed.source))
+            .collect();
+        let icons = &mut self.windows.icons;
+        icons.retain(|id, _| ids.contains(id));
+        for id in ids {
+            if !icons.contains_key(&id)
+                && let Some(icon) = program_icon(id)
+            {
+                icons.insert(id, icon);
+            }
+        }
+        (self.windows.listed, self.windows.minimized) = (listed, minimized);
+        true
+    }
+}
+
+/// Pictures of the screens and windows to share, from a worker, so capturing
+/// them takes memory only until they're in; `live`, for as long as the panel
+/// is open, with the windows that come and go.
 fn glance(
     count: u64,
     screens: Vec<u64>,
     windows: Vec<u64>,
     size: (u32, u32),
     stop: Arc<AtomicBool>,
+    live: Option<Live>,
 ) -> Task<Message> {
     if screens.is_empty() && windows.is_empty() {
         return Task::none();
     }
     // The worker starts as the task runs, not as it's made.
-    Task::done((screens, windows, stop)).then(move |(screens, windows, stop)| {
+    Task::done(()).then(move |()| {
         let (sender, receiver) = iced::futures::channel::mpsc::unbounded();
+        let (screens, windows, stop) = (screens.clone(), windows.clone(), stop.clone());
+        let live = live.as_ref().map(|live| Live {
+            windows: Windows {
+                listed: live.windows.listed.clone(),
+                icons: live.windows.icons.clone(),
+                minimized: live.windows.minimized.clone(),
+            },
+            looking: live.looking.clone(),
+        });
         std::thread::spawn(move || {
-            use yapfast_core::stream_worker::{Report, Worker};
-            if stop.load(Ordering::Relaxed) {
-                return;
-            }
-            let (_worker, mut reports) = match Worker::glance(screens, windows, size.0, size.1) {
-                Ok(started) => started,
-                Err(error) => {
-                    tracing::warn!("no pictures of the sources to share: {error:#}");
+            watch_sources(count, screens, windows, size, &stop, live, &|event| {
+                sender.unbounded_send(event).is_ok()
+            });
+        });
+        Task::run(receiver, |event| Message::Call(Event::Share(event)))
+    })
+}
+
+/// Runs [`glance`]'s worker, passing on what it and the list of windows say
+/// until nobody listens.
+fn watch_sources(
+    count: u64,
+    screens: Vec<u64>,
+    windows: Vec<u64>,
+    size: (u32, u32),
+    stop: &AtomicBool,
+    mut live: Option<Live>,
+    send: &dyn Fn(ShareEvent) -> bool,
+) {
+    use yapfast_core::stream_worker::{Control, Report, Worker};
+    if stop.load(Ordering::Relaxed) {
+        return;
+    }
+    let mut look = match &live {
+        Some(live) => live.look(&screens),
+        None => (screens.clone(), windows),
+    };
+    let started = Worker::glance(
+        look.0.clone(),
+        look.1.clone(),
+        size.0,
+        size.1,
+        live.is_some(),
+    );
+    let (mut worker, mut reports) = match started {
+        Ok(started) => started,
+        Err(error) => {
+            tracing::warn!("no pictures of the sources to share: {error:#}");
+            return;
+        }
+    };
+    let mut listed = std::time::Instant::now();
+    while !stop.load(Ordering::Relaxed) {
+        if let Some(live) = &mut live {
+            if listed.elapsed() >= RELIST_EVERY {
+                let changed = live.relist();
+                listed = std::time::Instant::now();
+                let windows = &live.windows;
+                if changed
+                    && !send(ShareEvent::Windows(
+                        count,
+                        Arc::new(Windows {
+                            listed: windows.listed.clone(),
+                            icons: windows.icons.clone(),
+                            minimized: windows.minimized.clone(),
+                        }),
+                    ))
+                {
                     return;
                 }
-            };
-            while !stop.load(Ordering::Relaxed) {
-                let report = match reports.try_recv() {
-                    Ok(report) => report,
-                    Err(tokio::sync::mpsc::error::TryRecvError::Disconnected) => break,
-                    Err(tokio::sync::mpsc::error::TryRecvError::Empty) => {
-                        std::thread::sleep(Duration::from_millis(25));
-                        continue;
-                    }
+            }
+            let next = live.look(&screens);
+            if next != look {
+                let told = worker.tell(&Control::Look {
+                    screens: next.0.clone(),
+                    windows: next.1.clone(),
+                });
+                if let Err(error) = told {
+                    tracing::warn!("the pictures of the sources to share stay: {error:#}");
+                }
+                look = next;
+            }
+        }
+        let report = match reports.try_recv() {
+            Ok(report) => report,
+            Err(tokio::sync::mpsc::error::TryRecvError::Disconnected) => return,
+            Err(tokio::sync::mpsc::error::TryRecvError::Empty) => {
+                std::thread::sleep(Duration::from_millis(25));
+                continue;
+            }
+        };
+        match report {
+            Report::Screen {
+                id,
+                window,
+                source_width,
+                source_height,
+                width,
+                height,
+                mut rgba,
+            } => {
+                crate::paint::to_native(&mut rgba);
+                let preview = SourcePreview {
+                    handle: Handle::from_rgba(width, height, rgba),
+                    width: source_width,
+                    height: source_height,
                 };
-                match report {
-                    Report::Screen {
-                        id,
-                        window,
-                        source_width,
-                        source_height,
-                        width,
-                        height,
-                        mut rgba,
-                    } => {
-                        crate::paint::to_native(&mut rgba);
-                        let preview = SourcePreview {
-                            handle: Handle::from_rgba(width, height, rgba),
-                            width: source_width,
-                            height: source_height,
-                        };
-                        let source = if window {
-                            Source::Window(id)
-                        } else {
-                            Source::Display(id)
-                        };
-                        if sender.unbounded_send((source, preview)).is_err() {
-                            break;
-                        }
-                    }
-                    Report::Ended { error } => {
-                        if let Some(error) = error {
-                            tracing::warn!("no pictures of the sources to share: {error}");
-                        }
-                        break;
-                    }
-                    _ => {}
+                let source = if window {
+                    Source::Window(id)
+                } else {
+                    Source::Display(id)
+                };
+                if !send(ShareEvent::Picture(count, source, preview)) {
+                    return;
                 }
             }
-        });
-        Task::run(receiver, move |(source, preview)| {
-            Message::Call(Event::Share(ShareEvent::Picture(count, source, preview)))
-        })
-    })
+            Report::Ended { error } => {
+                if let Some(error) = error {
+                    tracing::warn!("no pictures of the sources to share: {error}");
+                }
+                return;
+            }
+            _ => {}
+        }
+    }
 }
 
 /// Opens the menu with what was listed. `applications` is whether the
@@ -651,6 +870,12 @@ pub(crate) fn list(
         audio_options.push((audio.clone(), tr("Unavailable application").into()));
     }
     let preview_stop = Arc::new(AtomicBool::new(false));
+    let tab = if windows.is_empty() && !super::share_panel::on(&app.theme) {
+        Tab::Screens
+    } else {
+        Tab::Windows
+    };
+    let looking = Arc::new(AtomicU8::new(tab as u8));
     // The panel as Discord's names each source on its own; none is chosen
     // until it's clicked.
     let panel = super::share_panel::on(&app.theme) && !(screens.is_empty() && windows.is_empty());
@@ -662,12 +887,14 @@ pub(crate) fn list(
                 _ => None,
             })
             .collect(),
-        tab: if windows.is_empty() {
-            Tab::Screens
-        } else {
-            Tab::Windows
-        },
+        tab,
         over: None,
+        minimized: windows
+            .iter()
+            .filter_map(|listed| window_of(&listed.source))
+            .map(|id| listing.minimized.contains(&id))
+            .collect(),
+        looking: looking.clone(),
         games: app.layout.voice.stream_games
             && (voice.quality.resolution, voice.quality.fps) == GAMES,
         custom: None,
@@ -689,6 +916,7 @@ pub(crate) fn list(
         preview_stop: preview_stop.clone(),
         audio,
         audio_options,
+        windowed_audio: applications,
         side: None,
     };
     app.call.share = Some(share);
@@ -696,6 +924,14 @@ pub(crate) fn list(
         return share_event(app, ShareEvent::Go);
     }
     app.call.popup = Some(Popup::Share);
+    let live = panel.then(|| Live {
+        windows: Windows {
+            listed: windows.iter().map(|&listed| listed.clone()).collect(),
+            icons: listing.icons.clone(),
+            minimized: listing.minimized.clone(),
+        },
+        looking,
+    });
     let mut tasks = vec![
         glance(
             count,
@@ -703,6 +939,7 @@ pub(crate) fn list(
             window_ids,
             if panel { PANEL_GLANCE } else { GLANCE },
             preview_stop,
+            live,
         ),
         operation::focus(NOBODY),
     ];
@@ -737,6 +974,13 @@ pub(in crate::call) fn share_event(app: &mut App, event: ShareEvent) -> Task<Mes
                 if let Some((_, picture)) = row {
                     *picture = Some(preview);
                 }
+            }
+        }
+        ShareEvent::Windows(count, windows) => {
+            if let Some(share) = &mut app.call.share
+                && share.count == count
+            {
+                share.relist(&windows);
             }
         }
         ShareEvent::Pick(pick) => {
@@ -792,6 +1036,7 @@ pub(in crate::call) fn share_event(app: &mut App, event: ShareEvent) -> Task<Mes
         ShareEvent::Tab(tab) => {
             if let Some(share) = &mut app.call.share {
                 (share.tab, share.over, share.pick) = (tab, None, None);
+                share.looking.store(tab as u8, Ordering::Relaxed);
             }
         }
         ShareEvent::Over(at, over) => {
@@ -845,6 +1090,10 @@ pub(in crate::call) fn share_event(app: &mut App, event: ShareEvent) -> Task<Mes
             if !share.switching && app.layout.voice.stream_games != share.games {
                 app.layout.voice.stream_games = share.games;
                 crate::layout::store(app.client.root(), "stream_games", share.games);
+            }
+            // A minimized window gives no picture until it's back.
+            if let Some(window) = picked.as_ref().and_then(window_of) {
+                yapfast_core::minimized::restore(window);
             }
             let command = if share.switching {
                 picked.map(|source| {
@@ -1200,6 +1449,8 @@ mod tests {
             icons: vec![],
             tab: Tab::Screens,
             over: None,
+            minimized: vec![],
+            looking: Arc::default(),
             games: false,
             custom: None,
             windows: vec![],
@@ -1216,6 +1467,7 @@ mod tests {
             preview_stop: Arc::new(AtomicBool::new(false)),
             audio: StreamAudio::Off,
             audio_options: vec![],
+            windowed_audio: false,
             side: None,
         };
         assert_eq!(share.resolution(), Resolution::P1440);
