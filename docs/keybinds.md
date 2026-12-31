@@ -175,6 +175,10 @@ that's up. `YAPFAST_LOG=debug` logs a few key events that might be a bound key
 heard as another (a scan code of 0, or a bound key's virtual key with another
 scan code); other keys are never logged.
 
+Settings → Window → "Always run as administrator" lets the hook hear those
+programs too: Yapfast then starts through a scheduled task with the account's
+highest privileges, which Windows asks about once (`src/administrator.rs`).
+
 The hooks heard nothing while Yapfast's own window had the focus, in every
 release up to 0.4.1 (issue #249): keybinds worked with another app in front
 and stopped as Yapfast came to the front. winit registers the process for raw

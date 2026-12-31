@@ -28,6 +28,9 @@ fn open_default(page: &str) -> std::io::Result<()> {
         Err(error) if error.kind() == ErrorKind::NotFound => {}
         result => return result,
     }
+    if crate::desktop::desktop().open_page(page) {
+        return Ok(());
+    }
     webbrowser::open(page)
 }
 

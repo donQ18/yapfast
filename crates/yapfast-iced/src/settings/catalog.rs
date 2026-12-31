@@ -457,6 +457,10 @@ catalog! {
         later("Quit from the tray icon's menu."), "minimize";
     OpenOnStartup in Startup: later("Automatically open Yapfast when your computer starts up"), "", "", "autostart login";
     StartMinimized in Startup: later("Start Yapfast minimized"), later("Start Yapfast in the background, out of your way."), "", "tray";
+    Administrator in Startup: later("Always run as administrator"),
+        later("Your keybinds work over games run as administrator. Applies from the next start."),
+        later("Windows asks once, now. Files can't be dragged in from Explorer, and Yapfast and its plugins can change anything on the computer, so it's less safe."),
+        "admin uac push to talk elevated";
     MultipleWindows in Startup: later("Allow multiple windows"),
         later("Starting Yapfast while it runs opens another Yapfast, with its own window and tray icon."),
         later("Off, it brings the open window forward."), "instances";

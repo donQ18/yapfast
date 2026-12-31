@@ -50,6 +50,12 @@ impl<'a> Page<'a> {
                     .view(look),
                 );
         }
+        if let Some(on) = self.s.platform.administrator {
+            card = card.push(
+                self.switch(Key::Administrator, on, Some(pref(Pref::Administrator(!on))))
+                    .view(look),
+            );
+        }
         let close = prefs.close_to_tray.unwrap_or(true);
         let mut tray = self.switch(
             Key::CloseToTray,

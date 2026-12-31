@@ -1388,6 +1388,10 @@ msgstr ""
 msgid "Always"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Always run as administrator"
+msgstr ""
+
 #: crates/yapfast-core/src/application/profile_editor.rs
 msgid "An animated avatar takes Nitro."
 msgstr ""
@@ -12398,6 +12402,10 @@ msgstr ""
 msgid "WINDOWS"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Windows asks once, now. Files can't be dragged in from Explorer, and Yapfast and its plugins can change anything on the computer, so it's less safe."
+msgstr ""
+
 #: crates/yapfast-discord/src/message.rs
 msgid "Winning answer: {}."
 msgstr ""
@@ -12966,6 +12974,10 @@ msgstr ""
 
 #: crates/yapfast-core/src/chat.rs
 msgid "Your files are too powerful"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Your keybinds work over games run as administrator. Applies from the next start."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/notifications.rs

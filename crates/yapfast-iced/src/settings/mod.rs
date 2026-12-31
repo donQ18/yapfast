@@ -404,6 +404,7 @@ pub struct Settings {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Platform {
     pub autostart: Option<Autostart>,
+    pub administrator: Option<bool>,
     pub discord_links: Option<bool>,
 }
 
@@ -961,6 +962,7 @@ impl Settings {
         let desktop = crate::desktop::desktop();
         self.platform = Platform {
             autostart: desktop.autostart(),
+            administrator: desktop.administrator(),
             discord_links: desktop.discord_links(cx.client.root()),
         };
         let minimized = match self.platform.autostart {
@@ -1301,6 +1303,7 @@ impl<'a> Page<'a> {
                 crate::desktop::desktop().supports_desktop_icons()
             }
             Key::OpenOnStartup | Key::StartMinimized => platform.autostart.is_some(),
+            Key::Administrator => platform.administrator.is_some(),
             Key::DiscordLinks => platform.discord_links.is_some(),
             Key::SystemTitleBar | Key::DiscordBar => crate::window_bar::offered(),
             Key::SubmenusSlide => crate::menus::folds(self.cx.layout),

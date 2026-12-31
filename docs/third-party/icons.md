@@ -56,7 +56,8 @@ glyphs such as check, x and chevrons.
   magnifier with a plus or a minus in its glass.
 - Drawn for Yapfast in Solar's manner: user-circle (a filled disc with a
   person cut out, for Switch Accounts), gif, hash, mic and mic-off, the
-  signal-high, signal-medium and signal-low bars, soundboard (the speaker of
+  signal-high, signal-medium and signal-low bars, signal-waves, monitor,
+  monitor-stop, app-window, soundboard (the speaker of
   volume-2 with two sparkles), thread (a spool of thread,
   as Discord marks threads), user-minus, user-pen, user-plus and user-x, and
   the speaker of volume-2, volume-2-bold and volume-x; community, gamepad,

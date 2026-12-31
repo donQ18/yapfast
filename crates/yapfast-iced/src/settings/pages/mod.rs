@@ -137,6 +137,7 @@ pub enum Pref {
     DonqUpdates(bool),
     OpenOnStartup(bool),
     StartMinimized(bool),
+    Administrator(bool),
     DiscordLinks(bool),
     SystemTitleBar(bool),
     /// Appearance's Submenus.
@@ -581,6 +582,16 @@ impl Settings {
                     } else {
                         Autostart::Window
                     });
+                }
+                self.read_platform_choices(cx);
+            }
+            Pref::Administrator(on) => {
+                // It waits for Windows' question, which covers the screen.
+                match crate::desktop::desktop().set_administrator(on) {
+                    Ok(()) => tracing::info!(on, "starting as administrator changed"),
+                    Err(error) => {
+                        tracing::warn!(%error, "could not change starting as administrator");
+                    }
                 }
                 self.read_platform_choices(cx);
             }

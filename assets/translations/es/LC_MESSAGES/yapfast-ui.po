@@ -1387,6 +1387,10 @@ msgstr "Cambiar los ajustes de voz y usar la mesa de sonidos"
 msgid "Always"
 msgstr "Siempre"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Always run as administrator"
+msgstr "Ejecutar siempre como administrador"
+
 #: crates/yapfast-core/src/application/profile_editor.rs
 msgid "An animated avatar takes Nitro."
 msgstr "Para un avatar animado hace falta Nitro."
@@ -12397,6 +12401,10 @@ msgstr "Ventana"
 msgid "WINDOWS"
 msgstr "Ventanas"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Windows asks once, now. Files can't be dragged in from Explorer, and Yapfast and its plugins can change anything on the computer, so it's less safe."
+msgstr "Windows pregunta una vez, ahora. No podrás arrastrar archivos desde el Explorador, y es menos seguro: Yapfast y sus plugins podrán cambiar cualquier cosa del ordenador."
+
 #: crates/yapfast-discord/src/message.rs
 msgid "Winning answer: {}."
 msgstr "Respuesta ganadora: {}."
@@ -12966,6 +12974,10 @@ msgstr "Tu correo, tu teléfono y la tarjeta de tu cuenta en Ajustes, como «Ocu
 #: crates/yapfast-core/src/chat.rs
 msgid "Your files are too powerful"
 msgstr "Tus archivos son demasiado potentes"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Your keybinds work over games run as administrator. Applies from the next start."
+msgstr "Tus atajos funcionan con juegos abiertos como administrador. Se aplica al volver a abrir Yapfast."
 
 #: crates/yapfast-iced/src/settings/pages/notifications.rs
 msgid "Your Matrix notification rules decide"

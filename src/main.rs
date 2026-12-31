@@ -5,6 +5,8 @@
 #![cfg_attr(all(windows, feature = "desktop"), windows_subsystem = "windows")]
 
 #[cfg(feature = "desktop")]
+mod administrator;
+#[cfg(feature = "desktop")]
 mod autostart;
 #[cfg(feature = "desktop")]
 mod blur;
@@ -114,6 +116,17 @@ fn main() -> Result<()> {
         logging::init_to_stderr();
         std::process::exit(yapfast_iced::theme_cli::run(&arguments[1..]));
     }
+    // The task that starts Yapfast as administrator names itself first.
+    #[cfg(feature = "desktop")]
+    let from_task = arguments
+        .first()
+        .is_some_and(|argument| argument == administrator::STARTED);
+    #[cfg(feature = "desktop")]
+    if from_task {
+        arguments.remove(0);
+    }
+    #[cfg(feature = "desktop")]
+    let given = arguments.clone();
     // First, so nothing a desktop handed over with the link is read as an option.
     let handed = handed_link(&mut arguments);
     let renderer = renderer_argument(&mut arguments)?;
@@ -160,6 +173,12 @@ fn main() -> Result<()> {
             Some(path) => path.into(),
             None => yapfast_core::default_directory()?,
         };
+        // Where the person asked for it, another start as administrator
+        // takes this one's place.
+        #[cfg(feature = "desktop")]
+        if !preview && administrator::hand_over(&given, from_task) {
+            return Ok(());
+        }
         let start = Start {
             #[cfg(feature = "desktop")]
             console,

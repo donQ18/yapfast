@@ -416,6 +416,18 @@ impl yapfast_iced::Desktop for Shell {
         crate::autostart::set(mode).map_err(|error| error.to_string())
     }
 
+    fn administrator(&self) -> Option<bool> {
+        (!self.preview).then(crate::administrator::on).flatten()
+    }
+
+    fn set_administrator(&self, on: bool) -> Result<(), String> {
+        crate::administrator::set(on).map_err(|error| error.to_string())
+    }
+
+    fn open_page(&self, page: &str) -> bool {
+        crate::administrator::open_page(page)
+    }
+
     fn discord_links(&self, root: &Path) -> Option<bool> {
         #[cfg(target_os = "macos")]
         if !crate::protocol::macos::available() {

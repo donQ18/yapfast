@@ -319,6 +319,20 @@ pub trait Desktop: Send + Sync {
     fn set_autostart(&self, _mode: Autostart) -> Result<(), String> {
         Err("this build can't start at sign-in".into())
     }
+    /// Whether Yapfast always starts as administrator; none where there's no
+    /// such thing.
+    fn administrator(&self) -> Option<bool> {
+        None
+    }
+    /// Turns that on, which Windows asks about, or off; from the next start.
+    fn set_administrator(&self, _on: bool) -> Result<(), String> {
+        Err("this build can't start as administrator".into())
+    }
+    /// Opens a page as the person where Yapfast runs as administrator;
+    /// whether it did.
+    fn open_page(&self, _page: &str) -> bool {
+        false
+    }
     /// Whether `discord:` links open here; none where they can't.
     fn discord_links(&self, _root: &Path) -> Option<bool> {
         None
