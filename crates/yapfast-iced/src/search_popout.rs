@@ -167,7 +167,7 @@ pub fn shown(searching: &Searching, state: &AppState, history: &[String]) -> Opt
             let mut groups = vec![filters(server.is_some())];
             if !history.is_empty() {
                 groups.push(Group {
-                    heading: Some("History"),
+                    heading: Some(tr("History")),
                     clears: true,
                     rows: history.iter().cloned().map(Row::History).collect(),
                 });
@@ -213,7 +213,7 @@ pub fn shown(searching: &Searching, state: &AppState, history: &[String]) -> Opt
                 .collect();
             if !jumps.is_empty() {
                 groups.push(Group {
-                    heading: Some("Jump to"),
+                    heading: Some(tr("Jump to")),
                     clears: false,
                     rows: jumps,
                 });
@@ -234,16 +234,16 @@ pub fn shown(searching: &Searching, state: &AppState, history: &[String]) -> Opt
                     face: face.clone(),
                 };
                 let groups = [
-                    ("From User", Filter::From, people.clone()),
+                    (tr("From User"), Filter::From, people.clone()),
                     (
-                        "In Channel",
+                        tr("In Channel"),
                         Filter::In,
                         server
                             .as_deref()
                             .map(|server| channels(state, server, word, SUGGESTED))
                             .unwrap_or_default(),
                     ),
-                    ("Mentions User", Filter::Mentions, people),
+                    (tr("Mentions User"), Filter::Mentions, people),
                 ];
                 for (heading, filter, found) in groups {
                     if !found.is_empty() {
@@ -296,24 +296,24 @@ pub fn shown(searching: &Searching, state: &AppState, history: &[String]) -> Opt
 fn filters(server: bool) -> Group {
     let mut rows = vec![Row::Key {
         key: "from:",
-        label: "From a specific user",
+        label: tr("From a specific user"),
         hint: "user",
     }];
     if server {
         rows.push(Row::Key {
             key: "in:",
-            label: "Sent in a specific channel",
+            label: tr("Sent in a specific channel"),
             hint: "channel",
         });
     }
     rows.push(Row::Key {
         key: "has:",
-        label: "Includes a specific type of data",
+        label: tr("Includes a specific type of data"),
         hint: "link, embed or file",
     });
     rows.push(Row::Key {
         key: "mentions:",
-        label: "Mentions a specific user",
+        label: tr("Mentions a specific user"),
         hint: "user",
     });
     rows.push(Row::MoreFilters);
@@ -354,20 +354,20 @@ fn answers(
             found.extend(people(state, word, ANSWERS));
             found.truncate(ANSWERS);
             let heading = if filter == Filter::From {
-                "From User"
+                tr("From User")
             } else {
-                "Mentions User"
+                tr("Mentions User")
             };
             (Some(heading), found)
         }
         Filter::In => (
-            Some("In Channel"),
+            Some(tr("In Channel")),
             server
                 .map(|server| channels(state, server, typed, ANSWERS))
                 .unwrap_or_default(),
         ),
         Filter::Has => (
-            Some("Message Contains"),
+            Some(tr("Message Contains")),
             listed(&search::HAS.map(|(name, _)| name)),
         ),
         Filter::AuthorType => (None, listed(&search::AUTHOR_TYPES.map(|(name, _)| name))),

@@ -7,6 +7,7 @@ use std::{collections::HashMap, fmt::Write as _, num::NonZeroU64, path::PathBuf,
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
 
 use crate::{
+    i18n::{fill, tr},
     network::{Capabilities, Network},
     voice,
 };
@@ -385,7 +386,9 @@ impl Staged {
         let metadata = std::fs::metadata(&path)
             .ok()
             .filter(std::fs::Metadata::is_file)
-            .ok_or_else(|| format!("Yapfast could not read {name}."))?;
+            .ok_or_else(|| {
+                crate::i18n::fill(crate::i18n::tr("Yapfast could not read {}."), &[&name])
+            })?;
         if metadata.len() > limit {
             return Err(format!(
                 "{name} is {}; files here can be up to {}.",
@@ -439,20 +442,20 @@ impl Refusal {
 
     pub fn title(&self) -> &'static str {
         match self {
-            Self::Invalid => "Invalid file type",
-            Self::TooMany => "Too many uploads!",
-            Self::TooLarge(_) => "Your files are too powerful",
+            Self::Invalid => tr("Invalid file type"),
+            Self::TooMany => tr("Too many uploads!"),
+            Self::TooLarge(_) => tr("Your files are too powerful"),
         }
     }
 
     pub fn help(&self) -> String {
         match self {
-            Self::Invalid => "That file type is not supported.".into(),
-            Self::TooMany => format!("You can only upload {MAX_FILES} files at a time!"),
+            Self::Invalid => tr("That file type is not supported.").into(),
+            Self::TooMany => fill(tr("You can only upload {} files at a time!"), &[&MAX_FILES]),
             // As Discord's client writes sizes here, to two places.
-            Self::TooLarge(limit) => format!(
-                "Max file size is {:.2} MB please.",
-                *limit as f64 / 1_048_576.
+            Self::TooLarge(limit) => fill(
+                tr("Max file size is {} MB please."),
+                &[&format_args!("{:.2}", *limit as f64 / 1_048_576.)],
             ),
         }
     }
@@ -6983,7 +6986,7 @@ pub async fn run(
                             command,
                             discord_error
                                 .as_deref()
-                                .unwrap_or(crate::discord_text::NOT_LINKED),
+                                .unwrap_or(crate::i18n::tr(crate::discord_text::NOT_LINKED)),
                             &events,
                         ),
                     },

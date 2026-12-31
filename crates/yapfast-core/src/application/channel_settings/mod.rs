@@ -117,15 +117,15 @@ impl ChannelSettingsScreen {
             return Some(crate::i18n::tr("Give it a name.").into());
         }
         if name.chars().count() > places::CHANNEL_NAME_LIMIT {
-            return Some(format!(
-                "Names can be up to {} characters.",
-                places::CHANNEL_NAME_LIMIT
+            return Some(crate::i18n::fill(
+                crate::i18n::tr("Names can be up to {} characters."),
+                &[&(places::CHANNEL_NAME_LIMIT)],
             ));
         }
         if draft.topic.chars().count() > places::CHANNEL_TOPIC_LIMIT {
-            return Some(format!(
-                "Topics can be up to {} characters.",
-                places::CHANNEL_TOPIC_LIMIT
+            return Some(crate::i18n::fill(
+                crate::i18n::tr("Topics can be up to {} characters."),
+                &[&(places::CHANNEL_TOPIC_LIMIT)],
             ));
         }
         None

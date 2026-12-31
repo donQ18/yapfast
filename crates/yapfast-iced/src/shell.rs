@@ -825,7 +825,7 @@ impl App {
             && let Some(id) = self.shell.window
         {
             #[cfg(windows)]
-            return self.set_native_window_icon(id, self.desktop_unread(10) as u8);
+            return self.set_native_window_icon(id, self.taskbar_count());
             #[cfg(not(windows))]
             if let Some(icon) = self.window_icon() {
                 return window::set_icon(id, icon);
@@ -866,7 +866,7 @@ impl App {
         self.focus_changed(true);
         #[cfg(windows)]
         {
-            self.shell.taskbar_unread = Some((id, self.desktop_unread(10) as u8));
+            self.shell.taskbar_unread = Some((id, self.taskbar_count()));
         }
         let token = self.shell.token.take();
         let mut tasks = vec![
@@ -876,7 +876,7 @@ impl App {
             self.ask_blur(id, true),
         ];
         #[cfg(windows)]
-        tasks.push(self.set_native_window_icon(id, self.desktop_unread(10) as u8));
+        tasks.push(self.set_native_window_icon(id, self.taskbar_count()));
         let maximize = self.shell.maximized.then(|| window::maximize(id, true));
         let scales = Task::batch([
             window::scale_factor(id).map(move |scale| Message::Shell(Event::Scaled(id, scale))),
@@ -1061,6 +1061,17 @@ impl App {
         total
     }
 
+    /// The count on the taskbar's icon: 10 is more than 9, and 0 shows none,
+    /// as does the setting turned off.
+    #[cfg(any(windows, test))]
+    pub(crate) fn taskbar_count(&self) -> u8 {
+        if self.layout.prefs.taskbar_count.unwrap_or(true) {
+            self.desktop_unread(10) as u8
+        } else {
+            0
+        }
+    }
+
     #[cfg(target_os = "linux")]
     fn sync_launcher_unread(&mut self) -> i64 {
         let revision = self.client.state().list_changes;
@@ -1114,7 +1125,7 @@ impl App {
             tray.show(unread, voice.active(), self.shell.tray_voice);
         }
         #[cfg(windows)]
-        let unread = unread as u8;
+        let unread = self.taskbar_count();
         #[cfg(windows)]
         if let Some((id, shown)) = self.shell.taskbar_unread
             && self.shell.window == Some(id)

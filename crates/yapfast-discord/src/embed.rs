@@ -52,8 +52,8 @@ fn text(value: &Value) -> Option<String> {
 
 /// The most an embed's picture shows at; Discord keeps these smaller than an
 /// attached picture.
-const EMBED_WIDTH: u64 = 360;
-const EMBED_HEIGHT: u64 = 270;
+const EMBED_WIDTH: u64 = 400;
+const EMBED_HEIGHT: u64 = 300;
 
 /// A picture of an embed as an attachment, when Discord's proxy has it.
 fn picture(value: &Value, shown: Shown, thumbnail: bool) -> Option<Attachment> {
@@ -423,7 +423,7 @@ mod tests {
         assert_eq!(video.video_url.as_deref(), Some(proxy));
         assert_eq!(
             video.preview_url.as_deref(),
-            Some(format!("{proxy}?format=webp&width=360&height=203").as_str()),
+            Some(format!("{proxy}?format=webp&width=400&height=225").as_str()),
             "its first frame is its poster"
         );
     }
@@ -441,7 +441,7 @@ mod tests {
         let picture = &parsed.pictures[0];
         assert_eq!(
             picture.preview_url.as_deref(),
-            Some(format!("{proxy}?animated=true&format=webp&width=312&height=270").as_str())
+            Some(format!("{proxy}?animated=true&format=webp&width=347&height=300").as_str())
         );
         assert!(
             picture

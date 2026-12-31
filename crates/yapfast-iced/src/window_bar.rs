@@ -269,9 +269,16 @@ impl Default for MentionFilter {
 
 /// The filter menu's boxes, by their rows' keys, as Discord's client words
 /// them.
-pub const INCLUDE_EVERYONE: (&str, &str) = ("everyone", "Include @everyone mentions");
-pub const INCLUDE_ROLES: (&str, &str) = ("roles", "Include @role mentions");
-pub const INCLUDE_ALL_SERVERS: (&str, &str) = ("all-servers", "Include all servers");
+pub const INCLUDE_EVERYONE: (&str, &str) = (
+    "everyone",
+    yapfast_core::i18n::later("Include @everyone mentions"),
+);
+pub const INCLUDE_ROLES: (&str, &str) =
+    ("roles", yapfast_core::i18n::later("Include @role mentions"));
+pub const INCLUDE_ALL_SERVERS: (&str, &str) = (
+    "all-servers",
+    yapfast_core::i18n::later("Include all servers"),
+);
 
 impl MentionFilter {
     /// What Discord is asked for under it, `server` being the one the open
@@ -746,7 +753,7 @@ fn open_filter_menu(app: &mut App) -> Task<Message> {
         .into_iter()
         .map(|((key, label), on)| MenuRow {
             check: controls::Check::Box(on),
-            ..MenuRow::plain(MenuAct::MentionsFilter, label).key(key)
+            ..MenuRow::plain(MenuAct::MentionsFilter, tr(label)).key(key)
         })
         .collect();
     // The button's top left, in the inbox's title row, left of View
@@ -1290,7 +1297,7 @@ pub fn window_bar(app: &App) -> Option<Element<'_, Message>> {
     let state = app.client.state();
     let settings_open = app.win.settings.is_open();
     let place = if !workspace {
-        "Yapfast".to_owned()
+        tr("Yapfast").to_owned()
     } else if app.sidebar.header.server.is_none() {
         tr("Direct Messages").to_owned()
     } else if app.ctx().privacy.covers(crate::privacy::Detail::Servers) {

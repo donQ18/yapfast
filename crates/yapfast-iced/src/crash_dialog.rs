@@ -1,12 +1,12 @@
 use std::path::Path;
 
-const TITLE: &str = "Yapfast crashed";
+const TITLE: &str = yapfast_core::i18n::later("Yapfast crashed");
 const ISSUE: &str = "https://github.com/yapfast/yapfast/issues/new?template=bug_report.yml";
 
 /// The crash reporter starts without the main application or GPU renderer.
 pub fn show_crash_dialog(report: Option<&Path>) {
     let details = report.map_or_else(
-        || "The crash report could not be saved.".to_owned(),
+        || yapfast_core::i18n::tr("The crash report could not be saved.").to_owned(),
         |path| format!(
             "Crash report saved to:\n{}\n\nReview the report for private data before sharing it.",
             path.display()
@@ -21,7 +21,7 @@ fn show(details: String) {
 
     let answer = MessageDialog::new()
         .set_level(MessageLevel::Error)
-        .set_title(TITLE)
+        .set_title(yapfast_core::i18n::tr(TITLE))
         .set_description(format!("{details}\n\nOpen GitHub to create a bug report?"))
         .set_buttons(MessageButtons::YesNo)
         .show();
@@ -47,10 +47,10 @@ fn show(details: String) {
 
     fn view(report: &CrashReport) -> Element<'_, Action> {
         column![
-            text(TITLE).size(24),
+            text(yapfast_core::i18n::tr(TITLE)).size(24),
             scrollable(text(report.0.as_str())).height(iced::Fill),
             row![
-                button("Open GitHub").on_press(Action::OpenIssue),
+                button(yapfast_core::i18n::tr("Open GitHub")).on_press(Action::OpenIssue),
                 button("Close").on_press(Action::Close),
             ]
             .spacing(8),
@@ -72,7 +72,7 @@ fn show(details: String) {
         update,
         view,
     )
-    .title(TITLE)
+    .title(yapfast_core::i18n::tr(TITLE))
     .window_size((520.0, 270.0))
     .centered()
     .run()

@@ -101,18 +101,18 @@ impl Detail {
     /// Its switch's label in Settings.
     pub fn label(self) -> &'static str {
         match self {
-            Detail::Usernames => "Usernames (@handle)",
-            Detail::DisplayNames => "Display names",
-            Detail::Avatars => "Avatars",
+            Detail::Usernames => yapfast_core::i18n::tr("Usernames (@handle)"),
+            Detail::DisplayNames => yapfast_core::i18n::tr("Display names"),
+            Detail::Avatars => yapfast_core::i18n::tr("Avatars"),
             Detail::Messages => "Messages",
-            Detail::Profiles => "Profile details",
+            Detail::Profiles => yapfast_core::i18n::tr("Profile details"),
             Detail::Statuses => "Custom status",
-            Detail::Account => "Email, phone and account",
-            Detail::Invites => "Invite links",
-            Detail::Servers => "Server names and icons",
+            Detail::Account => yapfast_core::i18n::tr("Email, phone and account"),
+            Detail::Invites => yapfast_core::i18n::tr("Invite links"),
+            Detail::Servers => yapfast_core::i18n::tr("Server names and icons"),
             Detail::DmPreviews => "DM list previews",
-            Detail::Notifications => "Notifications and toasts",
-            Detail::Plugins => "What plugins mark private",
+            Detail::Notifications => yapfast_core::i18n::tr("Notifications and toasts"),
+            Detail::Plugins => yapfast_core::i18n::tr("What plugins mark private"),
         }
     }
 
@@ -122,33 +122,35 @@ impl Detail {
             Detail::Usernames => {
                 "Anyone's @username, on profiles, in reactions and suggestions, and yours on the account card. A display name that is the same as the username goes with it."
             }
-            Detail::DisplayNames => {
-                "Names and server tags in chat, previews, people lists and calls."
-            }
-            Detail::Avatars => {
-                "People's pictures, and the faces of DMs and groups, drawn as a shape."
-            }
-            Detail::Messages => {
-                "Messages, quotes, previews, edits, polls, files and media. New drafts stay visible."
-            }
-            Detail::Profiles => {
-                "Bio, pronouns, connected accounts, notes, mutual servers and friends, member since and roles on profile cards."
-            }
+            Detail::DisplayNames => yapfast_core::i18n::tr(
+                "Names and server tags in chat, previews, people lists and calls.",
+            ),
+            Detail::Avatars => yapfast_core::i18n::tr(
+                "People's pictures, and the faces of DMs and groups, drawn as a shape.",
+            ),
+            Detail::Messages => yapfast_core::i18n::tr(
+                "Messages, quotes, previews, edits, polls, files and media. New drafts stay visible.",
+            ),
+            Detail::Profiles => yapfast_core::i18n::tr(
+                "Bio, pronouns, connected accounts, notes, mutual servers and friends, member since and roles on profile cards.",
+            ),
             Detail::Statuses => {
                 "A person's custom status and what they're playing or listening to."
             }
-            Detail::Account => {
-                "Your email, phone number and account card in Settings, as Discord's Hide Personal Information does."
-            }
-            Detail::Invites => {
-                "Invite links and codes. Plain previews and edits containing a link are covered in full."
-            }
-            Detail::Servers => "Server names, icons and tags in navigation. Off by default.",
-            Detail::DmPreviews => "What the DM list says under each name.",
-            Detail::Notifications => {
-                "Desktop notifications say only that something came, and plugins' toasts are covered."
-            }
-            Detail::Plugins => "Anything a plugin draws and marks private.",
+            Detail::Account => yapfast_core::i18n::tr(
+                "Your email, phone number and account card in Settings, as Discord's Hide Personal Information does.",
+            ),
+            Detail::Invites => yapfast_core::i18n::tr(
+                "Invite links and codes. Plain previews and edits containing a link are covered in full.",
+            ),
+            Detail::Servers => yapfast_core::i18n::tr(
+                "Server names, icons and tags in navigation. Off by default.",
+            ),
+            Detail::DmPreviews => yapfast_core::i18n::tr("What the DM list says under each name."),
+            Detail::Notifications => yapfast_core::i18n::tr(
+                "Desktop notifications say only that something came, and plugins' toasts are covered.",
+            ),
+            Detail::Plugins => yapfast_core::i18n::tr("Anything a plugin draws and marks private."),
         }
     }
 

@@ -55,17 +55,24 @@ fn failed(error: &anyhow::Error, pasted: bool) -> Progress {
         && closed.is_final()
     {
         return Progress::Failed(if closed.code == 4004 && pasted {
-            "Discord rejected this token. Copy it again, or scan a code instead.".into()
+            crate::i18n::tr("Discord rejected this token. Copy it again, or scan a code instead.")
+                .into()
         } else if closed.code == 4004 {
-            "Discord rejected this login. Try scanning a new code.".into()
+            crate::i18n::tr("Discord rejected this login. Try scanning a new code.").into()
         } else {
-            "Discord refused the Gateway configuration. Check for a Yapfast update.".into()
+            crate::i18n::tr(
+                "Discord refused the Gateway configuration. Check for a Yapfast update.",
+            )
+            .into()
         });
     }
     match error.downcast_ref::<token::KeyringTrouble>() {
         Some(token::KeyringTrouble::Missing) => Progress::NoKeyring,
         Some(locked) => Progress::Failed(locked.to_string()),
-        None => Progress::Failed(format!("Yapfast couldn't link Discord: {error}")),
+        None => Progress::Failed(crate::i18n::fill(
+            crate::i18n::tr("Yapfast couldn't link Discord: {}"),
+            &[&error],
+        )),
     }
 }
 

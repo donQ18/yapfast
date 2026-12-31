@@ -491,7 +491,7 @@ pub fn with_pin<'a>(
     let (icon, words) = if pinned {
         (crate::icons::Icon::PinOff, "Unpin")
     } else {
-        (crate::icons::Icon::Pin, "Pin open")
+        (crate::icons::Icon::Pin, yapfast_core::i18n::tr("Pin open"))
     };
     let pin = ctx
         .look

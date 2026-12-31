@@ -180,9 +180,11 @@ pub fn view<'a>(app: &'a App, ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Me
         format!("#{}", room.name)
     };
     let note = match &peek.messages {
-        None => Some("Loading messages...".to_owned()),
+        None => Some(yapfast_core::i18n::tr("Loading messages...").to_owned()),
         Some(Err(error)) => Some(error.clone()),
-        Some(Ok(messages)) if messages.is_empty() => Some("No messages yet.".to_owned()),
+        Some(Ok(messages)) if messages.is_empty() => {
+            Some(yapfast_core::i18n::tr("No messages yet.").to_owned())
+        }
         Some(Ok(_)) => None,
     };
     let body: Element<'a, Message> = match note {

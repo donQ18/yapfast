@@ -443,6 +443,37 @@ fn a_pictures_menu_in_the_thread_beside_opens_with_its_messages_rows() {
 }
 
 #[test]
+fn a_chosen_file_too_large_gets_the_card_and_stays_out() {
+    use crate::uploads::Event;
+    let (mut app, folder) = thread_beside();
+    change(&mut app, |state| {
+        state.preview = false;
+        state.trusted = true;
+        for room in &mut state.rooms {
+            Arc::make_mut(room).upload_limit = 1024 * 1024;
+        }
+    });
+    let archive = folder.path().join("mods.zip");
+    let file = std::fs::File::create(&archive).expect("a file");
+    file.set_len(2 * 1024 * 1024).expect("its size");
+    for event in [
+        Event::Chosen(vec![archive.clone()]),
+        Event::ChosenAside(vec![archive.clone()]),
+    ] {
+        let _ = crate::uploads::update(&mut app, event);
+        let (title, help) = app.uploads.drop.refusal.take().expect("the card");
+        assert_eq!(title, "Your files are too powerful");
+        assert_eq!(help, "Max file size is 1.00 MB please.");
+        assert!(app.client.state().staged().is_empty());
+        assert!(app.client.state().aside_staged().is_empty());
+    }
+    file.set_len(1024).expect("its size");
+    let _ = crate::uploads::update(&mut app, Event::Chosen(vec![archive]));
+    assert!(app.uploads.drop.refusal.is_none());
+    assert_eq!(app.client.state().staged().len(), 1);
+}
+
+#[test]
 fn a_sent_threads_picture_lets_go_of_its_preview_beside_a_channels_file() {
     use crate::uploads::Event;
     let (mut app, folder) = thread_beside();

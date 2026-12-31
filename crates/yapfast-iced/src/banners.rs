@@ -106,7 +106,11 @@ pub fn discord_stopped<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Messa
 /// The core's notice, while there's one.
 pub fn notice_banner<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
     let notice = ctx.state.notice.as_deref()?;
-    Some(banner(ctx, notice, Message::DismissNotice))
+    Some(banner(
+        ctx,
+        yapfast_core::i18n::known(notice),
+        Message::DismissNotice,
+    ))
 }
 
 /// The preview's note, which stays.
@@ -142,7 +146,7 @@ pub fn preview_banner<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Messag
 /// A notice with its Dismiss button (`dismissed`).
 pub fn banner<'a>(
     ctx: crate::ctx::Ctx<'a>,
-    words: &'a str,
+    words: impl Into<std::borrow::Cow<'a, str>>,
     dismissed: Message,
 ) -> Element<'a, Message> {
     let theme = ctx.look.theme;
@@ -153,7 +157,7 @@ pub fn banner<'a>(
                 .glyph(Icon::TriangleAlert, LEAD, theme.accent)
                 .into(),
         ),
-        text(words)
+        text(words.into())
             .size(15)
             .color(theme.text)
             .width(Length::Fill)

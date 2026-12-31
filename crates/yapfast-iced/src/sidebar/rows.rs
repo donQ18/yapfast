@@ -866,7 +866,7 @@ fn room_row(
             if room.person.is_some() {
                 tr("Close DM")
             } else {
-                "Leave Group"
+                tr("Leave Group")
             },
         ),
     }

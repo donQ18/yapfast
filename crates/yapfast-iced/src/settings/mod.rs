@@ -1294,7 +1294,7 @@ impl<'a> Page<'a> {
             Key::PacketPriority => linked && cfg!(any(windows, target_os = "linux")),
             Key::WindowsEffects => linked && cfg!(windows),
             Key::MicTest => yapfast_core::discord_audio::AVAILABLE,
-            Key::FlashTaskbar => cfg!(windows),
+            Key::FlashTaskbar | Key::TaskbarCount => cfg!(windows),
             Key::GpuDecoding => cfg!(target_os = "linux"),
             Key::AppIcon if self.cx.layout.prefs.application_icon_follows_theme() => false,
             Key::AppIcon | Key::AppIconFollowsTheme | Key::TrayIcon => {

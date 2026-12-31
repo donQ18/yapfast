@@ -252,7 +252,7 @@ impl<'a> Page<'a> {
         // first, each group a card.
         let note = self.cx.keybinds.page_note().unwrap_or_else(|| {
             if plugins {
-                "Keybinds mute, deafen, talk or run a plugin's action from any app. Add one, choose what it does, and record its keys.".to_owned()
+                yapfast_core::i18n::tr("Keybinds mute, deafen, talk or run a plugin's action from any app. Add one, choose what it does, and record its keys.").to_owned()
             } else {
                 tr("Keybinds mute, deafen or talk from any app. Add one, choose what it does, and record its keys.").to_owned()
             }

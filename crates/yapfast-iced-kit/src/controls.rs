@@ -1840,12 +1840,29 @@ pub fn dock_button<'a, M: Clone + 'a>(
             crate::style::faded(theme.live, 0.22),
             crate::style::faded(theme.live, 0.32),
         )
-    } else {
+    } else if theme.packaged() {
         (theme.raised, theme.hover)
+    } else if !theme.ash {
+        // A wash, so they stand off whatever card is under them.
+        (
+            crate::style::faded(theme.overlay, 0.06),
+            crate::style::faded(theme.overlay, 0.11),
+        )
+    } else {
+        // As Discord's: a wash over the panel, edged a little lighter.
+        (
+            crate::theme::mix(theme.panel, theme.overlay, 0.945),
+            crate::theme::mix(theme.panel, theme.overlay, 0.9),
+        )
     };
     let enabled = message.is_some();
     let radius = theme.surface_radius("button", 8.0);
-    let border = theme.surface_border("button", 8.0, 0.0, Color::TRANSPARENT);
+    let border = if !theme.ash || theme.packaged() || on {
+        theme.surface_border("button", 8.0, 0.0, Color::TRANSPARENT)
+    } else {
+        let edge = crate::theme::mix(theme.panel, theme.overlay, 0.925);
+        theme.surface_border("button", 8.0, 1.0, edge)
+    };
     let shadow = theme.surface_shadow("button", Shadow::default());
     let face = button(face.boxed(Length::Fill))
         .padding(0)

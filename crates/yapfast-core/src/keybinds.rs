@@ -206,40 +206,42 @@ impl Action {
     /// Its name, as Discord's settings give it; the portal shows it.
     pub fn label(self) -> &'static str {
         match self {
-            Action::Unassigned => "Unassigned",
-            Action::PushToTalk => "Push to Talk (Normal)",
-            Action::PushToMute => "Push to Mute",
-            Action::ToggleMute => "Toggle Mute",
-            Action::ToggleDeafen => "Toggle Deafen",
-            Action::ToggleVoiceMode => "Toggle VAD",
-            Action::ToggleStreamerMode => "Toggle Streamer Mode",
-            Action::Plugin | Action::PluginBinding(_) => "Plugin",
+            Action::Unassigned => crate::i18n::tr("Unassigned"),
+            Action::PushToTalk => crate::i18n::tr("Push to Talk (Normal)"),
+            Action::PushToMute => crate::i18n::tr("Push to Mute"),
+            Action::ToggleMute => crate::i18n::tr("Toggle Mute"),
+            Action::ToggleDeafen => crate::i18n::tr("Toggle Deafen"),
+            Action::ToggleVoiceMode => crate::i18n::tr("Toggle VAD"),
+            Action::ToggleStreamerMode => crate::i18n::tr("Toggle Streamer Mode"),
+            Action::Plugin | Action::PluginBinding(_) => crate::i18n::tr("Plugin"),
         }
     }
 
     /// What it does, as Discord's settings say under it.
     pub fn description(self) -> &'static str {
         match self {
-            Action::Unassigned => {
-                "This action doesn't do anything! Please choose one from the drop down."
+            Action::Unassigned => crate::i18n::tr(
+                "This action doesn't do anything! Please choose one from the drop down.",
+            ),
+            Action::PushToTalk => crate::i18n::tr(
+                "Hold to temporarily enable your microphone while in Push to Talk mode.",
+            ),
+            Action::PushToMute => crate::i18n::tr(
+                "Hold to temporarily disable your microphone while in Voice Activity mode.",
+            ),
+            Action::ToggleMute => {
+                crate::i18n::tr("Toggle your microphone's transmission on and off.")
             }
-            Action::PushToTalk => {
-                "Hold to temporarily enable your microphone while in Push to Talk mode."
-            }
-            Action::PushToMute => {
-                "Hold to temporarily disable your microphone while in Voice Activity mode."
-            }
-            Action::ToggleMute => "Toggle your microphone's transmission on and off.",
-            Action::ToggleDeafen => {
-                "Toggle your speaker's playback on and off. Also disables your microphone while deafened."
-            }
+            Action::ToggleDeafen => crate::i18n::tr(
+                "Toggle your speaker's playback on and off. Also disables your microphone while deafened.",
+            ),
             Action::ToggleVoiceMode => {
-                "Toggle to switch between Push To Talk and Voice Activity mode."
+                crate::i18n::tr("Toggle to switch between Push To Talk and Voice Activity mode.")
             }
-            Action::ToggleStreamerMode => "Toggle streamer mode on and off.",
-            Action::Plugin | Action::PluginBinding(_) => {
-                "Runs a plugin's action. The plugin is told the action ran, and never which keys you pressed."
-            }
+            Action::ToggleStreamerMode => crate::i18n::tr("Toggle streamer mode on and off."),
+            Action::Plugin | Action::PluginBinding(_) => crate::i18n::tr(
+                "Runs a plugin's action. The plugin is told the action ran, and never which keys you pressed.",
+            ),
         }
     }
 
@@ -402,14 +404,14 @@ impl Status {
     pub fn talk_note(&self) -> String {
         match &self.reach {
             Reach::Asking => {
-                "Asking your desktop to let Yapfast use the key in every app...".into()
+                crate::i18n::tr("Asking your desktop to let Yapfast use the key in every app...").into()
             }
-            Reach::Everywhere => "Hold the key in any app to talk.".into(),
+            Reach::Everywhere => crate::i18n::tr("Hold the key in any app to talk.").into(),
             Reach::Desktop => match self.given.get(TALK_SHORTCUT) {
                 Some(shortcut) if !shortcut.is_empty() => format!(
                     "Your desktop gave push to talk the shortcut {shortcut}. Hold it in any app to talk; change it in your system's global shortcuts settings."
                 ),
-                _ => "Your desktop hasn't allowed this shortcut yet. Approve it in your system's global shortcuts settings.".into(),
+                _ => crate::i18n::tr("Your desktop hasn't allowed this shortcut yet. Approve it in your system's global shortcuts settings.").into(),
             },
             Reach::Focused(why) => format!(
                 "{why}, so push to talk works only while Yapfast's window is in front."
@@ -421,10 +423,10 @@ impl Status {
     pub fn page_note(&self) -> String {
         match &self.reach {
             Reach::Asking => {
-                "Asking your desktop to let Yapfast use these keybinds in every app...".into()
+                crate::i18n::tr("Asking your desktop to let Yapfast use these keybinds in every app...").into()
             }
-            Reach::Everywhere => "Keybinds work in any app.".into(),
-            Reach::Desktop => "Your desktop runs these keybinds in every app: it may ask you to allow each, or give one other keys. Change them in your system's global shortcuts settings.".into(),
+            Reach::Everywhere => crate::i18n::tr("Keybinds work in any app.").into(),
+            Reach::Desktop => crate::i18n::tr("Your desktop runs these keybinds in every app: it may ask you to allow each, or give one other keys. Change them in your system's global shortcuts settings.").into(),
             Reach::Focused(why) => {
                 format!("{why}, so keybinds work only while Yapfast's window is in front.")
             }
@@ -437,10 +439,11 @@ impl Status {
             return None;
         }
         Some(match self.given.get(id) {
-            Some(shortcut) if !shortcut.is_empty() => {
-                format!("Your desktop gave it the shortcut {shortcut}.")
-            }
-            _ => "Your desktop hasn't allowed it yet.".into(),
+            Some(shortcut) if !shortcut.is_empty() => crate::i18n::fill(
+                crate::i18n::tr("Your desktop gave it the shortcut {}."),
+                &[&shortcut],
+            ),
+            _ => crate::i18n::tr("Your desktop hasn't allowed it yet.").into(),
         })
     }
 }

@@ -163,7 +163,7 @@ pub(in crate::call) fn open_voice_menu(
             if !submenu.is_empty() {
                 rows.push(MenuRow {
                     submenu,
-                    ..MenuRow::plain(MenuAct::Event, "Stream Quality")
+                    ..MenuRow::plain(MenuAct::Event, tr("Stream Quality"))
                 });
             }
         }
@@ -211,7 +211,7 @@ pub(in crate::call) fn open_voice_menu(
                 Kind::Voice => {
                     let mut mute = choice_row(C::LocalMute);
                     if stream || live {
-                        mute.label = "Mute Voice".into();
+                        mute.label = tr("Mute Voice").into();
                     }
                     rows.push(mute);
                     for choice in [C::SoundboardMute, C::DisableVideo] {

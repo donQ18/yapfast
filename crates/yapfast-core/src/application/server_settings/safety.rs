@@ -100,9 +100,9 @@ impl SafetyPage {
             MfaRule::OwnerWithoutMfa => Some(crate::i18n::tr(
                 "To change this setting, first enable 2FA on your account.",
             )),
-            MfaRule::NotOwner => Some(
+            MfaRule::NotOwner => Some(crate::i18n::tr(
                 "This setting can only be changed by a server owner with 2FA enabled on their account.",
-            ),
+            )),
         }
     }
 

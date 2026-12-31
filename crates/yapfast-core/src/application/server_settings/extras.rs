@@ -132,7 +132,8 @@ impl Application {
                     name => name.to_owned(),
                 };
                 let Some(channel_id) = page.new_channel.clone().or(default_channel) else {
-                    settings.error = Some("Choose a text channel for this webhook.".to_owned());
+                    settings.error =
+                        Some(crate::i18n::tr("Choose a text channel for this webhook.").to_owned());
                     return vec![];
                 };
                 page.busy = true;

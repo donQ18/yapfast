@@ -25,7 +25,10 @@ pub(super) fn command(
         DiscordCommand::ChangeOverwrites { room, change } => {
             let target = discord::parse_room(&room).map(|(_, channel)| channel.to_owned());
             let (Ok(discord), Some(channel)) = (discord, target) else {
-                let why = discord.err().unwrap_or(NOT_DISCORD).to_owned();
+                let why = discord
+                    .err()
+                    .unwrap_or(crate::i18n::tr(NOT_DISCORD))
+                    .to_owned();
                 let _ = events.send(Event::OverwritesChanged {
                     room,
                     result: Err(why),
@@ -38,7 +41,7 @@ pub(super) fn command(
                     .await
                     .map_err(|error| {
                         tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not change overwrites");
-                        format!("That didn't work: {error}")
+                        crate::i18n::fill(crate::i18n::tr("That didn't work: {}"), &[&error])
                     });
                 let _ = events.send(Event::OverwritesChanged { room, result });
             });

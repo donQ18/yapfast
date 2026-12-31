@@ -27,7 +27,10 @@ pub(super) fn command(
         other => return Some(other),
     };
     let (Ok(discord), Some(guild)) = (discord, discord::parse_server(&server)) else {
-        let why = discord.err().unwrap_or(NOT_DISCORD).to_owned();
+        let why = discord
+            .err()
+            .unwrap_or(crate::i18n::tr(NOT_DISCORD))
+            .to_owned();
         let _ = events.send(work.answer(server, Err(why)));
         return None;
     };
@@ -46,7 +49,9 @@ pub(super) fn command(
                 .stepping_up(|| discord.delete_guild(&guild))
                 .await
                 .inspect_err(log_failure)
-                .map_err(|error| format!("Couldn't delete the server: {error}")),
+                .map_err(|error| {
+                    crate::i18n::fill(crate::i18n::tr("Couldn't delete the server: {}"), &[&error])
+                }),
             Work::Transfer { user, code } => discord
                 .stepping_up(|| discord.transfer_guild(&guild, user, code.as_deref()))
                 .await

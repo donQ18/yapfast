@@ -169,6 +169,10 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
     match event {
         Event::Attach => attach(app),
         Event::Chosen(files) => {
+            // As a drop, all of them or none, and why.
+            if refused(app, Place::Channel, &files) {
+                return Task::none();
+            }
             app.client.dispatch(Action::Stage(files));
             Task::batch([app.sync(), crate::composer::refocus(app)])
         }
@@ -190,6 +194,8 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
                 iced::widget::operation::focus(crate::thread::field_id(which)),
             ])
         }
+        Event::ChosenFirst(ref files) if refused(app, Place::First, files) => Task::none(),
+        Event::ChosenAside(ref files) if refused(app, Place::Aside, files) => Task::none(),
         Event::Clipboard(Writing::NewThread, Some(files)) | Event::ChosenFirst(files) => {
             if !files.is_empty() {
                 app.client.dispatch(Action::StageFirst(files));
@@ -281,6 +287,25 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
             Task::none()
         }
     }
+}
+
+/// Whether files chosen in the dialog can't go: Discord's card then says why,
+/// as it does of a drop, where a line over the conversation went unseen.
+fn refused(app: &mut App, place: Place, files: &[PathBuf]) -> bool {
+    if files.is_empty() {
+        return false;
+    }
+    let state = app.client.state();
+    let refusal = match place {
+        Place::Channel => state.drop_refusal(files),
+        Place::Aside => state.aside_drop_refusal(files),
+        Place::First => state.first_drop_refusal(files),
+    };
+    let Some(refusal) = refusal else {
+        return false;
+    };
+    app.uploads.drop.refusal = Some((refusal.title().to_owned(), refusal.help()));
+    true
 }
 
 /// The files of a drop go with the next message, all of them, or none

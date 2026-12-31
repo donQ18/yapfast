@@ -1493,7 +1493,7 @@ fn composer_box<'a>(ctx: crate::ctx::Ctx<'a>, look: &Look) -> Element<'a, Messag
             );
         }
         let status: Element<'a, Message> = if rec.sending {
-            text("Sending voice message...")
+            text(tr("Sending voice message..."))
                 .size(14)
                 .color(theme.muted)
                 .into()
@@ -1519,7 +1519,7 @@ fn composer_box<'a>(ctx: crate::ctx::Ctx<'a>, look: &Look) -> Element<'a, Messag
             ctx.look
                 .icon_button(
                     Icon::Trash,
-                    "Cancel recording",
+                    tr("Cancel recording"),
                     (!rec.sending).then_some(Message::Write(Event::CancelVoiceRecording)),
                 )
                 .size(32.0, 20),

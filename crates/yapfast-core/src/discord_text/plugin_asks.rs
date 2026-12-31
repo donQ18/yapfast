@@ -55,7 +55,12 @@ pub(super) fn command(
         Ok(discord) => discord.clone(),
         Err(why) => {
             answered(HostReturn::Error {
-                message: if why.is_empty() { NOT_DISCORD } else { why }.to_owned(),
+                message: if why.is_empty() {
+                    crate::i18n::tr(NOT_DISCORD)
+                } else {
+                    why
+                }
+                .to_owned(),
             });
             return None;
         }

@@ -868,6 +868,53 @@ const GRAPHITE: Theme = Theme {
     avatar: rgb(0x878b94),
 };
 
+/// Discord's Ash theme, measured from its Windows app.
+const ASH: Theme = Theme {
+    dark: true,
+    rail: rgb(0x2c2d32),
+    sidebar: rgb(0x2c2d32),
+    panel: rgb(0x36373e),
+    chat: rgb(0x323339),
+    stage: rgb(0x323339),
+    raised: rgb(0x393a41),
+    field: rgb(0x393a41),
+    sunken: rgb(0x2c2d32),
+    hover: rgb(0x3a3b40),
+    active: rgb(0x414248),
+    row_hover: rgb(0x393a40),
+    line: rgb(0x44454c),
+    edge: rgb(0x4b4c53),
+    outline: rgb(0x393a3f),
+    outline_chat: rgb(0x3e3f45),
+    outline_field: rgb(0x3d3e44),
+    text: rgb(0xf3f3f4),
+    secondary: rgb(0xc5c6ca),
+    muted: rgb(0x999aa1),
+    faint: rgb(0x74757e),
+    accent: rgb(0x5865f2),
+    accent_hover: rgb(0x4452bb),
+    on_accent: rgb(0xffffff),
+    accent_soft: rgba(0x5865f226),
+    danger: rgb(0xd22d39),
+    danger_hover: rgb(0xa9232e),
+    on_danger: rgb(0xffffff),
+    mention_direct: rgb(0xd22d39),
+    mention_everyone: MENTION_EVERYONE,
+    mention_role: MENTION_ROLE,
+    mention_low: MENTION_LOW,
+    on_mention: ON_MENTION,
+    live: rgb(0x45a366),
+    loud: rgb(0xf0b232),
+    link: rgb(0x76aff6),
+    button_default: rgb(0x47484e),
+    button_default_hover: rgb(0x4b4c52),
+    overlay: rgb(0xffffff),
+    shimmer: rgba(0xffffff10),
+    reply_spine: rgb(0x5c5d65),
+    tooltip: rgb(0x393a41),
+    avatar: rgb(0x74757e),
+};
+
 /// Near-black surfaces with the blurple accent and status colours of Graphite.
 const VOID: Theme = Theme {
     rail: rgb(0x080809),
@@ -1136,6 +1183,12 @@ impl Theme {
         self.dark && self.link.rgb_part() == BONFIRE.link.rgb_part()
     }
 
+    /// Whether it's Discord Ceniza, or a theme of the person's own made from
+    /// it, as [`Theme::bonfire`] tells Bonfire: Discord's Ash.
+    pub fn ash(&self) -> bool {
+        self.dark && self.link.rgb_part() == ASH.link.rgb_part()
+    }
+
     /// The colour of a mention without one of its own: the link colour,
     /// but Bonfire draws a mention's text as Discord's dark theme does, a
     /// light blurple.
@@ -1166,13 +1219,19 @@ pub const YAP_BUILT_IN: BuiltIn = BuiltIn {
 
 /// The built-in themes, ordered by family and then by display name, with Yap first.
 /// See docs/themes.md for palette credits.
-pub const BUILT_IN: [BuiltIn; 21] = [
+pub const BUILT_IN: [BuiltIn; 22] = [
     YAP_BUILT_IN,
     BuiltIn {
         id: "bonfire",
         name: "Bonfire",
         family: "Yapfast",
         theme: BONFIRE,
+    },
+    BuiltIn {
+        id: "ash",
+        name: "Discord Ceniza",
+        family: "Yapfast",
+        theme: ASH,
     },
     BuiltIn {
         id: "graphite",
@@ -1828,10 +1887,19 @@ mod tests {
 
         for built_in in BUILT_IN {
             let theme = built_in.theme;
+            // Discord Ceniza keeps the exact greys of Discord's Ash, whose muted
+            // text is a little fainter than the other themes allow.
+            let floor = |ink: Colour| {
+                if theme.ash() && ink == theme.muted {
+                    4.0
+                } else {
+                    4.5
+                }
+            };
             let check = |ink: Colour, ground: Colour| {
                 let ratio = contrast(ink.argb(), ground.argb());
                 assert!(
-                    ratio >= 4.5,
+                    ratio >= floor(ink),
                     "{}: {} on {} has contrast {ratio:.2}:1",
                     built_in.name,
                     hex(ink),

@@ -304,11 +304,11 @@ pub trait Desktop: Send + Sync {
     }
     /// Decodes and normalizes a chosen image off the window's thread.
     fn prepare_icon(&self, _path: &Path) -> Result<Vec<u8>, String> {
-        Err("Custom icons are unavailable.".into())
+        Err(yapfast_core::i18n::tr("Custom icons are unavailable.").into())
     }
     /// Saves the prepared image in the data folder.
     fn save_icon(&self, _root: &Path, _target: IconTarget, _png: &[u8]) -> Result<(), String> {
-        Err("Custom icons are unavailable.".into())
+        Err(yapfast_core::i18n::tr("Custom icons are unavailable.").into())
     }
     /// How Yapfast starts when the person signs in; none where it can't.
     fn autostart(&self) -> Option<Autostart> {

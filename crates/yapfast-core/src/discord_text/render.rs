@@ -34,22 +34,22 @@ pub(super) fn notification(
             .iter()
             .any(|attachment| attachment.shown == Shown::Sticker)
         {
-            "Sent a sticker".into()
+            crate::i18n::tr("Sent a sticker").into()
         } else if message
             .attachments
             .iter()
             .any(|attachment| attachment.image)
         {
-            "Sent a picture".into()
+            crate::i18n::tr("Sent a picture").into()
         } else if !message.attachments.is_empty() {
-            "Sent a file".into()
+            crate::i18n::tr("Sent a file").into()
         } else if let Some(poll) = &message.poll {
             // As Discord's client says it.
             format!("[poll] {}", poll.question)
         } else if let Some(title) = message.embeds.iter().find_map(|embed| embed.title.clone()) {
             title
         } else {
-            "Sent a message".into()
+            crate::i18n::tr("Sent a message").into()
         };
     }
     // Who the message it replies to is by, by their name where it was sent.

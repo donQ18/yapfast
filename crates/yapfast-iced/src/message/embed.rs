@@ -10,7 +10,7 @@ use yapfast_core::chat::{self, ChatMessage, Placement};
 use crate::{
     app::Message,
     controls,
-    fonts::{MEDIUM, REGULAR, SEMIBOLD},
+    fonts::{REGULAR, SEMIBOLD},
     markdown::Look,
     media::{self, Fit, Gallery, Shot},
     pictures::Icon,
@@ -212,7 +212,7 @@ fn text_card<'a>(
                 &embed.author,
                 text(embed.author.as_str())
                     .size(theme.type_size("names", 14.0))
-                    .font(theme.font("names", MEDIUM))
+                    .font(theme.font("names", SEMIBOLD))
                     .color(theme.text),
             ),
         );
@@ -318,8 +318,8 @@ pub(crate) fn card_frame<'a>(
         .themes
         .content(&theme.id, ctx.layout.theme_content.contains(&theme.id))
         .is_some_and(|c| c.embeds == yapfast_core::themes::content::Follow::Theme);
-    // Discord's dark card has a 1px line round it, in a step above its
-    // ground, that its bar covers on the left.
+    // Discord's card has a 1px line round it, in a step above its ground,
+    // that its bar covers on the left.
     let (stock_bar, stock_ground, line) = if theme.bonfire {
         (
             colour.map_or(hex(0x3a3a40), hex),
@@ -327,7 +327,14 @@ pub(crate) fn card_frame<'a>(
             Some(hex(0x313137)),
         )
     } else {
-        (colour.map_or(theme.edge, hex), theme.sidebar, None)
+        // A step from the chat's ground towards its words, and a line one
+        // more on, as Discord's card in each of its appearances.
+        let step = |share| crate::theme::mix(theme.text, theme.chat, share);
+        (
+            colour.map_or(theme.edge, hex),
+            step(0.04),
+            Some(step(0.105)),
+        )
     };
     let bar_ink = if theme_embeds {
         theme.accent

@@ -128,6 +128,8 @@ impl<'a> super::View<'a> {
         let ink = if speaking {
             theme.text
         } else if live.is_some_and(|live| !live.connected) {
+            if theme.ash { theme.faint } else { theme.muted }
+        } else if theme.ash {
             theme.muted
         } else {
             theme.secondary

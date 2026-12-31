@@ -418,7 +418,7 @@ impl Application {
             return vec![];
         }
         if !self.state.discord_online {
-            let failed = Err("Discord is out of reach".to_owned());
+            let failed = Err(crate::i18n::tr("Discord is out of reach").to_owned());
             self.state.tag_server = Some((server, failed));
             return vec![];
         }

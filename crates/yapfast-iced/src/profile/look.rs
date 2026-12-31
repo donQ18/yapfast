@@ -348,7 +348,7 @@ fn activity_looks(activities: &Activities, user: Option<&str>) -> Vec<ActivityLo
 /// card.
 pub fn activity_look(activity: &Activity, user: Option<&str>) -> Option<ActivityLook> {
     use yapfast_core::chat::ActivityKind as Kind;
-    let heading = activity.heading()?;
+    let heading = yapfast_core::i18n::known(&activity.heading()?);
     let text = |text: &Option<Box<str>>| text.as_deref().map(str::to_owned);
     let (name_emoji, name) = yapfast_core::discord::status_parts(&activity.name);
     let name = name.to_owned();

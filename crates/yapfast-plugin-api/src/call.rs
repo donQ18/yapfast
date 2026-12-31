@@ -1764,7 +1764,7 @@ impl VoiceSet {
     /// The loudest a volume goes, as the page's sliders do.
     pub const MAX_VOLUME: u8 = 200;
     /// The noise suppressors, by the names `noise_suppression` takes.
-    pub const SUPPRESSORS: [&str; 3] = ["deepfilternet", "rnnoise", "off"];
+    pub const SUPPRESSORS: [&str; 4] = ["deepfilternet", "rnnoise", "webrtc", "off"];
 
     /// What's wrong with it, if anything.
     pub fn check(&self) -> Result<(), String> {

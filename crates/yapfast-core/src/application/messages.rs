@@ -357,7 +357,7 @@ impl Application {
         }
         if self.state.preview {
             self.update_sample(&room, &item, |message| {
-                message.body = "Message deleted".into();
+                message.body = crate::i18n::tr("Message deleted").into();
                 message.deleted = true;
                 message.reactions.clear();
                 message.can_reply = false;
@@ -685,7 +685,7 @@ impl Application {
         forwarding.note = note;
         forwarding.error = None;
         if self.state.preview {
-            self.state.notice = Some("Message forwarded.".into());
+            self.state.notice = Some(crate::i18n::tr("Message forwarded.").into());
         } else {
             self.forwards.push(ForwardSent {
                 request,
@@ -795,17 +795,19 @@ impl Application {
         };
         let (unsent, unforwarded) = (places(&notes_unsent), places(&failed));
         if let Some((_, why)) = notes_unsent.first() {
-            self.state.notice = Some(format!(
-                "Forwarded, but the message you added didn't go to {unsent}: {why}"
+            self.state.notice = Some(crate::i18n::fill(
+                crate::i18n::tr("Forwarded, but the message you added didn't go to {}: {}"),
+                &[&unsent, &why],
             ));
         } else if failed.is_empty() {
-            self.state.notice = Some("Message forwarded.".into());
+            self.state.notice = Some(crate::i18n::tr("Message forwarded.").into());
         }
         let Some((_, why)) = failed.first() else {
             return;
         };
-        forwarding.error = Some(format!(
-            "The message couldn't be forwarded to {unforwarded}: {why}"
+        forwarding.error = Some(crate::i18n::fill(
+            crate::i18n::tr("The message couldn't be forwarded to {}: {}"),
+            &[&unforwarded, &why],
         ));
         forwarding.chosen = failed.into_iter().map(|(id, _)| id).collect();
         // They list first, as Discord's dialog opens again with them chosen.
@@ -1071,8 +1073,10 @@ impl Application {
                 self.state.jump = Some((seeking.item, count));
             }
         } else if !seeking.unread {
-            self.state.notice =
-                Some("Yapfast couldn't find that message. It may have been deleted.".into());
+            self.state.notice = Some(
+                crate::i18n::tr("Yapfast couldn't find that message. It may have been deleted.")
+                    .into(),
+            );
         }
         vec![]
     }

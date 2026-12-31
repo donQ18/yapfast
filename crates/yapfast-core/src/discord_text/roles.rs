@@ -25,7 +25,10 @@ pub(super) fn command(
     };
     let events = events.clone();
     let (Ok(discord), Some(guild)) = (discord, discord::parse_server(&server)) else {
-        let why = discord.err().unwrap_or(NOT_DISCORD).to_owned();
+        let why = discord
+            .err()
+            .unwrap_or(crate::i18n::tr(NOT_DISCORD))
+            .to_owned();
         let _ = match action {
             RoleAction::Members(role) => events.send(Event::RoleHolders {
                 server,
@@ -99,7 +102,7 @@ pub(super) fn command(
             tokio::spawn(async move {
                 let result = act(&discord, &guild, action).await.map_err(|error| {
                     tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not change roles");
-                    format!("That didn't work: {error}")
+                    crate::i18n::fill(crate::i18n::tr("That didn't work: {}"), &[&error])
                 });
                 let _ = events.send(Event::ServerSettingsSaved { server, result });
             });
@@ -301,7 +304,10 @@ async fn holders(discord: &Discord, guild: &str, role: &str) -> Result<Vec<RoleM
             failure = ?yapfast_discord::api::request_failure(&error),
             "could not list a role's members"
         );
-        format!("Discord didn't send the role's members: {error}")
+        crate::i18n::fill(
+            crate::i18n::tr("Discord didn't send the role's members: {}"),
+            &[&error],
+        )
     })?;
     let mut members: Vec<RoleMember> = ids
         .into_iter()
@@ -329,7 +335,10 @@ async fn changed_holders(
         let _ = events.send(Event::RoleHolders {
             server,
             role,
-            result: Err(format!("That didn't work: {error}")),
+            result: Err(crate::i18n::fill(
+                crate::i18n::tr("That didn't work: {}"),
+                &[&error],
+            )),
         });
         return;
     }

@@ -95,11 +95,13 @@ impl Application {
             return vec![];
         }
         if password.is_empty() {
-            self.state.username_error = Some("Enter your current password.".into());
+            self.state.username_error =
+                Some(crate::i18n::tr("Enter your current password.").into());
             return vec![];
         }
         if self.state.account_username.as_deref() == Some(username.as_str()) {
-            self.state.username_error = Some("That's already your username.".into());
+            self.state.username_error =
+                Some(crate::i18n::tr("That's already your username.").into());
             return vec![];
         }
         self.state.username_saving = true;
@@ -335,7 +337,8 @@ impl Application {
             // one, the service turned Yapfast away.
             Progress::Expired if *link == DiscordLink::Starting => {
                 *link = DiscordLink::Failed(
-                    "Discord's login service closed the connection. Try again.".into(),
+                    crate::i18n::tr("Discord's login service closed the connection. Try again.")
+                        .into(),
                 );
             }
             Progress::Expired => {
@@ -411,10 +414,10 @@ impl Application {
                         chat::EMOJI_PICTURE_SIZE,
                     ),
                 })
-                .ok_or("None of your servers has that emoji.");
+                .ok_or(crate::i18n::tr("None of your servers has that emoji."));
         }
         let _ = name;
-        Err("Discord isn't linked on this device.")
+        Err(crate::i18n::tr("Discord isn't linked on this device."))
     }
 
     pub(super) fn change_relationship(
@@ -1211,7 +1214,7 @@ fn validate_discord_username(username: &str) -> Result<(), &'static str> {
         return Err("Please only use numbers, letters, underscores _ , or periods.");
     }
     if username.contains("..") {
-        return Err("Username cannot contain repeating dots.");
+        return Err(crate::i18n::tr("Username cannot contain repeating dots."));
     }
     if username.len() < 2 || username.len() > 32 {
         return Err("This must be 2\u{2013}32 characters.");

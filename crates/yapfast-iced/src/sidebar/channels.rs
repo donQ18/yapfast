@@ -594,7 +594,7 @@ impl<'a> super::View<'a> {
                 "body"
             },
             headers.and_then(|h| h.weight),
-            SEMIBOLD,
+            MEDIUM,
         );
         let header_shadow = crate::themes::offset_shadow(headers.and_then(|h| h.shadow));
         let framed_words = headers.is_some_and(|headers| headers.frame.is_some());
@@ -636,9 +636,8 @@ impl<'a> super::View<'a> {
                 ink,
             ));
         }
-        // Discord's "+", while the pointer is over a category this account
-        // may make channels in.
-        let plus = (pointed && self.cx.app.may_create_channel(fold)).then(|| {
+        // Discord's "+" on a category this account may make channels in.
+        let plus = (self.cx.app.may_create_channel(fold)).then(|| {
             self.cx
                 .look
                 .icon_button(
@@ -704,10 +703,9 @@ impl<'a> super::View<'a> {
                     .into()
             } else {
                 // The words take their own width, the chevron right after them
-                // (a Fill spacer beside them would halve the room the words
-                // may take); the "+" goes to the far end.
+                // ; the "+" goes to the far end.
                 let face = match plus {
-                    Some(plus) => row![words, Space::new().width(Length::Fill), plus],
+                    Some(plus) => row![container(words).width(Length::Fill), plus],
                     None => row![words],
                 }
                 .align_y(Alignment::Center);
@@ -812,6 +810,7 @@ impl<'a> super::View<'a> {
         let icon_ink = match (selected, tall) {
             (true, _) => open,
             (false, true) => theme.nav_read,
+            (false, false) if theme.ash => ink,
             (false, false) => theme.faint,
         };
         let mut face = row![
@@ -939,7 +938,7 @@ impl<'a> super::View<'a> {
             ..Padding::ZERO
         });
         // The call this account is in shows who speaks, in the call's
-        // order: this account first.
+        // order: those who share their screen first.
         let voice = &self.cx.state.voice;
         let call = voice.active() && voice.room.as_deref() == Some(room.id.as_str());
         let mut listed: Vec<_> = room
@@ -1056,7 +1055,9 @@ impl<'a> super::View<'a> {
             face = face.push(text(prefix.to_owned()).size(icon_size).color(colour));
         }
         if !room.thread {
-            let stock_icon = if room.selected {
+            let stock_icon = if theme.ash && room.voice && room.started.is_some() {
+                theme.live_text
+            } else if room.selected {
                 theme.channel_white
             } else if room.unread {
                 theme.secondary
@@ -1175,8 +1176,12 @@ impl<'a> super::View<'a> {
             face = face.push(
                 text(lasted)
                     .size(theme.type_size("small", 12.0))
-                    .font(theme.font("small", crate::fonts::REGULAR))
-                    .color(theme.muted),
+                    .font(theme.font("small", crate::fonts::MEDIUM))
+                    .color(if theme.ash {
+                        theme.live_text
+                    } else {
+                        theme.muted
+                    }),
             );
         }
         if let Some(limit) = limit {

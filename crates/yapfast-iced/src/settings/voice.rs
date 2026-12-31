@@ -596,7 +596,8 @@ impl<'a> Page<'a> {
                         .off(rests)
                         .end(self.end_choice(
                             Drop::NoiseSuppression,
-                            &["DeepFilterNet", "RNNoise", tr("Off")][3 - SUPPRESSORS.len()..],
+                            &["DeepFilterNet", "RNNoise", "WebRTC", tr("Off")]
+                                [4 - SUPPRESSORS.len()..],
                             noise,
                             super::END,
                             processed,

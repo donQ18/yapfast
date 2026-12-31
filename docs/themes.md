@@ -433,6 +433,7 @@ and recipes whose imported font or picture bytes are gone, are never rewritten.
 | Tokyo Night | `tokyo-night` | yes | blue | [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme), Night style |
 | Solarized Dark | `solarized-dark` | yes | cyan | [Solarized](https://ethanschoonover.com/solarized/) |
 | One Dark | `one-dark` | yes | blue | [Atom One Dark](https://github.com/atom/one-dark-syntax) |
+| Discord Ceniza | `ash` | yes | blurple | Discord's Ash theme, measured from its Windows app |
 | Graphite | `graphite` | yes | blurple | Inspired by Discord's classic charcoal appearance |
 | Void | `void` | yes | blurple | Inspired by Discord's near-black Onyx theme |
 | Catppuccin Latte | `catppuccin-latte` | no | mauve | [Catppuccin](https://github.com/catppuccin/catppuccin) |

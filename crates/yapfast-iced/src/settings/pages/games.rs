@@ -119,8 +119,8 @@ fn suggested_name(executable: &str) -> String {
 /// `GameEvent::Picked` with it, or nothing if it's closed.
 fn browse(field: GameField) -> Task<Message> {
     let title = match field {
-        GameField::Custom => "Choose a game",
-        GameField::Blocked => "Choose a program never shown as a game",
+        GameField::Custom => tr("Choose a game"),
+        GameField::Blocked => tr("Choose a program never shown as a game"),
     };
     Task::perform(
         async move {
@@ -128,7 +128,7 @@ fn browse(field: GameField) -> Task<Message> {
             if cfg!(target_os = "windows") {
                 dialog = dialog
                     .add_filter("Programs", &["exe"])
-                    .add_filter("All files", &["*"]);
+                    .add_filter(yapfast_core::i18n::tr("All files"), &["*"]);
             }
             let file = dialog.pick_file().await?;
             let path = file.path();
@@ -454,9 +454,9 @@ impl<'a> Page<'a> {
                             .color(if entry.on { theme.text } else { theme.muted })
                             .wrapping(text::Wrapping::None),
                         text(if entry.on {
-                            "Hidden: never shown as a game"
+                            tr("Hidden: never shown as a game")
                         } else {
-                            "Allowed: shown as a game while it runs"
+                            tr("Allowed: shown as a game while it runs")
                         })
                         .size(12)
                         .color(theme.muted)
@@ -529,7 +529,7 @@ impl<'a> Page<'a> {
         if !scanning {
             parts.push(form::note(
                 theme,
-                "Choose from detected games lists the programs Yapfast takes for games while Share the game you play is on.",
+                tr("Choose from detected games lists the programs Yapfast takes for games while Share the game you play is on."),
             ));
         }
         let hidden = parts.split_off(never);

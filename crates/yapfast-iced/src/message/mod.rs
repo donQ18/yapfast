@@ -332,7 +332,7 @@ pub fn message_content<'a>(
     if message.flags & LOADING != 0 {
         content = content.push(thinking(ctx, message));
     }
-    if message.edited && message.notice.is_none() && !editing {
+    if message.edited && message.notice.is_none() && !editing && !look.body.marks_edit() {
         content = content.push(
             text(tr("(edited)"))
                 .size(theme.type_size("small", 10.0))
@@ -1544,8 +1544,9 @@ fn sent_time<'a>(ctx: crate::ctx::Ctx<'a>, index: usize, message: &'a ChatMessag
 }
 
 /// What the timeout clock's tooltip says, as Discord's client words it.
-pub const TIMED_OUT_TIP: &str =
-    "This is only visible to moderators and indicates this user is timed out.";
+pub const TIMED_OUT_TIP: &str = yapfast_core::i18n::later(
+    "This is only visible to moderators and indicates this user is timed out.",
+);
 
 /// A message's author line with Discord's timeout clock before the name,
 /// while the author is timed out and this account may time them out (the
@@ -1568,7 +1569,7 @@ fn timed_out_mark<'a>(
     // The member list's clock, in its colour.
     let clock = iced::widget::tooltip(
         ctx.look.glyph(Icon::Clock, 14, theme.danger),
-        controls::tip(theme, TIMED_OUT_TIP),
+        controls::tip(theme, tr(TIMED_OUT_TIP)),
         iced::widget::tooltip::Position::Top,
     )
     .gap(6);
@@ -1877,14 +1878,15 @@ fn author_name_line<'a>(
         let tip = match ctx.state.retained_at.get(&message.item) {
             Some(at) => chrono::DateTime::from_timestamp_millis(*at as i64)
                 .map(|at| {
-                    format!(
-                        "Deleted at {}",
-                        at.with_timezone(&chrono::Local)
-                            .format("%H:%M:%S, %d %b %Y")
+                    yapfast_core::i18n::fill(
+                        yapfast_core::i18n::tr("Deleted at {}"),
+                        &[&(at
+                            .with_timezone(&chrono::Local)
+                            .format("%H:%M:%S, %d %b %Y"))],
                     )
                 })
-                .unwrap_or_else(|| "Deleted".to_owned()),
-            None => "Deleted".to_owned(),
+                .unwrap_or_else(|| tr("Deleted").to_owned()),
+            None => tr("Deleted").to_owned(),
         };
         let danger = theme.danger;
         line.push(iced::widget::tooltip(

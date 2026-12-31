@@ -44,6 +44,8 @@ mod taskbar;
 /// icon; keybinds' portal session goes by it too.
 #[cfg(feature = "desktop")]
 pub const APP_ID: &str = "io.github.yapfast.Yapfast";
+#[cfg(all(windows, feature = "desktop"))]
+mod taskbar_identity;
 #[cfg(feature = "desktop")]
 mod tray;
 #[cfg(feature = "desktop")]

@@ -4060,6 +4060,7 @@ macro_rules! from_palette {
         pub fn theme(id: &str, theme: &palette::Theme) -> Theme {
             let mut shown = Theme::new(id, theme.dark);
             shown.bonfire = theme.bonfire();
+            shown.ash = theme.ash();
             $(shown.$name = color(theme.$name);)*
             shown.mention = color(theme.mention());
             shown.worked_out()

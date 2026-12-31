@@ -59,7 +59,10 @@ pub(super) fn command(
                 let _ = events.send(Event::SoundboardChanged {
                     server,
                     form,
-                    result: Err(discord.err().unwrap_or(NOT_DISCORD).to_owned()),
+                    result: Err(discord
+                        .err()
+                        .unwrap_or(crate::i18n::tr(NOT_DISCORD))
+                        .to_owned()),
                     sounds: None,
                 });
                 return None;
@@ -88,7 +91,10 @@ pub(super) fn command(
         // A server's preview, for the card that an emoji of it opens.
         Command::Discord(DiscordCommand::ServerPreview { server }) => {
             let (Ok(discord), Some(guild)) = (discord, discord::parse_server(&server)) else {
-                let result = Err(discord.err().unwrap_or(NOT_DISCORD).to_owned());
+                let result = Err(discord
+                    .err()
+                    .unwrap_or(crate::i18n::tr(NOT_DISCORD))
+                    .to_owned());
                 let _ = events.send(Event::ServerPreview { server, result });
                 return None;
             };
@@ -102,7 +108,10 @@ pub(super) fn command(
         // The server a tag is from, for the tag's card.
         Command::Discord(DiscordCommand::TagServer { server }) => {
             let (Ok(discord), Some(guild)) = (discord, discord::parse_server(&server)) else {
-                let result = Err(discord.err().unwrap_or(NOT_DISCORD).to_owned());
+                let result = Err(discord
+                    .err()
+                    .unwrap_or(crate::i18n::tr(NOT_DISCORD))
+                    .to_owned());
                 let _ = events.send(Event::TagServer { server, result });
                 return None;
             };
@@ -116,7 +125,10 @@ pub(super) fn command(
         other => return Some(other),
     };
     let (Ok(discord), Some(guild)) = (discord, discord::parse_server(&server)) else {
-        let why = Err(discord.err().unwrap_or(NOT_DISCORD).to_owned());
+        let why = Err(discord
+            .err()
+            .unwrap_or(crate::i18n::tr(NOT_DISCORD))
+            .to_owned());
         let _ = events.send(match work {
             Ok(action) => Event::EmojisChanged {
                 server,
@@ -223,7 +235,7 @@ async fn emoji(discord: &Discord, guild: &str, action: EmojiAction) -> Result<()
                 "This server does not have any open emoji slots!".to_owned()
             }
             Some(TOO_BIG) => too_big_emoji(),
-            _ => format!("Oh no! Something went wrong. {error}"),
+            _ => crate::i18n::fill(crate::i18n::tr("Oh no! Something went wrong. {}"), &[&error]),
         }
     })
 }
@@ -358,24 +370,25 @@ fn read_sound(path: &Path) -> Result<PickedSound, String> {
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let unreadable = || format!("Yapfast could not read {name}.");
+    let unreadable = || crate::i18n::fill(crate::i18n::tr("Yapfast could not read {}."), &[&name]);
     let size = std::fs::metadata(path)
         .ok()
         .filter(std::fs::Metadata::is_file)
         .ok_or_else(unreadable)?
         .len();
     if size == 0 {
-        return Err("Sound file is empty.".to_owned());
+        return Err(crate::i18n::tr("Sound file is empty.").to_owned());
     }
     if size > SOUND_LIMIT as u64 {
-        return Err(format!(
-            "Sound file is too big. Sounds must be under {}.",
-            file_size(SOUND_LIMIT as u64)
+        return Err(crate::i18n::fill(
+            crate::i18n::tr("Sound file is too big. Sounds must be under {}."),
+            &[&file_size(SOUND_LIMIT as u64)],
         ));
     }
     let data = std::fs::read(path).map_err(|_| unreadable())?;
-    let mime = sound_mime(&data, path)
-        .ok_or_else(|| "Unsupported audio format. Choose an MP3 or OGG file.".to_owned())?;
+    let mime = sound_mime(&data, path).ok_or_else(|| {
+        crate::i18n::tr("Unsupported audio format. Choose an MP3 or OGG file.").to_owned()
+    })?;
     let encoded = base64::engine::general_purpose::STANDARD.encode(&data);
     Ok(PickedSound {
         data_uri: format!("data:{mime};base64,{encoded}"),
@@ -451,9 +464,9 @@ fn uploader(user: BannedUser) -> RoleMember {
 }
 
 fn too_big_emoji() -> String {
-    format!(
-        "That emoji was too big! Emoji must be under {} KB.",
-        EMOJI_LIMIT / 1024
+    crate::i18n::fill(
+        crate::i18n::tr("That emoji was too big! Emoji must be under {} KB."),
+        &[&(EMOJI_LIMIT / 1024)],
     )
 }
 
@@ -476,23 +489,23 @@ pub(crate) fn read_sticker(path: &Path) -> Result<PickedPicture, String> {
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let unreadable = || format!("Yapfast could not read {name}.");
+    let unreadable = || crate::i18n::fill(crate::i18n::tr("Yapfast could not read {}."), &[&name]);
     let size = std::fs::metadata(path)
         .ok()
         .filter(std::fs::Metadata::is_file)
         .ok_or_else(unreadable)?
         .len();
     let too_big = || {
-        format!(
-            "That sticker was too big! Stickers must be under {}.",
-            file_size(STICKER_LIMIT as u64)
+        crate::i18n::fill(
+            crate::i18n::tr("That sticker was too big! Stickers must be under {}."),
+            &[&file_size(STICKER_LIMIT as u64)],
         )
     };
     if size > STICKER_FILE {
         return Err(too_big());
     }
     let data = std::fs::read(path).map_err(|_| unreadable())?;
-    let unsupported = || "Unsupported file format".to_owned();
+    let unsupported = || crate::i18n::tr("Unsupported file format").to_owned();
     let format = image::guess_format(&data)
         .ok()
         .filter(|format| {
@@ -510,7 +523,7 @@ pub(crate) fn read_sticker(path: &Path) -> Result<PickedPicture, String> {
     reader.limits(limits);
     let decoded = reader.decode().map_err(|_| {
         tracing::debug!(?format, bytes = data.len(), "could not decode a sticker");
-        "Invalid sticker file".to_owned()
+        crate::i18n::tr("Invalid sticker file").to_owned()
     })?;
     let small = decoded
         .thumbnail(STICKER_PREVIEW, STICKER_PREVIEW)
@@ -543,7 +556,7 @@ pub(crate) fn read_sticker(path: &Path) -> Result<PickedPicture, String> {
     let mut file = std::io::Cursor::new(Vec::new());
     fitted
         .write_to(&mut file, ImageFormat::Png)
-        .map_err(|_| "Invalid sticker file".to_owned())?;
+        .map_err(|_| crate::i18n::tr("Invalid sticker file").to_owned())?;
     let data = file.into_inner();
     if data.len() > STICKER_LIMIT {
         return Err(too_big());

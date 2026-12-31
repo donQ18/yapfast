@@ -9,7 +9,7 @@ use crate::chat::{CommandRun, Interaction};
 use yapfast_discord::interactions::{self, CommandUse, Interaction as DiscordInteraction};
 
 /// What a message says under the control that failed, as Discord's client.
-const FAILED: &str = "This interaction failed";
+const FAILED: &str = crate::i18n::later("This interaction failed");
 
 /// Discord's client says this when a control is clicked faster than
 /// Discord takes.
@@ -21,7 +21,7 @@ fn refused(error: &anyhow::Error) -> String {
     tracing::debug!(failure = ?yapfast_discord::api::request_failure(error), "Discord refused an interaction");
     match error.downcast_ref::<yapfast_discord::api::Refused>() {
         Some(refused) if refused.rate_limited() => TOO_FAST.to_owned(),
-        Some(_) => FAILED.to_owned(),
+        Some(_) => crate::i18n::tr(FAILED).to_owned(),
         // Not connected, a file not read, or asked too often: Yapfast's.
         None => error.to_string(),
     }
@@ -171,7 +171,8 @@ fn command_use(
         files,
     }: CommandRun,
 ) -> Result<(CommandUse, Vec<PathBuf>), &'static str> {
-    let (guild, channel) = discord::parse_room(&room).ok_or("Open a Discord channel first.")?;
+    let (guild, channel) =
+        discord::parse_room(&room).ok_or(crate::i18n::tr("Open a Discord channel first."))?;
     if files.len() > MAX_COMMAND_FILES {
         return Err("A command carries up to 25 files.");
     }
@@ -180,7 +181,7 @@ fn command_use(
         .map(|path| {
             path.file_name()
                 .map(|name| name.to_string_lossy().into_owned())
-                .ok_or("Choose a file to send.")
+                .ok_or(crate::i18n::tr("Choose a file to send."))
         })
         .collect::<Result<_, _>>()?;
     Ok((
@@ -271,7 +272,8 @@ pub(super) fn live(live: Live, events: &UnboundedSender<Event>) -> Option<Live> 
         Live::InteractionModal(form) => Event::InteractionModal(form),
         Live::InteractionPage(page) => Event::InteractionFailed {
             nonce: page["nonce"].as_str().unwrap_or_default().to_owned(),
-            reason: "This app opens a page Yapfast can't show. Use it in Discord.".into(),
+            reason: crate::i18n::tr("This app opens a page Yapfast can't show. Use it in Discord.")
+                .into(),
         },
         // Only the newest autocomplete's, which [`autocomplete`] passes on.
         Live::AutocompleteChoices { .. } => return None,

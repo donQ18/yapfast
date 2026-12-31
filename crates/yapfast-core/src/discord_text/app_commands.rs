@@ -41,7 +41,10 @@ pub(super) fn command(
                     failure = ?yapfast_discord::api::request_failure(&error),
                     "could not fetch apps' commands"
                 );
-                format!("Couldn't load apps' commands: {error}")
+                crate::i18n::fill(
+                    crate::i18n::tr("Couldn't load apps' commands: {}"),
+                    &[&error],
+                )
             });
         let _ = events.send(Event::CommandIndex { room, index });
     });

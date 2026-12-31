@@ -2688,7 +2688,7 @@ async fn an_apps_answer_says_who_used_which_command() {
             slash.name.as_str(),
             slash.slash.as_deref()
         ),
-        ("Alice", "/config set", Some("config"))
+        (crate::i18n::tr("Alice"), "/config set", Some("config"))
     );
     assert_eq!(slash.sender, discord::sender_id("1400000000000000001"));
     let user = used(Interaction {
@@ -2702,7 +2702,7 @@ async fn an_apps_answer_says_who_used_which_command() {
     });
     assert_eq!(
         (user.name.as_str(), user.slash, user.target.as_deref()),
-        ("High five", None, Some("Bob"))
+        ("High five", None, Some(crate::i18n::tr("Bob")))
     );
     // A button's answer, or one that quotes a message, has none.
     let button = answer(Interaction {
@@ -2713,7 +2713,7 @@ async fn an_apps_answer_says_who_used_which_command() {
     let quoting = Message {
         reply: Some(yapfast_discord::message::Reply::Deleted),
         ..answer(Interaction {
-            name: Some("Quote".into()),
+            name: Some(crate::i18n::tr("Quote").into()),
             ..Default::default()
         })
     };
@@ -2790,11 +2790,11 @@ fn typing_expires_at_the_earliest_current_deadline_across_rooms() {
     let first = Instant::now() + TYPING;
     let later = first + TYPING;
 
-    channels.started_typing("one", "alice", "Alice", first, &events);
+    channels.started_typing("one", "alice", crate::i18n::tr("Alice"), first, &events);
     assert_eq!(channels.typing_deadline, Some(first));
 
-    channels.started_typing("one", "alice", "Alice", later, &events);
-    channels.started_typing("two", "bob", "Bob", first, &events);
+    channels.started_typing("one", "alice", crate::i18n::tr("Alice"), later, &events);
+    channels.started_typing("two", "bob", crate::i18n::tr("Bob"), first, &events);
     assert_eq!(channels.typing_deadline, Some(first));
     while received.try_recv().is_ok() {}
 

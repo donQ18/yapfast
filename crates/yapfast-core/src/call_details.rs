@@ -95,7 +95,7 @@ pub fn encoder(engine: &str) -> String {
             Some(driver) => format!("VA-API on the GPU ({driver})"),
             None => "VA-API on the GPU".to_owned(),
         },
-        _ => format!("{name} on the CPU"),
+        _ => crate::i18n::fill(crate::i18n::tr("{} on the CPU"), &[&name]),
     }
 }
 
@@ -125,22 +125,25 @@ fn share(count: u64, of: u64) -> String {
 /// The Stream tab's rows for the screen this account shares.
 pub fn sharing_rows(stream: &StreamStats) -> Vec<(&'static str, String)> {
     let mut rows = vec![
-        ("Encoder:", encoder(&stream.engine)),
-        ("Codec:", stream.codec.clone()),
+        (crate::i18n::tr("Encoder:"), encoder(&stream.engine)),
+        (crate::i18n::tr("Codec:"), stream.codec.clone()),
     ];
     if !stream.captured.is_empty() {
-        rows.push(("Captured:", stream.captured.clone()));
+        rows.push((crate::i18n::tr("Captured:"), stream.captured.clone()));
     }
     rows.extend([
-        ("Resolution:", picture(stream)),
-        ("Sending:", rate(stream.sent_kbps)),
-        ("Aiming for:", rate(stream.target_kbps)),
+        (crate::i18n::tr("Resolution:"), picture(stream)),
+        (crate::i18n::tr("Sending:"), rate(stream.sent_kbps)),
+        (crate::i18n::tr("Aiming for:"), rate(stream.target_kbps)),
         (
-            "Keyframes viewers asked for:",
+            crate::i18n::tr("Keyframes viewers asked for:"),
             stream.keyframe_requests.to_string(),
         ),
-        ("Packets sent:", stream.packets.to_string()),
-        ("Packets resent:", share(stream.resent, stream.packets)),
+        (crate::i18n::tr("Packets sent:"), stream.packets.to_string()),
+        (
+            crate::i18n::tr("Packets resent:"),
+            share(stream.resent, stream.packets),
+        ),
     ]);
     rows
 }
@@ -148,29 +151,41 @@ pub fn sharing_rows(stream: &StreamStats) -> Vec<(&'static str, String)> {
 /// The Stream tab's rows for the stream this account watches.
 pub fn watching_rows(watching: &WatchStats) -> Vec<(&'static str, String)> {
     let decoder = match watching.decoder.as_str() {
-        "" => "Starting".to_owned(),
-        gpu @ ("VA-API" | "NVDEC") => format!("{gpu} on the GPU"),
-        library => format!("{library} on the CPU"),
+        "" => crate::i18n::tr("Starting").to_owned(),
+        gpu @ ("VA-API" | "NVDEC") => crate::i18n::fill(crate::i18n::tr("{} on the GPU"), &[&gpu]),
+        library => crate::i18n::fill(crate::i18n::tr("{} on the CPU"), &[&library]),
     };
     vec![
-        ("Decoder:", decoder),
-        ("Codec:", watching.codec.clone()),
+        (crate::i18n::tr("Decoder:"), decoder),
+        (crate::i18n::tr("Codec:"), watching.codec.clone()),
         (
-            "Resolution:",
+            crate::i18n::tr("Resolution:"),
             format!(
                 "{}×{} at {} fps",
                 watching.width, watching.height, watching.fps
             ),
         ),
-        ("Receiving:", rate(watching.received_kbps)),
-        ("Packets received:", watching.packets.to_string()),
-        ("Packets lost:", share(watching.lost, watching.packets)),
-        ("Packets resent to you:", watching.repaired.to_string()),
+        (crate::i18n::tr("Receiving:"), rate(watching.received_kbps)),
         (
-            "Keyframes asked for:",
+            crate::i18n::tr("Packets received:"),
+            watching.packets.to_string(),
+        ),
+        (
+            crate::i18n::tr("Packets lost:"),
+            share(watching.lost, watching.packets),
+        ),
+        (
+            crate::i18n::tr("Packets resent to you:"),
+            watching.repaired.to_string(),
+        ),
+        (
+            crate::i18n::tr("Keyframes asked for:"),
             watching.keyframe_requests.to_string(),
         ),
-        ("Frames dropped:", watching.dropped.to_string()),
+        (
+            crate::i18n::tr("Frames dropped:"),
+            watching.dropped.to_string(),
+        ),
     ]
 }
 

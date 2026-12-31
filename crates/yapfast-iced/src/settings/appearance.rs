@@ -1218,6 +1218,7 @@ impl<'a> Page<'a> {
                         self.theme_tile(built_in.id, label, false, &built_in.theme, width, outline)
                     });
                 if let Some(grid) = Self::tile_rows(cards, columns) {
+                    let heading = yapfast_core::i18n::known(heading);
                     groups = groups.push(form::group([form::heading(theme, heading), grid]));
                 }
             }

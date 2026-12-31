@@ -172,7 +172,7 @@ pub fn view<'a>(accounts: &'a Accounts, cx: Ctx<'a>) -> Option<Element<'a, Messa
             if accounts.step == Step::Relink {
                 tr("Link again")
             } else if linking {
-                "Add Account"
+                tr("Add Account")
             } else {
                 "Manage Accounts"
             },
@@ -181,9 +181,9 @@ pub fn view<'a>(accounts: &'a Accounts, cx: Ctx<'a>) -> Option<Element<'a, Messa
         text(if accounts.step == Step::Relink {
             tr("Link your Discord account with your phone.")
         } else if linking {
-            "Logging in to another account will let you easily switch between accounts on this device."
+            tr("Logging in to another account will let you easily switch between accounts on this device.")
         } else {
-            "Switch accounts, sign in, sign out, go wild."
+            tr("Switch accounts, sign in, sign out, go wild.")
         })
         .size(14)
         .color(theme.secondary)
@@ -262,7 +262,10 @@ fn card<'a>(cx: Ctx<'a>, account: &'a DiscordAccount, menu: bool) -> Element<'a,
             {
                 "More options".to_owned()
             } else {
-                format!("More options for {}", account.label())
+                yapfast_core::i18n::fill(
+                    yapfast_core::i18n::tr("More options for {}"),
+                    &[&account.label()],
+                )
             },
             Message::Accounts(Event::Menu(account.id.clone())),
         )
@@ -309,7 +312,7 @@ fn card<'a>(cx: Ctx<'a>, account: &'a DiscordAccount, menu: bool) -> Element<'a,
         return line.into();
     }
     let rows = column![cx.look.menu_item(
-        item("Log out", Icon::LogOut, true),
+        item(tr("Log out"), Icon::LogOut, true),
         Light::Pointer,
         Message::Accounts(Event::LogOut(account.id.clone())),
     )]

@@ -28,8 +28,8 @@ impl Application {
         let member = &member;
         let discord = room.network == Network::Discord;
         let role = match member.role {
-            Role::Admin => Some("Admin"),
-            Role::Moderator => Some("Moderator"),
+            Role::Admin => Some(crate::i18n::tr("Admin")),
+            Role::Moderator => Some(crate::i18n::tr("Moderator")),
             Role::Member => None,
         };
         let profile = Profile {
@@ -266,7 +266,9 @@ impl Application {
                 Ok(profile) => fill_profile(view, profile),
                 Err(_) if view.kept => {}
                 Err(_) => {
-                    view.note = Some("Discord didn't share the rest of this profile.".into());
+                    view.note = Some(
+                        crate::i18n::tr("Discord didn't share the rest of this profile.").into(),
+                    );
                 }
             }
             view.kept = false;
@@ -723,7 +725,10 @@ impl Application {
             }
             Err(error) => {
                 links.remove(at);
-                self.state.notice = Some(format!("Couldn't open the button's link: {error}"));
+                self.state.notice = Some(crate::i18n::fill(
+                    crate::i18n::tr("Couldn't open the button's link: {}"),
+                    &[&error],
+                ));
                 vec![]
             }
         }

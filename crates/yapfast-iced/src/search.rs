@@ -649,9 +649,9 @@ pub fn open_sort_menu(app: &mut App, at: iced::Point) -> Task<Message> {
         return Task::none();
     };
     let rows = [
-        (SearchSort::Newest, "Newest", "newest"),
-        (SearchSort::Oldest, "Oldest", "oldest"),
-        (SearchSort::Relevant, "Most Relevant", "relevant"),
+        (SearchSort::Newest, tr("Newest"), "newest"),
+        (SearchSort::Oldest, tr("Oldest"), "oldest"),
+        (SearchSort::Relevant, tr("Most Relevant"), "relevant"),
     ]
     .into_iter()
     .map(|(sort, label, key)| MenuRow {
@@ -689,7 +689,7 @@ pub fn open_found_menu(app: &mut App, index: usize, at: iced::Point) -> Task<Mes
             ..copy("Copy Message ID", Icon::Id, id)
         });
         if let Some(author) = discord::sender_user(&message.sender) {
-            rows.push(copy("Copy Author ID", Icon::Id, author.to_owned()));
+            rows.push(copy(tr("Copy Author ID"), Icon::Id, author.to_owned()));
         }
     }
     app.win.menu = Some(Menu::new(at, rows));
@@ -801,9 +801,11 @@ pub fn view<'a>(searching: &'a Searching, cx: Ctx<'a>) -> Option<Element<'a, Mes
                 indexing,
                 controls::tip(
                     theme,
-                    format!(
-                        "{} results indexed so far. We’re still indexing older messages.",
-                        search.total
+                    yapfast_core::i18n::fill(
+                        yapfast_core::i18n::tr(
+                            "{} results indexed so far. We’re still indexing older messages.",
+                        ),
+                        &[&search.total],
                     ),
                 ),
                 iced::widget::tooltip::Position::Bottom,
@@ -822,7 +824,7 @@ pub fn view<'a>(searching: &'a Searching, cx: Ctx<'a>) -> Option<Element<'a, Mes
         if set == 0 {
             tr("Filters").to_owned()
         } else {
-            format!("Filters ({set})")
+            yapfast_core::i18n::fill(yapfast_core::i18n::tr("Filters ({})"), &[&set])
         },
         Kind::Ghost,
         Some(Message::Search(Event::Filters(
@@ -849,12 +851,14 @@ pub fn view<'a>(searching: &'a Searching, cx: Ctx<'a>) -> Option<Element<'a, Mes
         bar(theme.line, Length::Fill, 1),
     ];
     let note = match &search.error {
-        Some(_) => Some("We dropped the magnifying glass. Can you try searching again?"),
+        Some(_) => Some(tr(
+            "We dropped the magnifying glass. Can you try searching again?",
+        )),
         // Discord's words while it indexes, before it finds anything.
         None if search.indexing && search.results.is_empty() => Some(if server {
             "Before searching, we need to index this server. Give us a bit."
         } else {
-            "Before searching, we need to index this DM. Give us a bit."
+            tr("Before searching, we need to index this DM. Give us a bit.")
         }),
         None if !search.loading && search.results.is_empty() => {
             Some("We searched far and wide. Unfortunately, no results were found.")
@@ -865,7 +869,7 @@ pub fn view<'a>(searching: &'a Searching, cx: Ctx<'a>) -> Option<Element<'a, Mes
     if search.page + 1 >= SEARCH_PAGES {
         list = list.push(notice(
             cx,
-            "We can only return up to 400 pages of results. Try making your search more specific!",
+            tr("We can only return up to 400 pages of results. Try making your search more specific!"),
         ));
     }
     let card = crate::style::rounded(theme.chat, 8.0);
@@ -878,7 +882,7 @@ pub fn view<'a>(searching: &'a Searching, cx: Ctx<'a>) -> Option<Element<'a, Mes
                         .color(theme.text),
                     link(
                         cx,
-                        "Try adding authorType: user to your search.",
+                        tr("Try adding authorType: user to your search."),
                         Message::Search(Event::Append("authorType: user")),
                     ),
                 ]
@@ -921,17 +925,38 @@ pub fn view<'a>(searching: &'a Searching, cx: Ctx<'a>) -> Option<Element<'a, Mes
         let (results, messages) = if hidden == 1 {
             ("1 result".to_owned(), "1 message".to_owned())
         } else {
-            (format!("{hidden} results"), format!("{hidden} messages"))
+            (
+                yapfast_core::i18n::fill(yapfast_core::i18n::tr("{} results"), &[&hidden]),
+                yapfast_core::i18n::fill(yapfast_core::i18n::tr("{} messages"), &[&hidden]),
+            )
         };
         let label = match (search.show_hidden, blocked, ignored) {
-            (true, _, 0) => format!("Hide {messages} from blocked users"),
-            (true, 0, _) => format!("Hide {messages} from ignored users"),
-            (true, ..) => format!("Hide {hidden} messages from blocked and ignored users"),
-            (false, _, 0) => format!("We've hidden {results} from users you've blocked."),
-            (false, 0, _) => format!("We’ve hidden {results} from users you’ve ignored."),
-            (false, ..) => {
-                format!("We’ve hidden {hidden} messages from users you’ve blocked and ignored.")
-            }
+            (true, _, 0) => yapfast_core::i18n::fill(
+                yapfast_core::i18n::tr("Hide {} from blocked users"),
+                &[&messages],
+            ),
+            (true, 0, _) => yapfast_core::i18n::fill(
+                yapfast_core::i18n::tr("Hide {} from ignored users"),
+                &[&messages],
+            ),
+            (true, ..) => yapfast_core::i18n::fill(
+                yapfast_core::i18n::tr("Hide {} messages from blocked and ignored users"),
+                &[&hidden],
+            ),
+            (false, _, 0) => yapfast_core::i18n::fill(
+                yapfast_core::i18n::tr("We've hidden {} from users you've blocked."),
+                &[&results],
+            ),
+            (false, 0, _) => yapfast_core::i18n::fill(
+                yapfast_core::i18n::tr("We’ve hidden {} from users you’ve ignored."),
+                &[&results],
+            ),
+            (false, ..) => yapfast_core::i18n::fill(
+                yapfast_core::i18n::tr(
+                    "We’ve hidden {} messages from users you’ve blocked and ignored.",
+                ),
+                &[&hidden],
+            ),
         };
         list = list.push(
             container(link(

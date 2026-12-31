@@ -274,16 +274,19 @@ impl AppState {
             return command.suggested.clone();
         }
         match option.kind {
-            BOOLEAN => [("True", true), ("False", false)]
-                .into_iter()
-                .filter(|(name, _)| name.to_lowercase().starts_with(&typed))
-                .map(|(name, value)| Suggestion {
-                    name: name.into(),
-                    detail: String::new(),
-                    picture: None,
-                    value: Value::Bool(value),
-                })
-                .collect(),
+            BOOLEAN => [
+                (crate::i18n::tr("True"), true),
+                (crate::i18n::tr("False"), false),
+            ]
+            .into_iter()
+            .filter(|(name, _)| name.to_lowercase().starts_with(&typed))
+            .map(|(name, value)| Suggestion {
+                name: name.into(),
+                detail: String::new(),
+                picture: None,
+                value: Value::Bool(value),
+            })
+            .collect(),
             USER | ROLE | MENTIONABLE | CHANNEL => {
                 let candidates: Vec<&Candidate> = known
                     .get_or_init(|| self.mention_candidates())
@@ -340,7 +343,7 @@ impl AppState {
                 .find(|choice| text(choice, "name").eq_ignore_ascii_case(typed))
                 .and_then(|choice| choice.get("value").cloned())
                 .map(Some)
-                .ok_or_else(|| "Pick one of the choices".into());
+                .ok_or_else(|| crate::i18n::tr("Pick one of the choices").into());
         }
         let bound = |field: &str| option.spec.get(field).and_then(Value::as_f64);
         let in_range = |value: f64| -> Result<(), String> {
@@ -356,17 +359,23 @@ impl AppState {
             STRING => {
                 let length = typed.chars().count() as f64;
                 if let Some(min) = bound("min_length").filter(|min| length < *min) {
-                    return Err(format!("Must be at least {min} characters"));
+                    return Err(crate::i18n::fill(
+                        crate::i18n::tr("Must be at least {} characters"),
+                        &[&min],
+                    ));
                 }
                 if let Some(max) = bound("max_length").filter(|max| length > *max) {
-                    return Err(format!("Must be at most {max} characters"));
+                    return Err(crate::i18n::fill(
+                        crate::i18n::tr("Must be at most {} characters"),
+                        &[&max],
+                    ));
                 }
                 Ok(Some(Value::String(typed.to_owned())))
             }
             INTEGER => {
                 let value: i64 = typed
                     .parse()
-                    .map_err(|_| "Must be a whole number".to_owned())?;
+                    .map_err(|_| crate::i18n::tr("Must be a whole number").to_owned())?;
                 in_range(value as f64)?;
                 Ok(Some(json!(value)))
             }
@@ -375,14 +384,14 @@ impl AppState {
                     .parse()
                     .ok()
                     .filter(|value: &f64| value.is_finite())
-                    .ok_or_else(|| "Must be a number".to_owned())?;
+                    .ok_or_else(|| crate::i18n::tr("Must be a number").to_owned())?;
                 in_range(parsed)?;
                 Ok(Some(json!(parsed)))
             }
             BOOLEAN => match typed.to_lowercase().as_str() {
                 "true" => Ok(Some(Value::Bool(true))),
                 "false" => Ok(Some(Value::Bool(false))),
-                _ => Err("Pick True or False".into()),
+                _ => Err(crate::i18n::tr("Pick True or False").into()),
             },
             USER | ROLE | MENTIONABLE | CHANNEL => {
                 // A mention or an id pasted in names one Yapfast may not
@@ -408,15 +417,15 @@ impl AppState {
                     .map(|id| Some(Value::String(id)))
                     .ok_or_else(|| {
                         match option.kind {
-                            USER => "Pick a member",
-                            ROLE => "Pick a role",
-                            CHANNEL => "Pick a channel",
-                            _ => "Pick a member or a role",
+                            USER => crate::i18n::tr("Pick a member"),
+                            ROLE => crate::i18n::tr("Pick a role"),
+                            CHANNEL => crate::i18n::tr("Pick a channel"),
+                            _ => crate::i18n::tr("Pick a member or a role"),
                         }
                         .into()
                     })
             }
-            _ => Err("Yapfast can't fill this option yet".into()),
+            _ => Err(crate::i18n::tr("Yapfast can't fill this option yet").into()),
         }
     }
 
@@ -430,7 +439,9 @@ impl AppState {
             .iter()
             .map(|option| match self.option_value_among(option, &known) {
                 Err(error) => Some(error),
-                Ok(None) if option.required && command.tried => Some("Required".into()),
+                Ok(None) if option.required && command.tried => {
+                    Some(crate::i18n::tr("Required").into())
+                }
                 Ok(_) => None,
             })
             .collect()
@@ -474,13 +485,13 @@ impl Application {
             return String::new();
         };
         if state.app_commands.loading(room) {
-            return "Loading commands…".into();
+            return crate::i18n::tr("Loading commands…").into();
         }
         if let Some(error) = &state.app_commands.error {
             return error.clone();
         }
         if rows.is_empty() {
-            "No commands match".into()
+            crate::i18n::tr("No commands match").into()
         } else {
             "COMMANDS".into()
         }
@@ -1142,7 +1153,7 @@ impl Application {
             Some(reason) => sent.failed = Some(reason),
             None if settled => {
                 sent.failed = Some(
-                    "Discord didn't confirm this command was sent. Check for the app's answer before sending it again."
+                    crate::i18n::tr("Discord didn't confirm this command was sent. Check for the app's answer before sending it again.")
                         .into(),
                 );
             }
@@ -1192,7 +1203,7 @@ impl Application {
                     body: sent
                         .failed
                         .clone()
-                        .unwrap_or_else(|| "Sending command…".into()),
+                        .unwrap_or_else(|| crate::i18n::tr("Sending command…").into()),
                     delivery: if sent.failed.is_some() {
                         chat::Delivery::Failed
                     } else {

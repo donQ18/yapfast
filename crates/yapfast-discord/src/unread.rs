@@ -425,7 +425,8 @@ impl Unreads {
     /// settings as Discord's clients do. A DM notifies unless it's muted. In a server,
     /// the channel's level applies, else its category's, the account's for the server,
     /// then the server's default: every message, mentions only, or nothing. Muting a
-    /// server, category or channel leaves only mentions. Only written messages notify:
+    /// server, category or channel leaves only mentions by name: a role's and
+    /// @everyone stay quiet there. Only written messages notify:
     /// people's messages and replies, and apps' answers to their commands, but not joins,
     /// pins and the like. A thread's message follows `thread`'s own settings, else
     /// those of `place`, its channel, and only mentions notify from one this account
@@ -453,19 +454,23 @@ impl Unreads {
                 .get(PRIVATE)
                 .is_some_and(|settings| settings.channel_muted(channel, now()));
         };
+        let muted = self.muted_in(guild, place, category, thread);
+        let pinged = || match self.ping(guild, message, me, roles.get(guild), muted) {
+            Some(kind) => !muted || kind == MentionKind::Direct,
+            None => false,
+        };
         if thread.is_some_and(|thread| !thread.joined) {
-            return self.mentions_me(guild, message, me, roles.get(guild));
+            return pinged();
         }
         let settings = self.settings.get(guild);
         let default = self.default_levels.get(guild).copied().unwrap_or_default();
         let level = thread.and_then(|thread| thread.level).unwrap_or_else(|| {
             settings.map_or(default, |settings| settings.level(place, category, default))
         });
-        let muted = self.muted_in(guild, place, category, thread);
         match level {
             Level::Nothing => false,
             Level::All if !muted => true,
-            _ => self.mentions_me(guild, message, me, roles.get(guild)),
+            _ => pinged(),
         }
     }
 
@@ -488,17 +493,6 @@ impl Unreads {
                         .flatten()
                         .any(|place| settings.channel_muted(place, now))
             })
-    }
-
-    /// Whether a guild message pings this account, respecting its settings.
-    fn mentions_me(
-        &self,
-        guild: &str,
-        message: &Value,
-        me: &str,
-        roles: Option<&Vec<String>>,
-    ) -> bool {
-        self.ping(guild, message, me, roles, false).is_some()
     }
 
     /// How a guild message pings this account, respecting its settings, or
@@ -721,6 +715,10 @@ mod tests {
             &message(Some("10"), "13", ping.clone()),
             Some("4")
         ));
+        // @everyone and @here call where it isn't muted, and not where it is.
+        let everyone = json!({"mention_everyone": true, "content": "@everyone"});
+        assert!(notifies(&message(Some("20"), "21", everyone.clone()), None));
+        assert!(!notifies(&message(Some("10"), "13", everyone), Some("4")));
         // A large server defaults to mentions.
         assert!(!notifies(&message(Some("20"), "21", json!({})), None));
         assert!(notifies(&message(Some("20"), "21", ping), None));

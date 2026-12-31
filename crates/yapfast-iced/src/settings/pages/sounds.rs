@@ -154,7 +154,9 @@ impl Settings {
                                 custom_sounds::decode(slot, picked.path())
                             })
                             .await
-                            .unwrap_or_else(|_| Err("Couldn't read the selected sound.".into())),
+                            .unwrap_or_else(|_| {
+                                Err(tr("Couldn't read the selected sound.").into())
+                            }),
                         )
                     },
                     move |result| message(Event::Chosen(id.clone(), slot, result)),
@@ -376,6 +378,7 @@ impl<'a> Page<'a> {
                 }
             }
             for (index, (&name, sound)) in SOUND_NAMES.iter().zip(Sound::ALL).enumerate() {
+                let name = tr(name);
                 let label: Element<'_, Message> = if voice.adjust_each_sound {
                     let value = u32::from(voice.each_volume(sound));
                     slider(name, value, 100, move |value| {
@@ -580,7 +583,7 @@ impl<'a> Page<'a> {
                 })
             },
         )
-        .width(136.0)
+        .width(168.0)
         .enabled(can_change)
         .view(look);
         let mut actions = row![].spacing(4).align_y(Alignment::Center);

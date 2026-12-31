@@ -800,9 +800,23 @@ pub struct Body {
     pub parts: Vec<Part>,
     /// Nothing but one to thirty emoji: they show large.
     pub jumbo: bool,
+    /// A changed message's: "(edited)" follows its last words.
+    pub edited: bool,
 }
 
 impl Body {
+    /// Whether "(edited)" shows after its last words: it has a line of its
+    /// own under a code block, a heading or large emoji.
+    pub fn marks_edit(&self) -> bool {
+        self.edited
+            && !self.jumbo
+            && !self.is_empty()
+            && self
+                .parts
+                .last()
+                .is_some_and(|part| part.shape == Shape::Text)
+    }
+
     /// The address of every picture over its text: custom emoji and what
     /// plugins set in.
     pub fn pictures(&self) -> impl Iterator<Item = &str> {
@@ -912,6 +926,7 @@ pub(crate) fn parse_from(
     }
     let body = Body {
         jumbo: false,
+        edited: false,
         parts,
     };
     Body {
@@ -1191,6 +1206,7 @@ pub fn plain(text: &str) -> Body {
     let runs = inline(&links::linkify(&links::escape_markdown(text)));
     Body {
         jumbo: false,
+        edited: false,
         parts: vec![Part {
             shape: Shape::Text,
             quoted: false,
@@ -1299,6 +1315,7 @@ pub fn notice(message: &ChatMessage, notice: &Notice, text: u32, muted: u32) -> 
     });
     Body {
         jumbo: false,
+        edited: false,
         parts: vec![Part {
             shape: Shape::Text,
             quoted: false,
@@ -1862,7 +1879,7 @@ impl<'c> crate::ctx::Ctx<'c> {
             let mut tips = Vec::new();
             let mut rounded = Vec::new();
             let mut holders = Vec::new();
-            let spans: Vec<_> = part
+            let mut spans: Vec<_> = part
                 .runs
                 .iter()
                 .enumerate()
@@ -1909,6 +1926,15 @@ impl<'c> crate::ctx::Ctx<'c> {
                     }
                 })
                 .collect();
+            // No run of the message's, so a copy of its words leaves it out.
+            if body.marks_edit() && index + 1 == body.parts.len() {
+                spans.push(
+                    iced::widget::span(format!(" {}", tr("(edited)")))
+                        .size(theme.type_size("small", 10.0))
+                        .font(theme.font("small", crate::fonts::REGULAR))
+                        .color(theme.muted),
+                );
+            }
             let light_role = if matches!(part.shape, Shape::Heading(_)) {
                 yapfast_core::themes::package::art::TextRole::Headings
             } else {

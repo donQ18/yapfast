@@ -463,8 +463,11 @@ fn private_note<'a>(profile: &chat::Profile, inks: &Inks) -> Element<'a, Message
     } else {
         profile.handle.as_str()
     };
-    let words = format!(
-        "{who}'s profile is private, so some information is hidden. Add them as a friend to see more."
+    let words = yapfast_core::i18n::fill(
+        yapfast_core::i18n::tr(
+            "{}'s profile is private, so some information is hidden. Add them as a friend to see more.",
+        ),
+        &[&who],
     );
     container(text(words).size(14).color(inks.ink))
         .padding(12)

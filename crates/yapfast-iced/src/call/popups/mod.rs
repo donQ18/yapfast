@@ -132,7 +132,7 @@ pub fn call_popup_view<'a>(
                 width,
             )
         }
-        Popup::MoreOptions => (more_options(ctx)?, 250.0),
+        Popup::MoreOptions => (more_options(ctx)?, DEVICE_WIDTH),
         Popup::SoundboardVolume => (
             container(device::call_soundboard_slider(ctx))
                 .padding([10, 14])

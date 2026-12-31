@@ -533,6 +533,83 @@ pub fn gain(percent: u8) -> f32 {
     (f32::from(percent.min(200)) / 100.0).powi(2)
 }
 
+/// The event volume slider's percentage as a gain: [`gain`] up to 100%, and
+/// from there on more, to 12 times (22 dB) at 200%. The loudest sounds pass
+/// full scale well before, and what's over it [`limit`] holds, so the
+/// slider's end makes the whole of a short sound louder, not its peak alone.
+pub fn event_gain(percent: u8) -> f32 {
+    let share = f32::from(percent.min(200)) / 100.0;
+    if share <= 1.0 {
+        share.powi(2)
+    } else {
+        share.powf(MOST_EVENT_GAIN.log2())
+    }
+}
+
+const MOST_EVENT_GAIN: f32 = 12.0;
+
+/// How far ahead [`limit`] looks, in frames: 5 ms, over which it turns down
+/// without a click.
+const LIMIT_AHEAD: usize = RATE as usize / 200;
+
+/// Turns interleaved stereo down around the peaks that pass full scale, and
+/// lets go over 80 ms, so a sound made louder doesn't distort as it would cut
+/// off there. One that fits stays as it is.
+fn limit(samples: &mut [f32]) {
+    const FULL: f32 = 0.98;
+    let mut gains: Vec<f32> = samples
+        .chunks(2)
+        .map(|frame| {
+            let peak = frame
+                .iter()
+                .fold(0.0f32, |peak, value| peak.max(value.abs()));
+            if peak > FULL { FULL / peak } else { 1.0 }
+        })
+        .collect();
+    if gains.iter().all(|&gain| gain == 1.0) {
+        return;
+    }
+    // The least gain wanted from each frame to LIMIT_AHEAD after it, back to
+    // 1 slowly.
+    let mut lowest = std::collections::VecDeque::<usize>::new();
+    let let_go = 1.0 - (-1.0 / (0.08 * RATE as f32)).exp();
+    let mut held = vec![1.0f32; gains.len()];
+    let mut next = 0;
+    let mut last = 1.0f32;
+    for (at, held) in held.iter_mut().enumerate() {
+        while next < gains.len() && next <= at + LIMIT_AHEAD {
+            while lowest
+                .back()
+                .is_some_and(|&back| gains[back] >= gains[next])
+            {
+                lowest.pop_back();
+            }
+            lowest.push_back(next);
+            next += 1;
+        }
+        while lowest.front().is_some_and(|&front| front < at) {
+            lowest.pop_front();
+        }
+        let wanted = lowest.front().map_or(1.0, |&front| gains[front]);
+        last = wanted.min(last + (1.0 - last) * let_go);
+        *held = last;
+    }
+    // Averaged over the frames before, which were turned down for this one
+    // already: it falls in a line, and is never over what a peak wants.
+    let first = held[0];
+    let mut sum = f64::from(first) * (LIMIT_AHEAD + 1) as f64;
+    for at in 0..held.len() {
+        let gone = at
+            .checked_sub(LIMIT_AHEAD + 1)
+            .map_or(first, |gone| held[gone]);
+        sum += f64::from(held[at]) - f64::from(gone);
+        gains[at] = (sum / (LIMIT_AHEAD + 1) as f64) as f32;
+    }
+    for (frame, gain) in samples.chunks_mut(2).zip(gains) {
+        frame.iter_mut().for_each(|value| *value *= gain);
+    }
+}
+
 /// Plays `sound` once on `speaker`, a device id as in [`crate::voice::State`],
 /// or the default output, at `volume` from [`gain`]. It's made and played on a
 /// thread of its own, and overlaps any sound still playing.
@@ -685,19 +762,17 @@ pub fn event_name(sound: Sound) -> &'static str {
 }
 
 /// Plays interleaved stereo samples to the end.
-fn play_samples(
-    mut samples: impl ExactSizeIterator<Item = f32>,
-    speaker: Option<&str>,
-) -> anyhow::Result<()> {
+fn play_samples(samples: impl Iterator<Item = f32>, speaker: Option<&str>) -> anyhow::Result<()> {
     use anyhow::Context;
     // Speakers that are gone play on the default ones.
     let mut output = Output::<i16>::open_or_default(speaker, "Sound", RATE, 2, None)
         .context("could not open the speakers")?;
+    let mut samples: Vec<f32> = samples.collect();
+    limit(&mut samples);
     let mut chunk = [0i16; RATE as usize / 50 * 2];
-    while samples.len() > 0 {
-        let filled = samples.len().min(chunk.len());
-        let part = &mut chunk[..filled];
-        for (sample, value) in part.iter_mut().zip(&mut samples) {
+    for values in samples.chunks(chunk.len()) {
+        let part = &mut chunk[..values.len()];
+        for (sample, value) in part.iter_mut().zip(values) {
             *sample = (value.clamp(-1.0, 1.0) * f32::from(i16::MAX)) as i16;
         }
         output.write(part).context("could not play")?;
@@ -752,6 +827,36 @@ mod tests {
         let loudest = render(SoundSet::Felt, Sound::Join);
         let peak = loudest.iter().fold(0.0f32, |peak, s| peak.max(s.abs()));
         assert!(peak * gain(200) <= 1.0 + 1e-3);
+    }
+
+    #[test]
+    fn a_sound_past_full_scale_is_louder_without_distortion() {
+        assert_eq!(event_gain(0), 0.0);
+        assert_eq!(event_gain(50), gain(50));
+        assert_eq!(event_gain(100), 1.0);
+        assert!((event_gain(200) - MOST_EVENT_GAIN).abs() < 1e-3);
+        assert!(event_gain(150) > gain(150));
+        let level = |samples: &[f32]| {
+            let power = samples.iter().map(|s| s * s).sum::<f32>() / samples.len() as f32;
+            10.0 * power.log10()
+        };
+        for set in SoundSet::ALL {
+            for sound in Sound::ALL {
+                let at = |volume: f32| -> Vec<f32> {
+                    render(set, sound).iter().map(|s| s * volume).collect()
+                };
+                // What fits isn't touched.
+                let mut fits = at(gain(150));
+                limit(&mut fits);
+                assert_eq!(fits, at(gain(150)));
+                let mut loud = at(event_gain(200));
+                limit(&mut loud);
+                let peak = loud.iter().fold(0.0f32, |peak, s| peak.max(s.abs()));
+                assert!(peak <= 0.981, "{set:?} {sound:?} peaks at {peak}");
+                let more = level(&loud) - level(&at(gain(200)));
+                assert!(more > 3.0, "{set:?} {sound:?} only {more} dB louder");
+            }
+        }
     }
 }
 

@@ -26,7 +26,7 @@ use crate::{
 use yapfast_core::i18n::{self, tr};
 
 /// The dock's left column, where its icons sit on the rail's axis.
-const LEAD: f32 = 64.0;
+const LEAD: f32 = 52.0;
 
 /// The call's clock starts as it connects and stops as it ends, by
 /// its room.
@@ -67,7 +67,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
     let theme = ctx.look.theme;
     let ready = voice_ready(voice);
     let tone = match voice.phase {
-        Phase::Connected => theme.live,
+        Phase::Connected => theme.live_text,
         Phase::Disconnected => theme.danger,
         _ => theme.accent,
     };
@@ -80,16 +80,17 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         Phase::Leaving => tr("Leaving voice..."),
     };
     let measured = active && voice.link.is_some() && ready;
-    let lead: Pic = if measured {
+    let (lead, lead_ink): (Pic, Color) = if measured {
         let quality = voice.link_quality;
-        ctx.look.glyph(
-            super::signal_icon(quality),
-            24,
-            super::signal_ink(theme, quality),
-        )
+        let ink = super::signal_ink(theme, quality);
+        (ctx.look.glyph(super::signal_icon(quality), 20, ink), ink)
     } else {
-        ctx.look.glyph(Icon::Volume, 24, tone)
+        (ctx.look.glyph(Icon::Volume, 20, tone), tone)
     };
+    // In a square washed with its colour, as Discord's.
+    let lead = container(lead)
+        .center(32)
+        .style(move |_| crate::style::rounded(faded(lead_ink, 0.08), 8));
     // In a narrow sidebar the status gives way to the clock, ending in an
     // ellipsis, rather than the clock being cut off the row's end.
     let mut head = row![elide(status).size(15).font(BOLD).color(tone)]
@@ -116,7 +117,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
             container(lead)
                 .width(LEAD)
                 .padding(Padding {
-                    left: 24.0,
+                    left: 12.0,
                     ..Padding::ZERO
                 })
                 .align_y(Alignment::Center),
@@ -131,7 +132,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
     });
     if active && discord {
         let on = ctx.layout.voice.noise_suppression != yapfast_core::noise::Suppressor::Off;
-        // Off shows red, so it isn't forgotten.
+        // Off shows red, so it isn't forgotten; Discord's stays grey.
         top = top.push(dock_icon(
             ctx,
             if on {
@@ -144,7 +145,11 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
             } else {
                 tr("Turn on noise suppression")
             },
-            if on { theme.secondary } else { theme.danger },
+            if on || theme.ash {
+                theme.secondary
+            } else {
+                theme.danger
+            },
             false,
             Some(Message::Call(Event::Noise)),
         ));
@@ -195,11 +200,23 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
     let sharing = voice.sharing.is_some();
     if active && (voice.can_film || can_share || sharing || voice.soundboard.is_some()) {
         let mut buttons = row![].spacing(8).padding(Padding {
-            left: 8.0,
-            ..Padding::ZERO
+            top: 4.0,
+            right: 4.0,
+            bottom: 4.0,
+            left: 12.0,
         });
         let when = |message: Message| ready.then_some(message);
-        let face = |icon| ctx.look.glyph(icon, 20, theme.secondary);
+        let face = |icon| {
+            ctx.look.glyph(
+                icon,
+                20,
+                if theme.ash {
+                    theme.text
+                } else {
+                    theme.secondary
+                },
+            )
+        };
         // A gel theme's are gel pills, lit while on.
         let gel = |icon, label: &'static str, on: bool, message: Option<Message>| {
             crate::theme_art::gel_call_button(
@@ -274,9 +291,9 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         // itself; lit while it's on, whatever turned it on.
         let private = ctx.privacy.on;
         let label = if private {
-            "Turn off streamer mode"
+            tr("Turn off streamer mode")
         } else {
-            "Turn on streamer mode"
+            tr("Turn on streamer mode")
         };
         let icon = if private { Icon::EyeOff } else { Icon::Eye };
         let message = Some(Message::Privacy(crate::privacy::Event::Toggle));
@@ -310,12 +327,18 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
     };
     if let Some(error) = &voice.error {
         dock = dock.push(indent(
-            text(error.clone()).size(14).color(theme.text).into(),
+            text(yapfast_core::i18n::known(error))
+                .size(14)
+                .color(theme.text)
+                .into(),
             LEAD,
         ));
     } else if let Some(warning) = &voice.warning {
         dock = dock.push(indent(
-            text(warning.clone()).size(13).color(theme.accent).into(),
+            text(yapfast_core::i18n::known(warning))
+                .size(13)
+                .color(theme.accent)
+                .into(),
             LEAD,
         ));
     }
@@ -344,17 +367,51 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         .small()
         .into();
         dock = dock.push(container(dismiss).padding(Padding {
-            left: 54.0,
+            left: 42.0,
             ..Padding::ZERO
         }));
     }
     let panel = theme.panel;
+    if !joins_account(ctx) {
+        return Some(
+            container(dock)
+                .width(Length::Fill)
+                .style(move |_| fill(panel))
+                .into(),
+        );
+    }
+    // One card with the account's under it, a line between them, as
+    // Discord's.
+    let ground = crate::account::account_ground(theme);
+    let line = crate::theme::mix(ground, theme.overlay, 0.975);
+    let inset = crate::account::INSET;
     Some(
-        container(dock)
-            .width(Length::Fill)
-            .style(move |_| fill(panel))
-            .into(),
+        container(
+            container(column![dock, controls::bar(line, Length::Fill, 1)])
+                .width(Length::Fill)
+                .style(move |_| {
+                    crate::style::rounded(ground, crate::style::corners([8.0, 8.0, 0.0, 0.0]))
+                }),
+        )
+        .padding(Padding {
+            left: inset,
+            right: inset,
+            ..Padding::ZERO
+        })
+        .into(),
     )
+}
+
+/// Whether the call's panel stands on the account's card as one: not under a
+/// theme package, which draws the two its own way, nor with something of a
+/// plugin's between them.
+pub fn joins_account(ctx: crate::ctx::Ctx<'_>) -> bool {
+    let voice = &ctx.state.voice;
+    #[cfg(feature = "plugins")]
+    let between = ctx.state.plugin_slots.is_some();
+    #[cfg(not(feature = "plugins"))]
+    let between = false;
+    (voice.active() || voice.error.is_some()) && !ctx.look.theme.packaged() && !between
 }
 
 /// The call's channel and how it's secured; a click opens the call, as
@@ -366,21 +423,37 @@ fn detail_line<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     let voice = &state.voice;
     let detail = if state.preview {
         i18n::fill(tr("{} · Sample"), &[&voice.name])
+    } else if let Some(server) = voice
+        .room
+        .as_deref()
+        .and_then(yapfast_core::discord::parse_room)
+        .and_then(|(guild, _)| {
+            state
+                .servers
+                .iter()
+                .find(|server| server.id == yapfast_core::discord::server_id(guild))
+        })
+    {
+        // As Discord's. How it's secured is in the connection's details.
+        format!("{} / {}", voice.name, server.name)
     } else if voice.end_to_end {
         i18n::fill(tr("{} · End-to-end encrypted"), &[&voice.name])
     } else {
         i18n::fill(tr("{} · Secure connection"), &[&voice.name])
     };
-    let (muted, lit) = (theme.muted, theme.text);
+    let muted = if theme.ash {
+        theme.secondary
+    } else {
+        theme.muted
+    };
+    let lit = theme.text;
+    let ink = if ctx.call.detail_lit { lit } else { muted };
     let line = button(
         ctx.cover(
             crate::privacy::Detail::DisplayNames,
-            text(detail)
-                .size(13)
+            container(elide(detail).size(13).color(ink))
                 .height(Length::Fill)
-                .align_y(Alignment::Center)
-                .wrapping(text::Wrapping::None)
-                .shaping(text::Shaping::Advanced),
+                .align_y(Alignment::Center),
         ),
     )
     .padding(0)
@@ -413,21 +486,27 @@ fn sharing_line<'a>(
 ) -> Element<'a, Message> {
     let theme = ctx.look.theme;
     let live = sharing.phase == voice::SharePhase::Live;
-    let lead: Element<'a, Message> = if live {
+    // Its word is longer than LIVE in some languages: then it goes after
+    // the title rather than before it.
+    let long = tr("LIVE").chars().count() > 5;
+    let pill = || {
         let activity_themed = ctx
             .themes
             .content(&theme.id, ctx.layout.theme_content.contains(&theme.id))
             .is_some_and(|c| c.activity == yapfast_core::themes::content::Follow::Theme);
-        container(controls::live_pill_in(theme, activity_themed, None))
+        controls::live_pill_in(theme, activity_themed, None)
+    };
+    let lead: Element<'a, Message> = if live && !long {
+        container(pill())
             .padding(Padding {
-                left: 20.0,
+                left: 12.0,
                 ..Padding::ZERO
             })
             .into()
     } else {
         container(ctx.look.glyph(Icon::ScreenShare, 20, theme.accent))
             .padding(Padding {
-                left: 26.0,
+                left: 14.0,
                 ..Padding::ZERO
             })
             .into()
@@ -446,21 +525,27 @@ fn sharing_line<'a>(
     row![
         container(lead).width(LEAD).align_y(Alignment::Center),
         column![
-            container(
-                text(sharing.source_title.as_deref().unwrap_or(tr("Your screen")))
+            row![
+                container(
+                    text(
+                        sharing
+                            .source_title
+                            .as_deref()
+                            .map_or_else(|| tr("Your screen").to_owned(), i18n::known)
+                    )
                     .size(14)
                     .font(BOLD)
                     .color(theme.text)
                     .wrapping(text::Wrapping::None),
-            )
-            .width(Length::Fill)
-            .clip(true),
+                )
+                .width(Length::Fill)
+                .clip(true),
+            ]
+            .push((live && long).then(pill))
+            .align_y(Alignment::Center),
             ctx.cover(
                 crate::privacy::Detail::DisplayNames,
-                text(words)
-                    .size(13)
-                    .color(theme.muted)
-                    .wrapping(text::Wrapping::None)
+                elide(words).size(13).color(theme.muted)
             ),
         ]
         .width(Length::Fill),
@@ -499,9 +584,12 @@ fn people<'a>(ctx: crate::ctx::Ctx<'a>, voice: &'a voice::State) -> Option<Eleme
     if more > 0 {
         list = list.push(
             container(
-                text(format!("and {more} more"))
-                    .size(12)
-                    .color(ctx.look.theme.muted),
+                text(yapfast_core::i18n::fill(
+                    yapfast_core::i18n::tr("and {} more"),
+                    &[&more],
+                ))
+                .size(12)
+                .color(ctx.look.theme.muted),
             )
             .padding(Padding {
                 left: 30.0,

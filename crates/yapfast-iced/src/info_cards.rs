@@ -423,9 +423,9 @@ impl<'a> View<'a> {
             .on_press(Message::Info(Event::OpenServer(server.id)))
             .style(crate::controls::lit_style(None, hover, 6.0));
         let heading = if sticker {
-            expression::STICKER_FROM
+            tr(expression::STICKER_FROM)
         } else {
-            expression::EMOJI_FROM
+            tr(expression::EMOJI_FROM)
         };
         let panel = theme.panel;
         container(

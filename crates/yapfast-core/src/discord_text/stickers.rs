@@ -58,7 +58,12 @@ pub(super) fn command(
                     .sticker_packs()
                     .await
                     .map(|packs| packs.into_iter().map(collection).collect())
-                    .map_err(|error| format!("Couldn't load the stickers: {error}"));
+                    .map_err(|error| {
+                        crate::i18n::fill(
+                            crate::i18n::tr("Couldn't load the stickers: {}"),
+                            &[&error],
+                        )
+                    });
                 let _ = events.send(Event::StickerPacks(result));
             });
         }
@@ -88,7 +93,10 @@ pub(super) fn command(
         } => {
             tokio::spawn(async move {
                 let reply = match reply.as_deref().map(super::render::sent_id) {
-                    Some(None) => Err("You can reply once that message has been sent.".to_owned()),
+                    Some(None) => Err(crate::i18n::tr(
+                        "You can reply once that message has been sent.",
+                    )
+                    .to_owned()),
                     Some(Some(id)) => Ok(Some(id)),
                     None => Ok(None),
                 };
@@ -97,8 +105,13 @@ pub(super) fn command(
                     (Some((guild, channel)), Ok(reply)) => discord
                         .send_sticker(guild, channel, &id, reply, !quiet_reply)
                         .await
-                        .map_err(|error| format!("Couldn't send the sticker: {error}")),
-                    (None, _) => Err("Stickers aren't on Matrix.".into()),
+                        .map_err(|error| {
+                            crate::i18n::fill(
+                                crate::i18n::tr("Couldn't send the sticker: {}"),
+                                &[&error],
+                            )
+                        }),
+                    (None, _) => Err(crate::i18n::tr("Stickers aren't on Matrix.").into()),
                 };
                 let _ = events.send(Event::StickerSent { room, result });
             });

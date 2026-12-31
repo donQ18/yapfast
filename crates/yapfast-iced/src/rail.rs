@@ -737,7 +737,7 @@ pub fn rail(app: &App, open_folders: &BTreeSet<String>) -> Vec<RailItem> {
     if state.discord_online || state.preview {
         items.push(RailItem {
             id: ADD.into(),
-            name: "Add a server".into(),
+            name: tr("Add a server").into(),
             icon: None,
             group_icon: None,
             kind: Kind::Add,
@@ -786,7 +786,7 @@ fn hidden_people(state: &AppState) -> HashSet<&str> {
 
 /// What a server's tooltip says under its name while its invites are
 /// paused, as Discord's client words it.
-pub const INVITES_PAUSED: &str = "Invites paused for this server";
+pub const INVITES_PAUSED: &str = yapfast_core::i18n::later("Invites paused for this server");
 
 /// Whether the server a rail tile is for has its invites paused now, as
 /// its tooltip tells one who may Manage Server: the core says when they
@@ -803,7 +803,7 @@ fn invites_paused(state: &AppState, id: &str) -> bool {
 
 /// The paused invites' line in a server's tooltip, in its text colour.
 fn paused_line<'a>(theme: &crate::theme::Theme) -> Element<'a, Message> {
-    text(INVITES_PAUSED)
+    text(tr(INVITES_PAUSED))
         .size(14)
         .font(MEDIUM)
         .color(theme.text)
@@ -1408,7 +1408,15 @@ impl<'a> View<'a> {
                 scrolled
             })
             .height(Length::Fill)
-            .style(scrollbar(theme));
+            // Discord's column of servers shows no bar.
+            .style(if self.column {
+                scrollbar(theme)
+            } else {
+                crate::widgets::Scroller {
+                    rest: Color::TRANSPARENT,
+                    pointed: Color::TRANSPARENT,
+                }
+            });
         // A plugin's column is its rows alone: no home tile, divider, plugin
         // buttons or theme foot, which are the rail's.
         if self.column {
@@ -1855,7 +1863,7 @@ impl<'a> View<'a> {
                 container(self.action_tile(
                     "+",
                     Icon::Plus,
-                    "Join a server",
+                    tr("Join a server"),
                     Message::Rail(Event::Join),
                 ))
                 .width(cell_width)
@@ -3496,7 +3504,7 @@ impl<'a> View<'a> {
             let label = if more == 1 {
                 "1 more channel".to_owned()
             } else {
-                format!("{more} more channels")
+                yapfast_core::i18n::fill(yapfast_core::i18n::tr("{} more channels"), &[&more])
             };
             card = card.push(text(label).size(12).color(theme.muted));
         }

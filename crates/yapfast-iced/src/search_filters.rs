@@ -38,18 +38,18 @@ const DATES: usize = 4;
 const OPTIONS: usize = 8;
 /// Each date row's trash button, as Discord labels it.
 const REMOVE_DATE: [&str; DATES] = [
-    "Remove date filter 1",
-    "Remove date filter 2",
-    "Remove date filter 3",
-    "Remove date filter 4",
+    yapfast_core::i18n::later("Remove date filter 1"),
+    yapfast_core::i18n::later("Remove date filter 2"),
+    yapfast_core::i18n::later("Remove date filter 3"),
+    yapfast_core::i18n::later("Remove date filter 4"),
 ];
 /// The open field's search.
 const QUERY: &str = "search-filters-query";
 /// The kinds of date row, as Discord's dropdown names them.
 const DATE_KINDS: [(Filter, &str); 3] = [
-    (Filter::Before, "Before"),
-    (Filter::After, "After"),
-    (Filter::During, "During"),
+    (Filter::Before, yapfast_core::i18n::later("Before")),
+    (Filter::After, yapfast_core::i18n::later("After")),
+    (Filter::During, yapfast_core::i18n::later("During")),
 ];
 
 /// A value chosen in one of the fields: as the box writes it after the key,
@@ -562,8 +562,8 @@ pub fn view<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
     };
     fields = fields.push(multi(
         Field::From,
-        "From",
-        "Sent by any of the selected users",
+        tr("From"),
+        tr("Sent by any of the selected users"),
         format!("ex. {own}"),
         filters.from.clone(),
     ));
@@ -571,35 +571,35 @@ pub fn view<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
         fields = fields.push(multi(
             Field::In,
             "In",
-            "Sent in any of the selected channels",
+            tr("Sent in any of the selected channels"),
             format!("ex. {here}"),
             filters.channels.clone(),
         ));
     }
     fields = fields.push(multi(
         Field::Has,
-        "Has",
-        "Includes any of the selected types of data",
-        "Any content".to_owned(),
+        tr("Has"),
+        tr("Includes any of the selected types of data"),
+        tr("Any content").to_owned(),
         words(&filters.has),
     ));
     fields = fields.push(multi(
         Field::Mentions,
         "Mentions",
-        "Mentions any of the selected users",
+        tr("Mentions any of the selected users"),
         format!("ex. {own}"),
         filters.mentions.clone(),
     ));
     fields = fields.push(labelled(
         ctx,
-        "Date",
-        "When the message was sent",
+        tr("Date"),
+        tr("When the message was sent"),
         dates(ctx, filters),
     ));
     fields = fields.push(multi(
         Field::AuthorType,
-        "Author Type",
-        "Sent by any of the selected types of author",
+        tr("Author Type"),
+        tr("Sent by any of the selected types of author"),
         "ex. Bot".to_owned(),
         words(&filters.authors),
     ));
@@ -626,15 +626,15 @@ pub fn view<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
     };
     fields = fields.push(labelled(
         ctx,
-        "Pinned",
-        "If the message is pinned or not",
+        tr("Pinned"),
+        tr("If the message is pinned or not"),
         pinned,
     ));
     let count = filters.count(in_server);
     let clear_label = if count == 0 {
-        "Clear Filters".to_owned()
+        tr("Clear Filters").to_owned()
     } else {
-        format!("Clear Filters ({count})")
+        yapfast_core::i18n::fill(yapfast_core::i18n::tr("Clear Filters ({})"), &[&count])
     };
     let changed = filters.filters_text(in_server) != filters.initial;
     let foot = row![
@@ -915,7 +915,7 @@ fn dates<'a>(ctx: Ctx<'a>, filters: &'a Filters) -> Element<'a, Message> {
         let kinds = crate::form::dropdown(
             DATE_KINDS
                 .iter()
-                .map(|(_, name)| (*name).to_owned())
+                .map(|(_, name)| tr(name).to_owned())
                 .collect(),
             Some(kind),
             filters.open == Some(Field::Kind(index)),
@@ -944,7 +944,7 @@ fn dates<'a>(ctx: Ctx<'a>, filters: &'a Filters) -> Element<'a, Message> {
             border: crate::style::edge(if open { accent } else { line }, 8.0),
             ..Default::default()
         });
-        let label = REMOVE_DATE[index.min(DATES - 1)];
+        let label = tr(REMOVE_DATE[index.min(DATES - 1)]);
         let trash = ctx
             .look
             .icon_button(Icon::Trash, label, message(FiltersEvent::RemoveDate(index)))

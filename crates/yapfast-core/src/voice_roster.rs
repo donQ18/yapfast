@@ -38,7 +38,10 @@ impl Roster {
             |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
         let mut parts = vec![count(self.connected, "person", "people")];
         if self.streaming > 0 {
-            parts.push(format!("{} live", self.streaming));
+            parts.push(crate::i18n::fill(
+                crate::i18n::tr("{} live"),
+                &[&self.streaming],
+            ));
         }
         if self.video > 0 {
             parts.push(count(self.video, "camera", "cameras"));

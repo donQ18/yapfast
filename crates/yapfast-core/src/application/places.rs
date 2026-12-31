@@ -1321,7 +1321,8 @@ impl Application {
                 if self.is_thread(room)
                     && !self.menu_choices(room).contains(&MenuChoice::DeleteChannel) =>
             {
-                return self.thread_edit_error("You can no longer delete this thread.");
+                return self
+                    .thread_edit_error(crate::i18n::tr("You can no longer delete this thread."));
             }
             ChannelAsk::EditThreadTags(_) => return vec![],
             _ => {}
@@ -1373,7 +1374,7 @@ impl Application {
                 "Topics can be up to {CHANNEL_TOPIC_LIMIT} characters."
             ))
         } else if !SLOWMODES.contains(&settings.slowmode) {
-            Some("Pick one of the slowmodes.".to_owned())
+            Some(crate::i18n::tr("Pick one of the slowmodes.").to_owned())
         } else {
             None
         };
@@ -1427,7 +1428,9 @@ impl Application {
             ChannelAsk::EditThread(room) => {
                 let name = name.trim();
                 if name.is_empty() || name.chars().count() > CHANNEL_NAME_LIMIT {
-                    return self.thread_edit_error("Enter a title between 1 and 100 characters.");
+                    return self.thread_edit_error(crate::i18n::tr(
+                        "Enter a title between 1 and 100 characters.",
+                    ));
                 }
                 (
                     room,
@@ -1437,7 +1440,9 @@ impl Application {
             }
             ChannelAsk::EditThreadTags(room) => {
                 let Some((forum, current)) = self.thread_tags(room) else {
-                    return self.thread_edit_error("The forum's tags are no longer available.");
+                    return self.thread_edit_error(crate::i18n::tr(
+                        "The forum's tags are no longer available.",
+                    ));
                 };
                 let manages = self.may(room, Permission::ManageThreads);
                 let tags: Vec<_> = forum
@@ -1453,9 +1458,9 @@ impl Application {
                     })
                     .collect();
                 if tags.len() > POST_TAGS || forum.require_tag && tags.is_empty() {
-                    return self.thread_edit_error(
+                    return self.thread_edit_error(crate::i18n::tr(
                         "Choose up to five tags and keep at least one if the forum requires it.",
-                    );
+                    ));
                 }
                 (
                     room,
@@ -1475,7 +1480,9 @@ impl Application {
             _ => return vec![],
         };
         if !self.menu_choices(room).contains(&choice) {
-            return self.thread_edit_error("You can no longer make this change to the thread.");
+            return self.thread_edit_error(crate::i18n::tr(
+                "You can no longer make this change to the thread.",
+            ));
         }
         let room = room.clone();
         if let Some(dialog) = self.state.channel_dialog.as_mut() {

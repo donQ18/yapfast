@@ -78,8 +78,9 @@ pub fn start(room: String, device: Option<String>, events: UnboundedSender<Event
             // recording on screen at once, rather than at Send.
             if let Err(error) = &recorded {
                 tracing::warn!(error = format!("{error:#}"), "voice recording failed");
-                let _ = events.send(Event::VoiceRecordingEnded(Err(format!(
-                    "Could not record: {error}"
+                let _ = events.send(Event::VoiceRecordingEnded(Err(crate::i18n::fill(
+                    crate::i18n::tr("Could not record: {}"),
+                    &[&error],
                 ))));
             }
             recorded

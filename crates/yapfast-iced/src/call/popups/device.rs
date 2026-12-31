@@ -138,7 +138,6 @@ pub(super) fn device_menu<'a>(ctx: crate::ctx::Ctx<'a>, input: bool) -> Element<
         (&voice.speakers, voice.speaker.as_deref())
     };
     let (rows, current) = device_rows(devices, chosen);
-    let kind = if input { tr("Input") } else { tr("Output") };
     let subtitle = if devices.is_empty() {
         tr("None found").to_owned()
     } else {
@@ -150,7 +149,11 @@ pub(super) fn device_menu<'a>(ctx: crate::ctx::Ctx<'a>, input: bool) -> Element<
         row![
             container(crate::call::popups::popup_row(
                 ctx,
-                i18n::fill(tr("{} Device"), &[&kind]),
+                if input {
+                    tr("Input Device")
+                } else {
+                    tr("Output Device")
+                },
                 Some(subtitle.into()),
                 None,
                 Check::None,
@@ -202,7 +205,11 @@ pub(super) fn device_menu<'a>(ctx: crate::ctx::Ctx<'a>, input: bool) -> Element<
     menu = menu.push(separator(theme)).push(
         container(
             crate::call::volume_slider(
-                i18n::fill(tr("{} Volume"), &[&kind]),
+                if input {
+                    tr("Input Volume")
+                } else {
+                    tr("Output Volume")
+                },
                 volume,
                 move |value| Message::Call(Event::DeviceVolume(input, value, false)),
             )
@@ -224,7 +231,8 @@ pub(super) fn device_menu<'a>(ctx: crate::ctx::Ctx<'a>, input: bool) -> Element<
                     heading(theme, tr("NOISE SUPPRESSION"), 0.0),
                     controls::choices(
                         theme,
-                        &[tr("DeepFilterNet"), tr("RNNoise"), tr("Off")][3 - choices.len()..],
+                        &[tr("DeepFilterNet"), tr("RNNoise"), "WebRTC", tr("Off")]
+                            [4 - choices.len()..],
                         current,
                         move |index| Message::Call(Event::Suppressor(choices[index])),
                     ),

@@ -367,11 +367,9 @@ impl yapfast_iced::Desktop for Shell {
         unread: u8,
     ) {
         if let Some(window) = win32(window) {
-            crate::icon::set_on(
-                window,
-                &Artwork::load(root, IconTarget::Application, choice),
-                unread,
-            );
+            let artwork = Artwork::load(root, IconTarget::Application, choice);
+            crate::taskbar_identity::set(window);
+            crate::icon::set_on(window, artwork, unread);
         }
     }
 

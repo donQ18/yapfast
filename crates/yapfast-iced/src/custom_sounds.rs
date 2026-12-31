@@ -173,7 +173,10 @@ pub(crate) fn decode(slot: SoundSlot, file: &Path) -> Result<Arc<[i16]>, String>
         .map_err(|error| yapfast_core::i18n::fill(tr("The selected file {}."), &[&error]))?;
     let longest = slot.longest();
     if media::seconds(&samples) > longest {
-        return Err(format!("Use a sound no longer than {longest} seconds."));
+        return Err(yapfast_core::i18n::fill(
+            yapfast_core::i18n::tr("Use a sound no longer than {} seconds."),
+            &[&longest],
+        ));
     }
     Ok(samples.into())
 }
@@ -225,7 +228,7 @@ fn read(path: &Path, max: u64) -> io::Result<Vec<u8>> {
     if bytes.len() as u64 > max {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            "The file is too large.",
+            tr("The file is too large."),
         ));
     }
     Ok(bytes)

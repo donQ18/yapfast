@@ -630,7 +630,7 @@ fn board_cards<'a>(
         let layout = board_layout(widget);
         let details = layout.details;
         let mut heading = column![
-            text(widget.title.as_str())
+            text(yapfast_core::i18n::known(&widget.title))
                 .size(13)
                 .font(SEMIBOLD)
                 .color(inks.ink)

@@ -157,7 +157,7 @@ impl Settings {
                                 desktop::desktop().prepare_icon(file.path()).map(Arc::from)
                             })
                             .await
-                            .unwrap_or_else(|_| Err("Could not prepare the icon.".into())),
+                            .unwrap_or_else(|_| Err(tr("Could not prepare the icon.").into())),
                         )
                     },
                     move |result| message(Event::Picked(target, picker, result)),
@@ -239,6 +239,13 @@ impl<'a> Page<'a> {
                     ))
                     .view(look),
             );
+        }
+        if cfg!(windows) {
+            card = card.push(self.flip(
+                Key::TaskbarCount,
+                prefs.taskbar_count.unwrap_or(true),
+                super::pages::Pref::TaskbarCount,
+            ));
         }
         card = card.push(
             self.switch(
@@ -322,9 +329,9 @@ impl<'a> Page<'a> {
         let theme = self.cx.look.theme;
         let saved = preview.is_some();
         let label = if saved {
-            "Custom image"
+            tr("Custom image")
         } else {
-            "Upload image…"
+            tr("Upload image…")
         };
         let face = self
             .icon_face(label, preview, current, width)

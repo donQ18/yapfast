@@ -62,31 +62,33 @@ pub fn target(link: &str) -> Option<Target> {
 }
 
 /// A Unicode emoji's card says it can be used anywhere.
-pub const DEFAULT_EMOJI: &str = "This is a default emoji. It can be used anywhere.";
+pub const DEFAULT_EMOJI: &str =
+    crate::i18n::later("This is a default emoji. It can be used anywhere.");
 /// A server's emoji, in the card of one whose server this account knows.
-pub const SERVER_EMOJI: &str = "This emoji is from one of your servers.";
+pub const SERVER_EMOJI: &str = crate::i18n::later("This emoji is from one of your servers.");
 /// A server's emoji, in the card of one whose server this account can't
 /// reach: one it never joined, or one that's gone. Its card says only this,
 /// with no count of who's online and no separator, since Discord tells it
 /// nothing.
-pub const OTHER_EMOJI: &str = "Invite-Only Server";
+pub const OTHER_EMOJI: &str = crate::i18n::later("Invite-Only Server");
 /// A server's sticker's card, as Discord's says it: one from the server of
 /// the room it shows in, with Nitro and without.
-pub const HERE_STICKER: &str = "This sticker is from this server. You can use it everywhere.";
+pub const HERE_STICKER: &str =
+    crate::i18n::later("This sticker is from this server. You can use it everywhere.");
 pub const HERE_STICKER_NO_NITRO: &str =
-    "This sticker is from this server. Get Nitro to use it everywhere.";
+    crate::i18n::later("This sticker is from this server. Get Nitro to use it everywhere.");
 /// One from another of this account's servers. Discord's adds "Type its
 /// name in the chat bar to use it." with Nitro; Yapfast's composer doesn't
 /// suggest stickers, so its card stops before it.
-pub const SERVER_STICKER: &str = "This sticker is from one of your servers.";
+pub const SERVER_STICKER: &str = crate::i18n::later("This sticker is from one of your servers.");
 pub const SERVER_STICKER_NO_NITRO: &str =
-    "This sticker is from one of your servers. Get Nitro to use it everywhere.";
+    crate::i18n::later("This sticker is from one of your servers. Get Nitro to use it everywhere.");
 /// One neither in this account's servers nor in Discord's packs.
 pub const OTHER_STICKER: &str =
-    "This sticker is from a server that is either invite-only or unavailable.";
+    crate::i18n::later("This sticker is from a server that is either invite-only or unavailable.");
 /// The heading over the server, on each card.
-pub const EMOJI_FROM: &str = "This emoji is from";
-pub const STICKER_FROM: &str = "This sticker is from";
+pub const EMOJI_FROM: &str = crate::i18n::later("This emoji is from");
+pub const STICKER_FROM: &str = crate::i18n::later("This sticker is from");
 
 /// What a card shows.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -150,7 +152,7 @@ pub fn emoji(target: &Target, server: Option<&ChatServer>, state: &AppState) -> 
         Target::Unicode(emoji) => {
             return Card {
                 name: super::shortcode(emoji),
-                description: DEFAULT_EMOJI.into(),
+                description: crate::i18n::tr(DEFAULT_EMOJI).into(),
                 ..Card::default()
             };
         }
@@ -178,11 +180,11 @@ pub fn emoji(target: &Target, server: Option<&ChatServer>, state: &AppState) -> 
     });
     Card {
         name: listed.map_or_else(String::new, |emoji| emoji.text.clone()),
-        description: if server.is_some() {
+        description: crate::i18n::tr(if server.is_some() {
             SERVER_EMOJI
         } else {
             OTHER_EMOJI
-        }
+        })
         .into(),
         picture: listed.map(|emoji| emoji.picture.clone()),
         animated: listed.is_some_and(|emoji| emoji.animated),
@@ -209,7 +211,7 @@ fn sticker_id(url: &str) -> Option<&str> {
 
 /// What a default sticker's card says, naming its pack as Discord's does.
 pub fn pack_sticker(pack: &str) -> String {
-    format!("This is a {pack} sticker.")
+    crate::i18n::fill(crate::i18n::tr("This is a {} sticker."), &[&pack])
 }
 
 /// The card of message `item`'s attachment `index`, a sticker: its name as
@@ -233,12 +235,12 @@ pub fn sticker(app: &Application, item: &str, index: usize) -> Option<Card> {
                 .as_deref()
                 .and_then(crate::discord::parse_room)
                 .is_some_and(|(guild, _)| crate::discord::server_id(guild) == server.id);
-            match (here, app.discord_nitro()) {
+            crate::i18n::tr(match (here, app.discord_nitro()) {
                 (true, true) => HERE_STICKER,
                 (true, false) => HERE_STICKER_NO_NITRO,
                 (false, true) => SERVER_STICKER,
                 (false, false) => SERVER_STICKER_NO_NITRO,
-            }
+            })
             .to_owned()
         }
         None => id

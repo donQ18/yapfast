@@ -307,10 +307,12 @@ const BOOST_PINK: Color = Color {
     b: 0xfa as f32 / 255.0,
     a: 1.0,
 };
-/// The Events and Server Boosts rows: 8 px over and under them, 38 px
-/// apart as channel rows are, then the line under them.
-const LINKS_PAD: f32 = 8.0;
-const LINKS_GAP: f32 = 6.0;
+/// The Events and Server Boosts rows: 12 px over them, 34 px apart as
+/// channel rows are, then the line, 10 px under them and 1 px over the list.
+const LINKS_PAD: f32 = 12.0;
+const LINKS_END: f32 = 10.0;
+const LINKS_UNDER: f32 = 1.0;
+const LINKS_GAP: f32 = GAP;
 
 /// How tall a server's Events and Server Boosts rows are, with the line
 /// under them: none where neither shows.
@@ -319,7 +321,7 @@ fn links(head: &SideHeader) -> f32 {
     if rows == 0 {
         return 0.0;
     }
-    2.0 * LINKS_PAD + rows as f32 * (ROW + LINKS_GAP) + 1.0
+    LINKS_PAD + LINKS_END + LINKS_UNDER + rows as f32 * (ROW + LINKS_GAP) + 1.0
 }
 /// A busy voice channel's card beside its row: its width, how far from
 /// the row, and the people it names before "and N more".

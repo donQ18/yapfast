@@ -18,7 +18,7 @@ pub(super) fn command(
         return Some(command);
     };
     let (Ok(discord), Some(guild)) = (discord, discord::parse_server(&server)) else {
-        let why = discord.err().unwrap_or(NOT_DISCORD);
+        let why = discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD));
         let _ = events.send(Event::AuditLogLoaded {
             server,
             query,
@@ -58,7 +58,10 @@ pub(super) async fn page(
                 failure = ?yapfast_discord::api::request_failure(&error),
                 "could not fetch the audit log"
             );
-            format!("Discord didn't send the audit log: {error}")
+            crate::i18n::fill(
+                crate::i18n::tr("Discord didn't send the audit log: {}"),
+                &[&error],
+            )
         })
 }
 

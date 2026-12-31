@@ -28,6 +28,10 @@ msgstr ""
 msgid " added {} to the thread."
 msgstr ""
 
+#: crates/yapfast-core/src/application.rs
+msgid " and "
+msgstr ""
+
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid " and works once"
 msgstr ""
@@ -37,6 +41,10 @@ msgid " and works {n} time"
 msgid_plural " and works {n} times"
 msgstr[0] ""
 msgstr[1] ""
+
+#: crates/yapfast-core/src/application.rs
+msgid " are typing..."
+msgstr ""
 
 #: crates/yapfast-iced/src/markdown.rs
 msgid " changed the channel name: {}"
@@ -52,6 +60,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/markdown.rs
 msgid " changed the post title: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/application.rs
+msgid " is typing..."
 msgstr ""
 
 #: crates/yapfast-iced/src/markdown.rs
@@ -96,7 +108,7 @@ msgid_plural " {n} colours in the file aren't colours, so it uses the base theme
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/yapfast-iced/src/message/mod.rs
+#: crates/yapfast-iced/src/markdown.rs crates/yapfast-iced/src/message/mod.rs
 msgid "(edited)"
 msgstr ""
 
@@ -128,6 +140,10 @@ msgstr ""
 msgid "+50 emoji slots (150 total)"
 msgstr ""
 
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "- Bot permissions: {}"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/switcher.rs
 msgid "1 day"
 msgstr ""
@@ -146,6 +162,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/profile.rs
 msgid "1 minute"
+msgstr ""
+
+#: crates/yapfast-iced/src/sidebar/unreads.rs
+msgid "1 New Mention"
 msgstr ""
 
 #: crates/yapfast-iced/src/switcher.rs
@@ -404,6 +424,14 @@ msgstr ""
 msgid "Accept Request"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "accept the message request"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Accept the message request first"
+msgstr ""
+
 #: crates/yapfast-iced/src/composer.rs
 msgid "Accept to reply. Ignoring removes it without telling them."
 msgstr ""
@@ -476,8 +504,16 @@ msgstr ""
 msgid "Add a role or member"
 msgstr ""
 
+#: crates/yapfast-iced/src/rail.rs
+msgid "Add a server"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Add a theme from a URL"
+msgstr ""
+
+#: crates/yapfast-iced/src/accounts.rs
+msgid "Add Account"
 msgstr ""
 
 #: crates/yapfast-iced/src/accounts.rs
@@ -530,6 +566,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/games.rs
 msgid "Add game"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "add it to the channel list"
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/roles/members.rs
@@ -620,6 +660,10 @@ msgstr ""
 msgid "Adjust the spacing between message groups."
 msgstr ""
 
+#: crates/yapfast-core/src/application/profiles.rs
+msgid "Admin"
+msgstr ""
+
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Administrator"
 msgstr ""
@@ -640,12 +684,28 @@ msgstr ""
 msgid "Advanced Permissions"
 msgstr ""
 
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "After"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "After 10 minutes without using Yapfast, as in Discord."
 msgstr ""
 
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "Afterward, Discord hands its answer to {}, which Yapfast won't open."
+msgstr ""
+
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "Afterward, Discord sends you to {}."
+msgstr ""
+
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "Age-Restricted Channel"
+msgstr ""
+
+#: crates/yapfast-core/src/call_details.rs
+msgid "Aiming for:"
 msgstr ""
 
 #: crates/yapfast-iced/src/discover.rs crates/yapfast-iced/src/friends/mod.rs crates/yapfast-iced/src/settings/appearance.rs
@@ -654,6 +714,14 @@ msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "All Actions"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/popups/share.rs
+msgid "All applications"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/games.rs
+msgid "All files"
 msgstr ""
 
 #: crates/yapfast-iced/src/friends/mod.rs
@@ -758,6 +826,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "Allow users to join your activity in this server."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/games.rs
+msgid "Allowed: shown as a game while it runs"
 msgstr ""
 
 #: crates/yapfast-core/src/application/channel_settings/permissions.rs
@@ -1232,11 +1304,23 @@ msgstr ""
 msgid "Always"
 msgstr ""
 
+#: crates/yapfast-core/src/application/profile_editor.rs
+msgid "An animated avatar takes Nitro."
+msgstr ""
+
+#: crates/yapfast-core/src/application/server_settings/mod.rs
+msgid "An animated banner unlocks at boost level 3."
+msgstr ""
+
 #: crates/yapfast-core/src/application/server_settings/mod.rs
 msgid "An animated icon unlocks at boost level 1."
 msgstr ""
 
-#: crates/yapfast-iced/src/sidebar/voice.rs
+#: crates/yapfast-core/src/application/server_settings/mod.rs
+msgid "An invite background can't be animated."
+msgstr ""
+
+#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/sidebar/voice.rs
 msgid "and {} more"
 msgstr ""
 
@@ -1280,12 +1364,28 @@ msgstr ""
 msgid "ANSWERS"
 msgstr ""
 
+#: crates/yapfast-core/src/application/polls.rs
+msgid "Answers can be at most 55 characters."
+msgstr ""
+
 #: crates/yapfast-iced/src/thread.rs
 msgid "Any changes you made will be lost if you exit now."
 msgstr ""
 
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Any content"
+msgstr ""
+
+#: crates/yapfast-iced/src/channel_settings.rs
+msgid "Anyone in this channel will attempt to connect to the region you set, regardless of where they live. Regions affect voice and video quality. Leave it on Automatic and Discord will figure out what works best."
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "Anyone with your token can use your account. Paste it only here, and never share it."
+msgstr ""
+
+#: crates/yapfast-iced/src/privacy.rs
+msgid "Anything a plugin draws and marks private."
 msgstr ""
 
 #: crates/yapfast-iced/src/looks.rs
@@ -1304,8 +1404,16 @@ msgstr ""
 msgid "AppImages are for Linux."
 msgstr ""
 
+#: crates/yapfast-iced/src/server_settings/extras.rs
+msgid "Application"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Application icon"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs crates/yapfast-core/src/stream_worker.rs
+msgid "Application window"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -1388,6 +1496,14 @@ msgstr ""
 msgid "Ask for a new invite"
 msgstr ""
 
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Asking your desktop to let Yapfast use the key in every app..."
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Asking your desktop to let Yapfast use these keybinds in every app..."
+msgstr ""
+
 #: crates/yapfast-core/src/application/channel_settings/permissions.rs crates/yapfast-core/src/application/server_settings/audit_log.rs crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Attach Files"
 msgstr ""
@@ -1400,8 +1516,16 @@ msgstr ""
 msgid "Audio"
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "Audio devices are unavailable. Check your system's audio service and permissions."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/mod.rs crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Audit Log"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Author Type"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/connected_apps.rs
@@ -1442,6 +1566,14 @@ msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/styles.rs
 msgid "Avatar & Decoration"
+msgstr ""
+
+#: crates/yapfast-iced/src/image_viewer.rs
+msgid "Avatar unavailable"
+msgstr ""
+
+#: crates/yapfast-iced/src/privacy.rs
+msgid "Avatars"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/details.rs
@@ -1488,6 +1620,10 @@ msgstr ""
 msgid "Ban Reason"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "ban them"
+msgstr ""
+
 #: crates/yapfast-iced/src/person_menu.rs
 msgid "Ban {}"
 msgstr ""
@@ -1512,6 +1648,10 @@ msgstr ""
 msgid "Bans by default are by account and IP.\nA user can circumvent an IP ban by using a proxy.\nBan circumvention can be made very hard by enabling phone verification in Safety Setup."
 msgstr ""
 
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Before"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Before a call connects, sends a few small packets to the voice server, then waits, as Discord Drover does. Joining a call takes the wait longer."
 msgstr ""
@@ -1522,6 +1662,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/plugins/hook_order.rs
 msgid "Before leaving a call"
+msgstr ""
+
+#: crates/yapfast-iced/src/search.rs
+msgid "Before searching, we need to index this DM. Give us a bit."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/people.rs
@@ -1560,12 +1704,20 @@ msgstr ""
 msgid "Bio"
 msgstr ""
 
+#: crates/yapfast-iced/src/privacy.rs
+msgid "Bio, pronouns, connected accounts, notes, mutual servers and friends, member since and roles on profile cards."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/voice.rs
 msgid "Bitrate"
 msgstr ""
 
 #: crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/place_menus.rs crates/yapfast-iced/src/timeline/view.rs
 msgid "Block"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "block them"
 msgstr ""
 
 #: crates/yapfast-iced/src/person_menu.rs
@@ -1668,6 +1820,10 @@ msgstr ""
 msgid "By making a channel private, only select members and roles will have access to view or connect to this channel."
 msgstr ""
 
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "by {}"
+msgstr ""
+
 #: crates/yapfast-core/src/application/channel_settings/permissions.rs crates/yapfast-core/src/application/server_settings/audit_log.rs crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Bypass Slowmode"
 msgstr ""
@@ -1704,6 +1860,22 @@ msgstr ""
 msgid "CAMERAS"
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "Can't reach Discord's file storage."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Can't reach Discord's login service."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Can't reach Discord."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Can't reach Discord. Reconnecting..."
+msgstr ""
+
 #: crates/yapfast-iced/src/bot_modal.rs crates/yapfast-iced/src/call/dm.rs crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/dialogs.rs crates/yapfast-iced/src/friends/requests.rs crates/yapfast-iced/src/link_dialogs.rs crates/yapfast-iced/src/message/mod.rs crates/yapfast-iced/src/mfa.rs crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/polls.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/server_settings/expressions.rs crates/yapfast-iced/src/server_settings/people.rs crates/yapfast-iced/src/server_settings/roles/members.rs crates/yapfast-iced/src/server_settings/roles/mod.rs crates/yapfast-iced/src/server_settings/soundboard.rs crates/yapfast-iced/src/settings/pages/account.rs crates/yapfast-iced/src/settings/pages/connected_apps.rs crates/yapfast-iced/src/settings/pages/games.rs crates/yapfast-iced/src/settings/updates.rs crates/yapfast-iced/src/status.rs crates/yapfast-iced/src/switcher.rs crates/yapfast-iced/src/unreads.rs
 msgid "Cancel"
 msgstr ""
@@ -1725,7 +1897,15 @@ msgid "Cancel friend request"
 msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs
+msgid "Cancel recording"
+msgstr ""
+
+#: crates/yapfast-iced/src/composer.rs
 msgid "Cancel reply"
+msgstr ""
+
+#: crates/yapfast-core/src/call_details.rs
+msgid "Captured:"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -1784,8 +1964,24 @@ msgstr ""
 msgid "Change Server Icon"
 msgstr ""
 
+#: crates/yapfast-iced/src/call/popups/share.rs
+msgid "Change Stream"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Change the appearance of chat messages."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "change the nickname"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "change the notification settings"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "change which channels show"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -1814,6 +2010,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "channel"
+msgstr ""
+
+#: crates/yapfast-iced/src/server_settings/extras.rs
+msgid "Channel Follower"
 msgstr ""
 
 #: crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/server_dialogs.rs
@@ -1904,12 +2104,36 @@ msgstr ""
 msgid "Choose a file"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/interactions.rs crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Choose a file to send."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/games.rs
+msgid "Choose a game"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Choose a level for each"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/games.rs
+msgid "Choose a program never shown as a game"
+msgstr ""
+
+#: src/icon.rs
+msgid "Choose a readable PNG, ICO, JPEG, WebP or SVG image."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/profiles.rs
 msgid "Choose a server"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/profiles.rs
 msgid "Choose a server to change your nickname, avatar, banner and About Me there. What you leave alone stays as your main profile has it."
+msgstr ""
+
+#: crates/yapfast-core/src/application/server_settings/extras.rs
+msgid "Choose a text channel for this webhook."
 msgstr ""
 
 #: crates/yapfast-iced/src/onboarding.rs
@@ -1924,6 +2148,10 @@ msgstr ""
 msgid "Choose an icon"
 msgstr ""
 
+#: src/icon.rs
+msgid "Choose an image no larger than 8 MiB."
+msgstr ""
+
 #: crates/yapfast-iced/src/bot_modal.rs
 msgid "Choose files"
 msgstr ""
@@ -1934,6 +2162,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/games.rs
 msgid "Choose from detected games"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/games.rs
+msgid "Choose from detected games lists the programs Yapfast takes for games while Share the game you play is on."
 msgstr ""
 
 #: crates/yapfast-iced/src/mfa.rs
@@ -1960,12 +2192,24 @@ msgstr ""
 msgid "Choose Role Icon"
 msgstr ""
 
+#: crates/yapfast-core/src/application/interactions.rs
+msgid "Choose the required number of options."
+msgstr ""
+
+#: crates/yapfast-core/src/application/places.rs
+msgid "Choose up to five tags and keep at least one if the forum requires it."
+msgstr ""
+
 #: crates/yapfast-iced/src/call/stage/layout.rs
 msgid "Choose what to share"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/device.rs
 msgid "Chosen device"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Classic palettes"
 msgstr ""
 
 #: crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/settings/pages/advanced.rs
@@ -1978,6 +2222,14 @@ msgstr ""
 
 #: crates/yapfast-iced/src/status.rs
 msgid "CLEAR AFTER"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Clear Filters"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Clear Filters ({})"
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/roles/editor.rs
@@ -2060,6 +2312,10 @@ msgstr ""
 msgid "Closing the window keeps Yapfast running in the system tray, with any call."
 msgstr ""
 
+#: crates/yapfast-core/src/call_details.rs
+msgid "Codec:"
+msgstr ""
+
 #: crates/yapfast-iced/src/unreads.rs
 msgid "Collapse"
 msgstr ""
@@ -2092,8 +2348,20 @@ msgstr ""
 msgid "Compact puts each message on one line: the time, the name, then the text. A theme that lays messages out its own way keeps its layout."
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "Competing in"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs crates/yapfast-iced/src/active_now.rs
+msgid "Competing in {}"
+msgstr ""
+
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Complete"
+msgstr ""
+
+#: crates/yapfast-core/src/application/interactions.rs
+msgid "Complete the required fields before submitting."
 msgstr ""
 
 #: crates/yapfast-iced/src/mfa.rs crates/yapfast-iced/src/person_menu.rs
@@ -2132,6 +2400,10 @@ msgstr ""
 msgid "Connecting to Discord..."
 msgstr ""
 
+#: crates/yapfast-core/src/application.rs
+msgid "Connecting to Matrix..."
+msgstr ""
+
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Connecting to {}'s stream..."
 msgstr ""
@@ -2156,6 +2428,10 @@ msgstr ""
 msgid "Constant bitrate"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/plugin_more.rs
+msgid "ContextMenu"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/details.rs crates/yapfast-iced/src/link_dialogs.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/settings/mod.rs crates/yapfast-iced/src/settings/pages/about.rs
 msgid "Copied"
 msgstr ""
@@ -2166,6 +2442,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/call/details.rs crates/yapfast-iced/src/composer.rs crates/yapfast-iced/src/link_dialogs.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/settings/appearance.rs crates/yapfast-iced/src/settings/pages/advanced.rs
 msgid "Copy"
+msgstr ""
+
+#: crates/yapfast-iced/src/search.rs
+msgid "Copy Author ID"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/details.rs
@@ -2216,44 +2496,288 @@ msgstr ""
 msgid "Copy version"
 msgstr ""
 
+#: crates/yapfast-iced/src/server_settings/extras.rs
+msgid "Copy Webhook URL"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Could not add them: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Could not change the call region: {}"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/mod.rs
 msgid "Could not clear the log: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Could not create the server: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Could not decline the call: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Could not delete the message: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Could not download the file from Discord. Try again."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Could not finish recording: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Could not load discoverable servers: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Could not make an invite: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Could not make the group: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/commands.rs
+msgid "Could not open this Discord channel."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/commands.rs
+msgid "Could not open this Discord thread."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Could not open your microphone. Check permissions or choose another device."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Could not open your speakers. Choose another device."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/desktop_icons.rs
+msgid "Could not prepare the icon."
+msgstr ""
+
+#: src/icon.rs
+msgid "Could not read the chosen image."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Could not read the group icon."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/mod.rs
 msgid "Could not read the log: {}"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Could not read the server icon."
+msgstr ""
+
+#: crates/yapfast-core/src/voice_recorder.rs
+msgid "Could not record: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Could not remove the embeds: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Could not remove them from the group: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Could not send voice message: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Could not share your screen."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Could not start recording: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Could not start the DM: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/voice.rs
+msgid "Could not start voice. Restart Yapfast and try again."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/voice.rs
 msgid "Could not start your camera."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Could not start your camera. It may be in use by another app."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Could not transfer group ownership: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Could not update the group: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Could not write the file. Choose another folder."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Could not {}: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Couldn't authorize it: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/application.rs
+msgid "Couldn't change sharing the game you play: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/connected_apps.rs
+msgid "Couldn't change that connection: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/application.rs
+msgid "Couldn't change the soundboard volume: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/application.rs
+msgid "Couldn't change your entrance sound: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Couldn't change your interest: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/application.rs
+msgid "Couldn't change your status: {}"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/updates.rs
 msgid "Couldn't check for updates: {}"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Couldn't create the post: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/connected_apps.rs
+msgid "Couldn't deauthorise that app: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/ownership.rs
+msgid "Couldn't delete the server: {}"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "Couldn't download Discord's sounds. Check your connection and try again."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Couldn't end the poll: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Couldn't join the server: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/application.rs
+msgid "Couldn't list the soundboard's sounds: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/app_commands.rs
+msgid "Couldn't load apps' commands: {}"
 msgstr ""
 
 #: crates/yapfast-iced/src/timeline/view.rs
 msgid "Couldn't load earlier messages. Retry"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/gifs.rs
+msgid "Couldn't load GIFs: {}"
+msgstr ""
+
 #: crates/yapfast-iced/src/timeline/view.rs
 msgid "Couldn't load newer messages. Retry"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Couldn't load onboarding: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Couldn't load server rules: {}"
 msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/mod.rs
 msgid "Couldn't load the board."
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Couldn't load the channel: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Couldn't load the posts: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/stickers.rs
+msgid "Couldn't load the stickers: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Couldn't load the threads: {}"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/look.rs
 msgid "Couldn't load the wishlist."
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Couldn't load who reacted: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Couldn't load who voted: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/connected_apps.rs
+msgid "Couldn't load your connections: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/gifs.rs
+msgid "Couldn't load your favourite GIFs: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/application.rs
+msgid "Couldn't load your note: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/application/profiles.rs
+msgid "Couldn't open the button's link: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Couldn't open the thread: {}"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "Couldn't play the sound. {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/commands.rs
+msgid "Couldn't post the poll: {}"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs
@@ -2265,7 +2789,47 @@ msgid "Couldn't read the selected file. {}"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/sounds.rs
+msgid "Couldn't read the selected sound."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Couldn't redeem the gift: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/connected_apps.rs
+msgid "Couldn't remove that connection: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Couldn't remove the reaction: {}"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "Couldn't remove the sound. {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/server_settings.rs
+msgid "Couldn't revoke the ban: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/people.rs
+msgid "Couldn't revoke the invite: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Couldn't save onboarding answers: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Couldn't save privacy settings: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/server_settings.rs
+msgid "Couldn't save the changes: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/people.rs
+msgid "Couldn't save the security actions: {}"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/sounds.rs
@@ -2276,8 +2840,52 @@ msgstr ""
 msgid "Couldn't save the theme file: {}"
 msgstr ""
 
+#: crates/yapfast-core/src/application.rs
+msgid "Couldn't save your Favorites: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/gifs.rs
+msgid "Couldn't save your favourite emoji: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/gifs.rs
+msgid "Couldn't save your favourite GIFs: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/gifs.rs
+msgid "Couldn't save your favourite stickers: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/application.rs
+msgid "Couldn't save your server folders: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Couldn't send the invite: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/stickers.rs
+msgid "Couldn't send the sticker: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/connected_apps.rs
+msgid "Couldn't start linking: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Couldn't start the thread: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Couldn't submit server verification: {}"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/updates.rs
 msgid "Couldn't update: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Couldn't vote: {}"
 msgstr ""
 
 #: crates/yapfast-iced/src/channel_settings.rs
@@ -2460,6 +3068,14 @@ msgstr ""
 msgid "Custom games"
 msgstr ""
 
+#: crates/yapfast-iced/src/desktop.rs
+msgid "Custom icons are unavailable."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/desktop_icons.rs
+msgid "Custom image"
+msgstr ""
+
 #: crates/yapfast-iced/src/sidebar/boosts.rs
 msgid "Custom invite link"
 msgstr ""
@@ -2510,6 +3126,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "Dark"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Date"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -2564,12 +3184,20 @@ msgstr ""
 msgid "Decline"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Decode streams with the GPU"
+msgstr ""
+
+#: crates/yapfast-core/src/call_details.rs
+msgid "Decoder:"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/popups/device.rs
 msgid "DeepFilterNet"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "DeepFilterNet also takes out typing and other sudden noise. RNNoise uses less processing. Off sends your microphone as it is, for a quiet room. A call going on switches straight away."
+msgid "DeepFilterNet also takes out typing and other sudden noise. RNNoise uses less processing. WebRTC is the gentlest and leaves typing in. Off sends your microphone as it is, for a quiet room. A call going on switches straight away."
 msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/colour.rs crates/yapfast-iced/src/profile/name_style.rs crates/yapfast-iced/src/settings/pages/accessibility.rs crates/yapfast-iced/src/settings/pages/sounds.rs
@@ -2632,6 +3260,10 @@ msgstr ""
 msgid "Delete Emoji"
 msgstr ""
 
+#: crates/yapfast-iced/src/server_dialogs.rs
+msgid "Delete folder"
+msgstr ""
+
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Delete Integration"
 msgstr ""
@@ -2684,6 +3316,14 @@ msgstr ""
 msgid "Delete Sticker"
 msgstr ""
 
+#: crates/yapfast-iced/src/server_settings/extras.rs
+msgid "Delete Template"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "delete the channel"
+msgstr ""
+
 #: crates/yapfast-iced/src/person_menu.rs
 msgid "DELETE THEIR MESSAGES FROM"
 msgstr ""
@@ -2712,6 +3352,14 @@ msgstr ""
 msgid "Delete {}"
 msgstr ""
 
+#: crates/yapfast-iced/src/message/mod.rs
+msgid "Deleted"
+msgstr ""
+
+#: crates/yapfast-iced/src/message/mod.rs
+msgid "Deleted at {}"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/ownership.rs
 msgid "Deleting..."
 msgstr ""
@@ -2730,6 +3378,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/notifications.rs
 msgid "Desktop notifications are off."
+msgstr ""
+
+#: crates/yapfast-iced/src/privacy.rs
+msgid "Desktop notifications say only that something came, and plugins' toasts are covered."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -2784,8 +3436,24 @@ msgstr ""
 msgid "Disconnect Member"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "disconnect them"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/messages.rs
 msgid "Discord and Matrix show"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord answered {}."
+msgstr ""
+
+#: crates/yapfast-core/src/application.rs
+msgid "Discord asked for a captcha. Complete it in your browser."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord asked for a captcha. Do this in the Discord app for now."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_dialogs.rs
@@ -2796,28 +3464,224 @@ msgstr ""
 msgid "Discord asks for a passkey or security key, which Yapfast can't use. Confirm in Discord's app, then try again."
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord asks for two-factor authentication, which Yapfast can't do here."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord asks Yapfast to slow down. Try again in {} s."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord didn't answer the search."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord didn't assign a stream server. Try again."
+msgstr ""
+
+#: crates/yapfast-core/src/application/slash.rs
+msgid "Discord didn't confirm this command was sent. Check for the app's answer before sending it again."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord didn't list the commands. Try again in a moment."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord didn't open the DM."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/server_settings.rs
+msgid "Discord didn't send a code: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/audit_log.rs
+msgid "Discord didn't send the audit log: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/server_settings.rs
+msgid "Discord didn't send the bans: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/people.rs
+msgid "Discord didn't send the invites: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/people.rs
+msgid "Discord didn't send the members: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/roles.rs
+msgid "Discord didn't send the role's members: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/server_settings.rs
+msgid "Discord didn't send the server's settings: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/commands.rs
+msgid "Discord didn't send this channel's member list."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/own_profile.rs
+msgid "Discord didn't send your profile: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/application/profiles.rs crates/yapfast-core/src/application/session.rs
+msgid "Discord didn't share the rest of this profile."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord didn't take the captcha. Try again."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord disconnected during the search."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord disconnected while joining voice."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord disconnected while opening the stream."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord disconnected while starting the stream."
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "Discord doesn't allow apps like Yapfast on personal accounts. Linking puts your account at some risk of being suspended."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord has nobody by that username."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord invalidated the voice session."
 msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs
 msgid "Discord is disconnected. Yapfast is reconnecting."
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord is offline."
+msgstr ""
+
+#: crates/yapfast-core/src/application/server.rs
+msgid "Discord is out of reach"
+msgstr ""
+
 #: crates/yapfast-iced/src/mfa.rs
 msgid "Discord is sending a code to your phone."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/people.rs
+msgid "Discord is still indexing the server's members. Try again in a while."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord is still listing the commands. Try again soon."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord isn't connected right now"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord isn't connected right now. Try again in a moment."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord isn't connected yet. Try again in a moment."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord isn't connected. Restart Yapfast and try again."
+msgstr ""
+
+#: crates/yapfast-core/src/application/discord_account.rs crates/yapfast-core/src/discord_text.rs
+msgid "Discord isn't linked on this device."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/connected_apps.rs
+msgid "Discord isn't linked."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Discord keeps it for all your devices."
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord made no invite."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text.rs
+msgid "Discord messages must contain text and be at most 2,000 characters."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text.rs
+msgid "Discord messages must contain text and be at most 4,000 characters."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord no longer has that message or channel."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "Discord no longer trusts this link. Remove it and link the account again."
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/server_settings.rs
+msgid "Discord refused the change: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_link.rs
+msgid "Discord refused the Gateway configuration. Check for a Yapfast update."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord refused the saved login. Link your Discord account again."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord refused too many of Yapfast's requests lately, so Yapfast stopped asking. Try again in {} min."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord refused: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord rejected the login. Link Discord again."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_link.rs
+msgid "Discord rejected this login. Try scanning a new code."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_link.rs
+msgid "Discord rejected this token. Copy it again, or scan a code instead."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord says the file is too large for your account."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord says you don't have permission to do that here."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/messages.rs
 msgid "Discord shows"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Discord stopped sending this image. Try again."
 msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs
@@ -2828,12 +3692,24 @@ msgstr ""
 msgid "Discord token"
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord user"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/voice.rs
 msgid "Discord voice and its level aren't available on this system yet."
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "Discord voice disconnected. Join again to reconnect."
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "Discord wants to check you're a person before it links your account. Yapfast opened the check in your browser; linking finishes once it's solved."
+msgstr ""
+
+#: crates/yapfast-core/src/application/discord_account.rs
+msgid "Discord's login service closed the connection. Try again."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -2870,6 +3746,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/styles.rs
 msgid "Display Name Style"
+msgstr ""
+
+#: crates/yapfast-iced/src/privacy.rs
+msgid "Display names"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/connected_apps.rs
@@ -2944,6 +3824,10 @@ msgstr ""
 msgid "Draw text glow"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Drawing with the GPU, Soft and Strong draw as Hidden: only the CPU renderer blurs."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "Drop-down lists and scroll bars draw dark to match."
 msgstr ""
@@ -2960,6 +3844,10 @@ msgstr ""
 msgid "DURATION"
 msgstr ""
 
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "During"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/soundboard.rs
 msgid "e.g.: Airhorn"
 msgstr ""
@@ -2970,6 +3858,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "Each as #rgb, #rrggbb or #rrggbbaa, or picked from its swatch. The window shows a change as you make it."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Each detail below can then hide more or less than the rest."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/notifications.rs
@@ -3080,6 +3972,10 @@ msgstr ""
 msgid "Either way, your phone gets notifications while you're away."
 msgstr ""
 
+#: crates/yapfast-iced/src/privacy.rs
+msgid "Email, phone and account"
+msgstr ""
+
 #: crates/yapfast-core/src/application/channel_settings/permissions.rs crates/yapfast-core/src/application/server_settings/audit_log.rs crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Embed Links"
 msgstr ""
@@ -3092,6 +3988,10 @@ msgstr ""
 msgid "EMOJI MATCHING :{}"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/advanced.rs
+msgid "Empty: none"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/people.rs
 msgid "Enable Invites"
 msgstr ""
@@ -3102,6 +4002,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Encode streams with the GPU"
+msgstr ""
+
+#: crates/yapfast-core/src/call_details.rs
+msgid "Encoder:"
 msgstr ""
 
 #: crates/yapfast-iced/src/menus.rs crates/yapfast-iced/src/polls.rs
@@ -3148,6 +4052,10 @@ msgstr ""
 msgid "Enter a new username and your existing password."
 msgstr ""
 
+#: crates/yapfast-core/src/application/places.rs
+msgid "Enter a title between 1 and 100 characters."
+msgstr ""
+
 #: crates/yapfast-iced/src/friends/mod.rs
 msgid "Enter a username"
 msgstr ""
@@ -3176,12 +4084,28 @@ msgstr ""
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr ""
 
+#: crates/yapfast-core/src/application/discord_account.rs
+msgid "Enter your current password."
+msgstr ""
+
+#: crates/yapfast-core/src/application/session.rs
+msgid "Enter your homeserver, Matrix ID, and password."
+msgstr ""
+
+#: crates/yapfast-core/src/application/session.rs
+msgid "Enter your Matrix recovery key."
+msgstr ""
+
 #: crates/yapfast-iced/src/mfa.rs
 msgid "Enter your password."
 msgstr ""
 
 #: crates/yapfast-iced/src/discover.rs
 msgid "Entertainment"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs crates/yapfast-core/src/stream_worker.rs
+msgid "Entire screen"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -3206,6 +4130,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Even out your voice"
+msgstr ""
+
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "Event"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/sounds.rs
@@ -3246,6 +4174,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/search_filters.rs
 msgid "ex. True"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/popups/share.rs
+msgid "Excludes Yapfast's own audio"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/games.rs
@@ -3328,6 +4260,14 @@ msgstr ""
 msgid "EXPRESSION"
 msgstr ""
 
+#: crates/yapfast-core/src/application/slash.rs
+msgid "False"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Favorite Game"
+msgstr ""
+
 #: crates/yapfast-iced/src/picker/emoji.rs crates/yapfast-iced/src/picker/gifs.rs crates/yapfast-iced/src/rail.rs crates/yapfast-iced/src/sidebar/rows.rs
 msgid "Favorites"
 msgstr ""
@@ -3374,6 +4314,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/search.rs crates/yapfast-iced/src/search_filters.rs
 msgid "Filters"
+msgstr ""
+
+#: crates/yapfast-iced/src/search.rs
+msgid "Filters ({})"
 msgstr ""
 
 #: crates/yapfast-iced/src/sidebar/top.rs
@@ -3438,6 +4382,18 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "Fold down"
+msgstr ""
+
+#: crates/yapfast-iced/src/server_dialogs.rs
+msgid "FOLDER COLOR"
+msgstr ""
+
+#: crates/yapfast-iced/src/server_dialogs.rs
+msgid "FOLDER NAME"
+msgstr ""
+
+#: crates/yapfast-iced/src/place_menus.rs crates/yapfast-iced/src/server_dialogs.rs
+msgid "Folder settings"
 msgstr ""
 
 #: crates/yapfast-iced/src/forum.rs
@@ -3508,6 +4464,10 @@ msgstr ""
 msgid "For new messages while Yapfast isn't in front. Clicking one opens the conversation."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/advanced.rs
+msgid "For places where Discord or its calls are blocked. These change how Yapfast talks to Discord in ways Discord's own app doesn't, so leave them off unless you need them."
+msgstr ""
+
 #: crates/yapfast-iced/src/members.rs
 msgid "for {} d"
 msgstr ""
@@ -3540,8 +4500,20 @@ msgstr ""
 msgid "Forwarded"
 msgstr ""
 
+#: crates/yapfast-core/src/application/messages.rs
+msgid "Forwarded, but the message you added didn't go to {}: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/commands.rs
+msgid "Forwarding doesn't cross between Discord and Matrix."
+msgstr ""
+
 #: crates/yapfast-iced/src/call/popups/share.rs
 msgid "Frame rate"
+msgstr ""
+
+#: crates/yapfast-core/src/call_details.rs
+msgid "Frames dropped:"
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/expressions.rs
@@ -3568,12 +4540,32 @@ msgstr ""
 msgid "Friends Since"
 msgstr ""
 
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "From"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_popout.rs
+msgid "From a specific user"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "From clipboard"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "From file"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "From Go Live's start to its end, in any call."
+msgstr ""
+
+#: crates/yapfast-iced/src/search_popout.rs
+msgid "From User"
+msgstr ""
+
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "from {}"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs
@@ -3610,6 +4602,14 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/mod.rs
 msgid "Game Activity"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Games I Like"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Games in Rotation"
 msgstr ""
 
 #: crates/yapfast-iced/src/discover.rs
@@ -3658,6 +4658,10 @@ msgstr ""
 
 #: crates/yapfast-core/src/application/channel_settings/mod.rs
 msgid "Give it a name."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "give the role"
 msgstr ""
 
 #: crates/yapfast-core/src/application/server_settings/roles.rs
@@ -3748,6 +4752,10 @@ msgstr ""
 msgid "Hardware acceleration. Off, Yapfast draws on the processor, which uses about half the memory."
 msgstr ""
 
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Has"
+msgstr ""
+
 #: crates/yapfast-iced/src/looks.rs crates/yapfast-iced/src/profile/name_style.rs
 msgid "Headbang"
 msgstr ""
@@ -3766,6 +4774,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/account.rs
 msgid "Hidden by streamer mode"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/games.rs
+msgid "Hidden: never shown as a game"
 msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
@@ -3808,8 +4820,24 @@ msgstr ""
 msgid "Hide Styles"
 msgstr ""
 
+#: crates/yapfast-iced/src/menus.rs
+msgid "Hide this deleted message"
+msgstr ""
+
 #: crates/yapfast-iced/src/sidebar/channels.rs
 msgid "Hide Voice Channels"
+msgstr ""
+
+#: crates/yapfast-iced/src/search.rs
+msgid "Hide {} from blocked users"
+msgstr ""
+
+#: crates/yapfast-iced/src/search.rs
+msgid "Hide {} from ignored users"
+msgstr ""
+
+#: crates/yapfast-iced/src/search.rs
+msgid "Hide {} messages from blocked and ignored users"
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/moderation.rs
@@ -3828,12 +4856,28 @@ msgstr ""
 msgid "Hints to your router that voice packets are high priority."
 msgstr ""
 
+#: crates/yapfast-iced/src/search_popout.rs
+msgid "History"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Hold Alt over a channel or DM to see its newest messages without opening it."
 msgstr ""
 
 #: crates/yapfast-iced/src/dialogs.rs
 msgid "Hold shift when clearing embeds to skip this modal."
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Hold the key in any app to talk."
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Hold to temporarily disable your microphone while in Voice Activity mode."
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Hold to temporarily enable your microphone while in Push to Talk mode."
 msgstr ""
 
 #: crates/yapfast-iced/src/signin.rs
@@ -3920,6 +4964,10 @@ msgstr ""
 msgid "Idle"
 msgstr ""
 
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "If the message is pinned or not"
+msgstr ""
+
 #: crates/yapfast-iced/src/mfa.rs
 msgid "If you do not have access to any other methods, the button below will activate in {} seconds."
 msgstr ""
@@ -3938,6 +4986,14 @@ msgstr ""
 
 #: crates/yapfast-iced/src/timeline/view.rs
 msgid "Ignore Request"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "ignore the message request"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "ignore them"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/discord.rs
@@ -3976,6 +5032,10 @@ msgstr ""
 msgid "In a Voice Channel"
 msgstr ""
 
+#: crates/yapfast-iced/src/search_popout.rs
+msgid "In Channel"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "In order to change this setting, you must have 2FA enabled on your account."
 msgstr ""
@@ -3992,6 +5052,10 @@ msgstr ""
 msgid "In {}"
 msgstr ""
 
+#: crates/yapfast-iced/src/profile/activity.rs
+msgid "in {}"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/profile.rs
 msgid "INACTIVE CHANNEL"
 msgstr ""
@@ -4000,12 +5064,36 @@ msgstr ""
 msgid "Inbox"
 msgstr ""
 
+#: crates/yapfast-iced/src/window_bar.rs
+msgid "Include @everyone mentions"
+msgstr ""
+
+#: crates/yapfast-iced/src/window_bar.rs
+msgid "Include @role mentions"
+msgstr ""
+
+#: crates/yapfast-iced/src/window_bar.rs
+msgid "Include all servers"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Include nightly builds"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Include seconds in message timestamps."
+msgstr ""
+
+#: crates/yapfast-iced/src/search_popout.rs
+msgid "Includes a specific type of data"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Includes any of the selected types of data"
+msgstr ""
+
+#: crates/yapfast-iced/src/server_settings/extras.rs
+msgid "Incoming"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/dm.rs crates/yapfast-iced/src/settings/pages/sounds.rs
@@ -4020,8 +5108,12 @@ msgstr ""
 msgid "Indexing"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/device.rs crates/yapfast-iced/src/settings/catalog.rs
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Input"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/popups/device.rs
+msgid "Input Device"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/device.rs
@@ -4038,6 +5130,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Input sensitivity"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/popups/device.rs
+msgid "Input Volume"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -4076,6 +5172,10 @@ msgstr ""
 msgid "Integrations"
 msgstr ""
 
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "Interested"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Interface sound volume"
 msgstr ""
@@ -4084,8 +5184,16 @@ msgstr ""
 msgid "Interface sounds"
 msgstr ""
 
+#: crates/yapfast-core/src/chat.rs
+msgid "Invalid file type"
+msgstr ""
+
 #: crates/yapfast-iced/src/message/mod.rs
 msgid "Invalid Invite"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/expressions.rs
+msgid "Invalid sticker file"
 msgstr ""
 
 #: crates/yapfast-iced/src/status.rs
@@ -4104,6 +5212,14 @@ msgstr ""
 msgid "INVITE LINK"
 msgstr ""
 
+#: crates/yapfast-iced/src/privacy.rs
+msgid "Invite links"
+msgstr ""
+
+#: crates/yapfast-iced/src/privacy.rs
+msgid "Invite links and codes. Plain previews and edits containing a link are covered in full."
+msgstr ""
+
 #: crates/yapfast-iced/src/sidebar/top.rs
 msgid "Invite people"
 msgstr ""
@@ -4120,6 +5236,10 @@ msgstr ""
 msgid "Invite to Voice"
 msgstr ""
 
+#: crates/yapfast-core/src/emoji/card.rs
+msgid "Invite-Only Server"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/people.rs
 msgid "INVITER"
 msgstr ""
@@ -4128,12 +5248,20 @@ msgstr ""
 msgid "Invites"
 msgstr ""
 
+#: crates/yapfast-iced/src/rail.rs
+msgid "Invites paused for this server"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "It holds whatever Performance is set to."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "It takes almost no processor time and looks better at low bitrates. Off, or without one, Yapfast encodes on the processor."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "It takes much less processor time. Off, or where the card can't decode a stream, Yapfast decodes on the processor. Applies to the next stream you watch."
 msgstr ""
 
 #: crates/yapfast-iced/src/active_now.rs
@@ -4158,6 +5286,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "Join a Server"
+msgstr ""
+
+#: crates/yapfast-iced/src/rail.rs
+msgid "Join a server"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/stage/mod.rs
@@ -4200,8 +5332,24 @@ msgstr ""
 msgid "Join the call"
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "Join the call before going live."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Join the call to watch its streams."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "join the thread"
+msgstr ""
+
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Join thread"
+msgstr ""
+
+#: crates/yapfast-iced/src/header.rs
+msgid "Join Video Call"
 msgstr ""
 
 #: crates/yapfast-iced/src/profile/activity.rs
@@ -4252,6 +5400,10 @@ msgstr ""
 msgid "Jump"
 msgstr ""
 
+#: crates/yapfast-iced/src/search_popout.rs
+msgid "Jump to"
+msgstr ""
+
 #: crates/yapfast-iced/src/timeline/view.rs
 msgid "Jump to present"
 msgstr ""
@@ -4288,6 +5440,14 @@ msgstr ""
 msgid "Keep it in a file"
 msgstr ""
 
+#: crates/yapfast-core/src/application/compose.rs
+msgid "Keep messages under 16 KB."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Keep notifications back"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Keeps your mouse pointer out of shared screens and windows. Applies to your next stream."
 msgstr ""
@@ -4304,6 +5464,22 @@ msgstr ""
 msgid "Keybinds mute, deafen or talk from any app. Add one, choose what it does, and record its keys."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/keybinds.rs
+msgid "Keybinds mute, deafen, talk or run a plugin's action from any app. Add one, choose what it does, and record its keys."
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Keybinds work in any app."
+msgstr ""
+
+#: crates/yapfast-core/src/call_details.rs
+msgid "Keyframes asked for:"
+msgstr ""
+
+#: crates/yapfast-core/src/call_details.rs
+msgid "Keyframes viewers asked for:"
+msgstr ""
+
 #: crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/place_menus.rs
 msgid "Kick"
 msgstr ""
@@ -4314,6 +5490,10 @@ msgstr ""
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Kick Members"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "kick them"
 msgstr ""
 
 #: crates/yapfast-core/src/application/server_settings/permissions.rs
@@ -4356,12 +5536,28 @@ msgstr ""
 msgid "Leave '{}'"
 msgstr ""
 
+#: crates/yapfast-iced/src/sidebar/rows.rs
+msgid "Leave Group"
+msgstr ""
+
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Leave group"
 msgstr ""
 
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Leave server"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "leave the group"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "leave the server"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "leave the thread"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/account.rs
@@ -4374,6 +5570,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Leave voice"
+msgstr ""
+
+#: crates/yapfast-core/src/application/session.rs
+msgid "Leave voice before recovering this device."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_dialogs.rs
@@ -4472,6 +5672,10 @@ msgstr ""
 msgid "Linked Channel"
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "Linking was cancelled on the phone."
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "Linking {}. Tap Log in on your phone to finish."
 msgstr ""
@@ -4488,6 +5692,14 @@ msgstr ""
 msgid "Listening"
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "Listening to"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs crates/yapfast-iced/src/active_now.rs
+msgid "Listening to {}"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Lists glide as you turn the mouse wheel."
 msgstr ""
@@ -4496,7 +5708,7 @@ msgstr ""
 msgid "Lists the first eight people in your call at the sidebar's foot."
 msgstr ""
 
-#: crates/yapfast-iced-kit/src/controls.rs
+#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced-kit/src/controls.rs
 msgid "LIVE"
 msgstr ""
 
@@ -4510,6 +5722,14 @@ msgstr ""
 
 #: crates/yapfast-iced/src/discover.rs
 msgid "Load more servers"
+msgstr ""
+
+#: crates/yapfast-iced/src/image_viewer.rs
+msgid "Loading avatar..."
+msgstr ""
+
+#: crates/yapfast-core/src/application/slash.rs
+msgid "Loading commands…"
 msgstr ""
 
 #: crates/yapfast-iced/src/timeline/view.rs
@@ -4526,6 +5746,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
 msgid "Loading members..."
+msgstr ""
+
+#: crates/yapfast-iced/src/peek.rs
+msgid "Loading messages..."
 msgstr ""
 
 #: crates/yapfast-iced/src/unreads.rs
@@ -4562,6 +5786,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/image_viewer.rs
 msgid "Loading the full image..."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Loading the original message..."
 msgstr ""
 
 #: crates/yapfast-iced/src/profile/look.rs
@@ -4608,6 +5836,14 @@ msgstr ""
 msgid "Log level"
 msgstr ""
 
+#: crates/yapfast-iced/src/accounts.rs
+msgid "Log out"
+msgstr ""
+
+#: crates/yapfast-iced/src/accounts.rs
+msgid "Logging in to another account will let you easily switch between accounts on this device."
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "Login"
 msgstr ""
@@ -4628,6 +5864,14 @@ msgstr ""
 msgid "Looking for accounts you've blocked or ignored?"
 msgstr ""
 
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "Looking up the event..."
+msgstr ""
+
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "Looking up the gift..."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "Looking up the invite..."
 msgstr ""
@@ -4636,11 +5880,23 @@ msgstr ""
 msgid "Looks like this profile is still a work in progress - send them a message to say hi!"
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "Lost the connection to Discord. Join again when it's back."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Lost the stream connection: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Lost the stream: {}"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Low"
 msgstr ""
 
-#: crates/yapfast-iced/src/profile/editor/styles.rs crates/yapfast-iced/src/settings/pages/profiles.rs
+#: crates/yapfast-iced/src/profile/editor/mod.rs crates/yapfast-iced/src/settings/pages/profiles.rs
 msgid "Main Profile"
 msgstr ""
 
@@ -4666,6 +5922,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Make Group Owner"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "make the channel"
 msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/card.rs
@@ -4694,6 +5954,10 @@ msgstr ""
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Manage Expressions"
+msgstr ""
+
+#: crates/yapfast-iced/src/server_settings/extras.rs
+msgid "Manage incoming webhooks and view bots or apps connected to this server."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/roles/editor.rs
@@ -4780,12 +6044,28 @@ msgstr ""
 msgid "Marketplace"
 msgstr ""
 
+#: crates/yapfast-iced/src/forum.rs
+msgid "Match All"
+msgstr ""
+
+#: crates/yapfast-iced/src/forum.rs
+msgid "Match Some"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Match the application icon to the theme"
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "MATRIX ID"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/messages.rs
 msgid "Matrix shows"
+msgstr ""
+
+#: crates/yapfast-core/src/chat.rs
+msgid "Max file size is {} MB please."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_dialogs.rs
@@ -4904,6 +6184,18 @@ msgstr ""
 msgid "Mentions"
 msgstr ""
 
+#: crates/yapfast-iced/src/search_popout.rs
+msgid "Mentions a specific user"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Mentions any of the selected users"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_popout.rs
+msgid "Mentions User"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Menus"
 msgstr ""
@@ -4922,6 +6214,18 @@ msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs crates/yapfast-iced/src/profile/look.rs
 msgid "Message @{}"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_popout.rs
+msgid "Message Contains"
+msgstr ""
+
+#: crates/yapfast-core/src/application/messages.rs
+msgid "Message deleted"
+msgstr ""
+
+#: crates/yapfast-core/src/application/messages.rs
+msgid "Message forwarded."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_dialogs.rs
@@ -4946,6 +6250,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Messages, names, channels and what you type use Yapfast's own font in every theme."
+msgstr ""
+
+#: crates/yapfast-iced/src/privacy.rs
+msgid "Messages, quotes, previews, edits, polls, files and media. New drafts stay visible."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -4974,6 +6282,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/mod.rs
 msgid "MODERATION"
+msgstr ""
+
+#: crates/yapfast-core/src/application/profiles.rs
+msgid "Moderator"
 msgstr ""
 
 #: crates/yapfast-iced/src/looks.rs
@@ -5016,8 +6328,16 @@ msgstr ""
 msgid "More options"
 msgstr ""
 
+#: crates/yapfast-iced/src/accounts.rs
+msgid "More options for {}"
+msgstr ""
+
 #: crates/yapfast-iced/src/members.rs
 msgid "Most played: {}h"
+msgstr ""
+
+#: crates/yapfast-iced/src/search.rs
+msgid "Most Relevant"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -5044,6 +6364,14 @@ msgstr ""
 msgid "Move Role"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "move the channel"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "move them"
+msgstr ""
+
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Move to"
 msgstr ""
@@ -5060,6 +6388,10 @@ msgstr ""
 msgid "Multi-Factor Authentication"
 msgstr ""
 
+#: crates/yapfast-core/src/application.rs
+msgid "Multiple people"
+msgstr ""
+
 #: crates/yapfast-iced/src/discover.rs
 msgid "Music"
 msgstr ""
@@ -5070,6 +6402,22 @@ msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Must also be registered on Discord for longer than 5 minutes."
+msgstr ""
+
+#: crates/yapfast-core/src/application/slash.rs
+msgid "Must be a number"
+msgstr ""
+
+#: crates/yapfast-core/src/application/slash.rs
+msgid "Must be a whole number"
+msgstr ""
+
+#: crates/yapfast-core/src/application/slash.rs
+msgid "Must be at least {} characters"
+msgstr ""
+
+#: crates/yapfast-core/src/application/slash.rs
+msgid "Must be at most {} characters"
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/moderation.rs
@@ -5112,12 +6460,20 @@ msgstr ""
 msgid "Mute Soundboard"
 msgstr ""
 
-#: crates/yapfast-iced/src/place_menus.rs
+#: crates/yapfast-iced/src/call/stage/mod.rs crates/yapfast-iced/src/place_menus.rs
 msgid "Mute Stream"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "mute the DM"
 msgstr ""
 
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Mute thread"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/popups/person.rs
+msgid "Mute Voice"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -5172,6 +6528,14 @@ msgstr ""
 msgid "Nameplate"
 msgstr ""
 
+#: crates/yapfast-iced/src/privacy.rs
+msgid "Names and server tags in chat, previews, people lists and calls."
+msgstr ""
+
+#: crates/yapfast-core/src/application/channel_settings/mod.rs
+msgid "Names can be up to {} characters."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Neon"
 msgstr ""
@@ -5216,6 +6580,10 @@ msgstr ""
 msgid "New Kalimba"
 msgstr ""
 
+#: crates/yapfast-iced/src/sidebar/unreads.rs
+msgid "New Mentions"
+msgstr ""
+
 #: src/notify.rs crates/yapfast-iced/src/sidebar/channels.rs crates/yapfast-iced/src/switcher.rs
 msgid "New message"
 msgstr ""
@@ -5232,8 +6600,20 @@ msgstr ""
 msgid "New Thread"
 msgstr ""
 
+#: crates/yapfast-iced/src/sidebar/unreads.rs
+msgid "New Unreads"
+msgstr ""
+
+#: crates/yapfast-iced/src/server_settings/extras.rs
+msgid "New Webhook"
+msgstr ""
+
 #: crates/yapfast-iced/src/timeline/view.rs
 msgid "Newer messages"
+msgstr ""
+
+#: crates/yapfast-iced/src/search.rs
+msgid "Newest"
 msgstr ""
 
 #: crates/yapfast-iced/src/onboarding.rs crates/yapfast-iced/src/server_settings/moderation.rs
@@ -5252,12 +6632,24 @@ msgstr ""
 msgid "Nightly"
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "No Access"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/people.rs
 msgid "NO ACTIVE INVITE LINKS"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "No apps match your search."
+msgstr ""
+
+#: crates/yapfast-iced/src/server_settings/extras.rs
+msgid "No apps or bots connected."
+msgstr ""
+
+#: crates/yapfast-iced/src/call/popups/share.rs
+msgid "No audio"
 msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/styles.rs
@@ -5292,12 +6684,20 @@ msgstr ""
 msgid "No channels in this server that you can see."
 msgstr ""
 
+#: crates/yapfast-core/src/application/slash.rs
+msgid "No commands match"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "No Connections"
 msgstr ""
 
 #: crates/yapfast-iced/src/forward.rs
 msgid "No conversations match."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "No desktop notifications at all, as Discord's Disable Notifications."
 msgstr ""
 
 #: crates/yapfast-iced/src/sidebar/rows.rs
@@ -5386,6 +6786,18 @@ msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/roles/members.rs
 msgid "No members were found."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "No message, call or other sound from Yapfast, as Discord's Disable Sounds."
+msgstr ""
+
+#: crates/yapfast-iced/src/peek.rs
+msgid "No messages yet."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "No microphone found. Connect a microphone and refresh devices."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/voice.rs
@@ -5512,8 +6924,24 @@ msgstr ""
 msgid "No upcoming events"
 msgstr ""
 
+#: crates/yapfast-iced/src/server_settings/extras.rs
+msgid "No webhooks in this server yet."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "No words drawn at all, not even blurred: a soft shape for each word and each face."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "No words drawn at all: a solid bar over each line and a solid square or circle for each face, as a redacted document."
+msgstr ""
+
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Nobody else is in the call yet."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Nobody solved the captcha in time. Try again."
 msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/device.rs
@@ -5542,6 +6970,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/friends/mod.rs
 msgid "None of your friends are around right now."
+msgstr ""
+
+#: crates/yapfast-core/src/application/discord_account.rs
+msgid "None of your servers has that emoji."
 msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/colour.rs crates/yapfast-iced-kit/src/form.rs
@@ -5648,6 +7080,10 @@ msgstr ""
 msgid "Notifications"
 msgstr ""
 
+#: crates/yapfast-iced/src/privacy.rs
+msgid "Notifications and toasts"
+msgstr ""
+
 #: crates/yapfast-iced/src/unreads.rs
 msgid "Notifications disabled"
 msgstr ""
@@ -5682,6 +7118,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Off, a menu's lists open and fold at once."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Off, a redacted surface never shows what's under its bars, pointer or not."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs
@@ -5732,6 +7172,18 @@ msgstr ""
 msgid "Off, you join muted and unmute when you're ready."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Off."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Off: you turned it off, until whatever turned it on stops."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Off: {}."
+msgstr ""
+
 #: crates/yapfast-iced/src/sidebar/dms.rs
 msgid "OFFICIAL"
 msgstr ""
@@ -5748,6 +7200,10 @@ msgstr ""
 msgid "Offline, sync paused"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/expressions.rs
+msgid "Oh no! Something went wrong. {}"
+msgstr ""
+
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "Okay"
 msgstr ""
@@ -5760,8 +7216,16 @@ msgstr ""
 msgid "OLDER THREADS"
 msgstr ""
 
+#: crates/yapfast-iced/src/search.rs
+msgid "Oldest"
+msgstr ""
+
 #: crates/yapfast-iced/src/message/mod.rs
 msgid "on @{}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "On Discord"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/accessibility.rs
@@ -5770,6 +7234,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/signin.rs
 msgid "On your phone, open Discord, go to Settings, tap Scan QR Code, and point the camera here. A new code replaces this one after a couple of minutes."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "On: {}."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/moderation.rs
@@ -5790,6 +7258,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/thread.rs
 msgid "Only people you invite and moderators can see. You can invite new people by @mentioning them."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Only sent messages can be edited."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/plugins/hook_order.rs
@@ -5828,6 +7300,10 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/interactions.rs
+msgid "Open a Discord channel first."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "Open beside"
 msgstr ""
@@ -5844,12 +7320,24 @@ msgstr ""
 msgid "Open GIF picker"
 msgstr ""
 
+#: crates/yapfast-iced/src/crash_dialog.rs
+msgid "Open GitHub"
+msgstr ""
+
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "Open in Browser"
+msgstr ""
+
 #: crates/yapfast-iced/src/components.rs
 msgid "Open in Discord"
 msgstr ""
 
 #: crates/yapfast-iced/src/place_menus.rs crates/yapfast-iced/src/thread.rs
 msgid "Open in full view"
+msgstr ""
+
+#: crates/yapfast-iced/src/row_drag.rs
+msgid "Open in split view"
 msgstr ""
 
 #: crates/yapfast-iced/src/signin.rs
@@ -5882,6 +7370,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/unreads.rs
 msgid "Open the Inbox by pressing CTRL+I, and mark your top message as read with CTRL+Shift+E."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/commands.rs
+msgid "Open this conversation again, then retry."
 msgstr ""
 
 #: crates/yapfast-iced/src/friends/requests.rs
@@ -5925,15 +7417,43 @@ msgid "Outgoing call"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/device.rs
-msgid "Output"
+msgid "Output Device"
 msgstr ""
 
 #: crates/yapfast-iced/src/account.rs
 msgid "Output options"
 msgstr ""
 
+#: crates/yapfast-iced/src/call/popups/device.rs
+msgid "Output Volume"
+msgstr ""
+
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "Overview"
+msgstr ""
+
+#: crates/yapfast-core/src/call_details.rs
+msgid "Packets lost:"
+msgstr ""
+
+#: crates/yapfast-core/src/call_details.rs
+msgid "Packets received:"
+msgstr ""
+
+#: crates/yapfast-core/src/call_details.rs
+msgid "Packets resent to you:"
+msgstr ""
+
+#: crates/yapfast-core/src/call_details.rs
+msgid "Packets resent:"
+msgstr ""
+
+#: crates/yapfast-core/src/call_details.rs
+msgid "Packets sent:"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/advanced.rs
+msgid "Packets, in hex, set apart by commas"
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/moderation.rs
@@ -5964,6 +7484,10 @@ msgstr ""
 msgid "Paste an invite link or code to join a server you were invited to."
 msgstr ""
 
+#: crates/yapfast-core/src/application/join.rs
+msgid "Paste an invite link, such as https://discord.gg/yapfast."
+msgstr ""
+
 #: crates/yapfast-iced/src/playback.rs
 msgid "Pause"
 msgstr ""
@@ -5980,6 +7504,10 @@ msgstr ""
 msgid "Peek at channels"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Peek at Redacted too"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Peeking doesn't mark it read."
 msgstr ""
@@ -5994,6 +7522,10 @@ msgstr ""
 
 #: crates/yapfast-core/src/emoji.rs
 msgid "People & body"
+msgstr ""
+
+#: crates/yapfast-iced/src/privacy.rs
+msgid "People's pictures, and the faces of DMs and groups, drawn as a shape."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/profiles.rs
@@ -6030,8 +7562,28 @@ msgid_plural "Permissions: {n} permissions enabled"
 msgstr[0] ""
 msgstr[1] ""
 
+#: crates/yapfast-core/src/application/slash.rs
+msgid "Pick a channel"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/theme_page.rs
 msgid "Pick a colour or a picture and Yapfast works out the rest, keeping text readable. Then shape it: message style, corners, fonts, glass. It's saved with your themes, and Export makes it a package you can share."
+msgstr ""
+
+#: crates/yapfast-core/src/application/slash.rs
+msgid "Pick a member"
+msgstr ""
+
+#: crates/yapfast-core/src/application/slash.rs
+msgid "Pick a member or a role"
+msgstr ""
+
+#: crates/yapfast-core/src/application/slash.rs
+msgid "Pick a role"
+msgstr ""
+
+#: crates/yapfast-core/src/application/oauth.rs
+msgid "Pick a server you manage first, or ask its admin to add it."
 msgstr ""
 
 #: crates/yapfast-iced/src/picker/emoji.rs
@@ -6044,6 +7596,18 @@ msgstr ""
 
 #: crates/yapfast-iced/src/picker/emoji.rs
 msgid "Pick an emoji to react with."
+msgstr ""
+
+#: crates/yapfast-core/src/application/slash.rs
+msgid "Pick one of the choices"
+msgstr ""
+
+#: crates/yapfast-core/src/application/places.rs
+msgid "Pick one of the slowmodes."
+msgstr ""
+
+#: crates/yapfast-core/src/application/slash.rs
+msgid "Pick True or False"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/share.rs
@@ -6072,6 +7636,22 @@ msgstr ""
 
 #: crates/yapfast-core/src/application/channel_settings/permissions.rs crates/yapfast-core/src/application/server_settings/audit_log.rs crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Pin Messages"
+msgstr ""
+
+#: crates/yapfast-iced/src/pane_fold.rs
+msgid "Pin open"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "pin the channel"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "pin the message"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Pinned"
 msgstr ""
 
 #: crates/yapfast-iced/src/sidebar/channels.rs
@@ -6114,12 +7694,24 @@ msgstr ""
 msgid "Play sound files of your own. Choose Custom in a sound's menu to pick its file."
 msgstr ""
 
-#: crates/yapfast-iced/src/status.rs
+#: crates/yapfast-core/src/i18n.rs crates/yapfast-iced/src/status.rs
 msgid "Playing"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/voice.rs
 msgid "Playing back your beautiful voice"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Playing on PlayStation"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Playing on Xbox"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Playing {}"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -6136,6 +7728,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/account.rs
 msgid "Please only use numbers, letters, underscores _ , or periods."
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Plugin"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/mod.rs
@@ -6298,6 +7894,10 @@ msgstr ""
 msgid "Profile"
 msgstr ""
 
+#: crates/yapfast-iced/src/privacy.rs
+msgid "Profile details"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/styles.rs
 msgid "Profile Effect & Frame"
 msgstr ""
@@ -6308,6 +7908,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/mod.rs
 msgid "Profiles"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Program names, separated by commas"
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/profile.rs
@@ -6338,8 +7942,16 @@ msgstr ""
 msgid "Prune Members"
 msgstr ""
 
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Push to Mute"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/voice.rs
 msgid "Push to talk"
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Push to Talk (Normal)"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/sounds.rs
@@ -6446,6 +8058,10 @@ msgstr ""
 msgid "Reason (optional)"
 msgstr ""
 
+#: crates/yapfast-core/src/call_details.rs
+msgid "Receiving:"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/full.rs
 msgid "Recent activity"
 msgstr ""
@@ -6490,8 +8106,28 @@ msgstr ""
 msgid "Recover"
 msgstr ""
 
+#: crates/yapfast-core/src/application/session.rs
+msgid "Recovering encryption keys..."
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "Recovery key"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Redaction bars"
+msgstr ""
+
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "Redeem Gift"
+msgstr ""
+
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "Redeemed. Enjoy!"
+msgstr ""
+
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "Redeeming..."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -6550,6 +8186,22 @@ msgstr ""
 msgid "Remove Banner"
 msgstr ""
 
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Remove date filter 1"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Remove date filter 2"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Remove date filter 3"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Remove date filter 4"
+msgstr ""
+
 #: crates/yapfast-iced/src/timeline/view.rs
 msgid "Remove Friend"
 msgstr ""
@@ -6578,6 +8230,14 @@ msgstr ""
 msgid "Remove Icon"
 msgstr ""
 
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "Remove interest"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "remove it from the channel list"
+msgstr ""
+
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Remove Item from Home"
 msgstr ""
@@ -6592,6 +8252,18 @@ msgstr ""
 
 #: crates/yapfast-iced/src/reactions.rs
 msgid "Remove Reaction"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "remove the friend"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "remove the friend request"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "remove the timeout"
 msgstr ""
 
 #: crates/yapfast-iced/src/place_menus.rs
@@ -6670,6 +8342,10 @@ msgstr ""
 msgid "Require 2FA for moderator actions"
 msgstr ""
 
+#: crates/yapfast-core/src/application/slash.rs
+msgid "Required"
+msgstr ""
+
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Required. Choose at least one."
 msgstr ""
@@ -6694,12 +8370,16 @@ msgstr ""
 msgid "Reset Banner"
 msgstr ""
 
-#: crates/yapfast-iced/src/settings/font.rs
+#: crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/settings/font.rs
 msgid "Reset to default"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/share.rs
 msgid "Resolution"
+msgstr ""
+
+#: crates/yapfast-core/src/call_details.rs
+msgid "Resolution:"
 msgstr ""
 
 #: crates/yapfast-iced/src/message/mod.rs
@@ -6712,6 +8392,10 @@ msgstr ""
 
 #: src/desktop.rs
 msgid "Restarting…"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Resting the pointer on something covered shows it until the pointer leaves."
 msgstr ""
 
 #: crates/yapfast-iced/src/signin.rs
@@ -6790,6 +8474,10 @@ msgstr ""
 msgid "ROLES/MEMBERS"
 msgstr ""
 
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Runs a plugin's action. The plugin is told the action ran, and never which keys you pressed."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Runs the effects Windows and your sound driver add to the microphone."
 msgstr ""
@@ -6800,6 +8488,18 @@ msgstr ""
 
 #: crates/yapfast-iced/src/looks.rs crates/yapfast-iced/src/profile/name_style.rs
 msgid "Sakura"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Sam"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Sam Rivers"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Same as above"
 msgstr ""
 
 #: crates/yapfast-iced/src/image_viewer.rs crates/yapfast-iced/src/message/attachments.rs crates/yapfast-iced/src/onboarding.rs crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/server_settings/people.rs crates/yapfast-iced/src/server_settings/soundboard.rs crates/yapfast-iced/src/status.rs
@@ -6834,12 +8534,20 @@ msgstr ""
 msgid "Save or cancel the theme being edited first."
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "save the channel"
+msgstr ""
+
 #: crates/yapfast-iced/src/image_viewer.rs
 msgid "Save Video"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/corner.rs crates/yapfast-iced/src/message/attachments.rs
 msgid "Save {}"
+msgstr ""
+
+#: crates/yapfast-core/src/application.rs
+msgid "Saved {}."
 msgstr ""
 
 #: crates/yapfast-iced/src/onboarding.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/server_settings/expressions.rs crates/yapfast-iced/src/server_settings/people.rs crates/yapfast-iced/src/server_settings/soundboard.rs crates/yapfast-iced/src/settings/pages/account.rs crates/yapfast-iced/src/status.rs crates/yapfast-iced-kit/src/form.rs
@@ -6866,8 +8574,28 @@ msgstr ""
 msgid "Screen or window"
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "Screen sharing isn't available on this system."
+msgstr ""
+
+#: crates/yapfast-core/src/stream_worker.rs
+msgid "Screen sharing stopped unexpectedly."
+msgstr ""
+
+#: crates/yapfast-core/src/stream_worker.rs
+msgid "Screen sharing stopped."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Screen sharing uses the graphics card's video encoder."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Screen sharing was cancelled, or this desktop has no screen sharing dialog."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs crates/yapfast-core/src/stream_worker.rs
+msgid "Screen {}"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/share.rs
@@ -7066,6 +8794,10 @@ msgstr ""
 msgid "Send Messages in Threads and Posts"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "send or accept the friend request"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Send packets before joining a call"
 msgstr ""
@@ -7098,12 +8830,24 @@ msgstr ""
 msgid "Sending"
 msgstr ""
 
+#: crates/yapfast-core/src/application/slash.rs
+msgid "Sending command…"
+msgstr ""
+
 #: crates/yapfast-iced/src/composer.rs
 msgid "Sending is locked until this device is verified."
 msgstr ""
 
+#: crates/yapfast-iced/src/composer.rs
+msgid "Sending voice message..."
+msgstr ""
+
 #: crates/yapfast-iced/src/composer.rs crates/yapfast-iced/src/friends/mod.rs crates/yapfast-iced/src/message/mod.rs crates/yapfast-iced/src/thread.rs
 msgid "Sending..."
+msgstr ""
+
+#: crates/yapfast-core/src/call_details.rs
+msgid "Sending:"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -7114,8 +8858,40 @@ msgstr ""
 msgid "SENSITIVE CONTENT FILTERS"
 msgstr ""
 
+#: crates/yapfast-core/src/discord.rs crates/yapfast-core/src/discord_text/render.rs
+msgid "Sent a file"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/render.rs
+msgid "Sent a message"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/render.rs
+msgid "Sent a picture"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/render.rs
+msgid "Sent a sticker"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Sent by any of the selected types of author"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Sent by any of the selected users"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/people.rs
 msgid "Sent excessive DMs to non-friend server members in last 24 hrs"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_popout.rs
+msgid "Sent in a specific channel"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "Sent in any of the selected channels"
 msgstr ""
 
 #: crates/yapfast-iced/src/friends/requests.rs
@@ -7128,6 +8904,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/friends/mod.rs
 msgid "Sent {} a friend request."
+msgstr ""
+
+#: crates/yapfast-core/src/discord.rs
+msgid "Sent {} files"
 msgstr ""
 
 #: crates/yapfast-iced/src/friends/requests.rs
@@ -7178,8 +8958,16 @@ msgstr ""
 msgid "Server deafen"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "server deafen them"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/people.rs
 msgid "Server Discovery"
+msgstr ""
+
+#: crates/yapfast-iced/src/server_dialogs.rs
+msgid "Server Folder"
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/profile.rs
@@ -7194,12 +8982,28 @@ msgstr ""
 msgid "Server mute"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "server mute them"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "SERVER NAME"
 msgstr ""
 
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "Server name"
+msgstr ""
+
+#: crates/yapfast-core/src/application/join.rs
+msgid "Server name must be at least 2 characters."
+msgstr ""
+
+#: crates/yapfast-iced/src/privacy.rs
+msgid "Server names and icons"
+msgstr ""
+
+#: crates/yapfast-iced/src/privacy.rs
+msgid "Server names, icons and tags in navigation. Off by default."
 msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/page.rs
@@ -7250,8 +9054,16 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
+#: crates/yapfast-core/src/application.rs
+msgid "Several people"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "Share my activity"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/popups/share.rs
+msgid "Share Stream Audio"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -7366,6 +9178,10 @@ msgstr ""
 msgid "Show Members"
 msgstr ""
 
+#: crates/yapfast-iced/src/timeline/view.rs
+msgid "Show Message"
+msgstr ""
+
 #: crates/yapfast-iced/src/message/mod.rs crates/yapfast-iced/src/profile/full.rs crates/yapfast-iced-kit/src/form.rs
 msgid "Show more"
 msgstr ""
@@ -7427,6 +9243,10 @@ msgid "Show the code"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Show the unread count on the taskbar icon"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Show user avatars"
 msgstr ""
 
@@ -7436,6 +9256,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Show what messages say"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Show what's under the pointer"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -7471,6 +9295,10 @@ msgid "Sign in"
 msgstr ""
 
 #: crates/yapfast-iced/src/signin.rs
+msgid "Sign in at discord.com in your browser. Open Developer Tools, choose Network and reload the page. Select a /users/@me request and copy the Authorization value from Request Headers."
+msgstr ""
+
+#: crates/yapfast-iced/src/signin.rs
 msgid "Sign in to Yapfast"
 msgstr ""
 
@@ -7490,8 +9318,16 @@ msgstr ""
 msgid "SIGNALS"
 msgstr ""
 
+#: crates/yapfast-core/src/application/session.rs
+msgid "Signing out..."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/discord.rs
 msgid "Signs Yapfast out of Discord on this computer."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Silence sounds"
 msgstr ""
 
 #: crates/yapfast-iced/src/onboarding.rs
@@ -7510,8 +9346,28 @@ msgstr ""
 msgid "Slow down! Are you sure?"
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "Slow down! You're clicking too fast."
+msgstr ""
+
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "SLOWMODE"
+msgstr ""
+
+#: crates/yapfast-iced/src/typing.rs
+msgid "Slowmode Immune"
+msgstr ""
+
+#: crates/yapfast-iced/src/typing.rs
+msgid "Slowmode is enabled."
+msgstr ""
+
+#: crates/yapfast-iced/src/typing.rs
+msgid "Slowmode is enabled. Members can send one message every {}"
+msgstr ""
+
+#: crates/yapfast-iced/src/typing.rs
+msgid "Slowmode is enabled. Members can send one message every {}."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -7528,6 +9384,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "So you can see them from anywhere in the app."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Soft blur"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/sounds.rs
@@ -7596,6 +9456,14 @@ msgstr ""
 
 #: crates/yapfast-iced/src/forum.rs
 msgid "SORT BY"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/expressions.rs
+msgid "Sound file is empty."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/expressions.rs
+msgid "Sound file is too big. Sounds must be under {}."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/soundboard.rs
@@ -7738,6 +9606,10 @@ msgstr ""
 msgid "Started by "
 msgstr ""
 
+#: crates/yapfast-core/src/call_details.rs
+msgid "Starting"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Starting and closing"
 msgstr ""
@@ -7786,6 +9658,10 @@ msgstr ""
 msgid "Stickers"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/stickers.rs
+msgid "Stickers aren't on Matrix."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/expressions.rs
 msgid "Stickers can be static (JPG, PNG) or animated (APNG, GIF). Stickers must be exactly 320 x 320 pixels and no larger than 512 KB. We will automatically resize static JPG, PNG and animated GIF stickers for you."
 msgstr ""
@@ -7806,12 +9682,20 @@ msgstr ""
 msgid "Stop ignoring"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "stop ignoring them"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/keybinds.rs
 msgid "Stop recording"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/corner.rs crates/yapfast-iced/src/call/dock.rs
 msgid "Stop sharing"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/popups/share.rs
+msgid "Stop Streaming"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/voice.rs
@@ -7830,6 +9714,10 @@ msgstr ""
 msgid "Stream"
 msgstr ""
 
+#: crates/yapfast-iced/src/call/corner.rs crates/yapfast-iced/src/call/popups/person.rs crates/yapfast-iced/src/call/popups/share.rs
+msgid "Stream Quality"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Stream Settings"
 msgstr ""
@@ -7842,12 +9730,40 @@ msgstr ""
 msgid "Streamer Mode"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Streamer mode is off"
+msgstr ""
+
+#: crates/yapfast-iced/src/privacy_notice.rs crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Streamer mode is on"
+msgstr ""
+
+#: crates/yapfast-iced/src/privacy_notice.rs
+msgid "Streamer mode on"
+msgstr ""
+
+#: crates/yapfast-iced/src/privacy_notice.rs
+msgid "Streamer mode settings"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Streaming"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/dock.rs
 msgid "Streaming to {0} · {1} watching"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/dock.rs
 msgid "Streaming to {}"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs crates/yapfast-iced/src/active_now.rs
+msgid "Streaming {}"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Strong blur"
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/people.rs
@@ -7894,12 +9810,12 @@ msgstr ""
 msgid "Surprise Me"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/share.rs
-msgid "Switch"
-msgstr ""
-
 #: crates/yapfast-iced/src/status.rs
 msgid "Switch Accounts"
+msgstr ""
+
+#: crates/yapfast-iced/src/accounts.rs
+msgid "Switch accounts, sign in, sign out, go wild."
 msgstr ""
 
 #: crates/yapfast-iced/src/call/dm.rs
@@ -7912,6 +9828,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/call/dm.rs
 msgid "Switch voice channel?"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/dm.rs
+msgid "Switch with your camera on?"
 msgstr ""
 
 #: crates/yapfast-core/src/emoji.rs
@@ -7928,6 +9848,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/server_dialogs.rs
 msgid "Sync permissions?"
+msgstr ""
+
+#: crates/yapfast-iced/src/server_settings/extras.rs
+msgid "Sync Template"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -7951,6 +9875,10 @@ msgid "SYSTEM MESSAGES CHANNEL"
 msgstr ""
 
 #: crates/yapfast-iced/src/forum.rs
+msgid "TAG MATCHING"
+msgstr ""
+
+#: crates/yapfast-iced/src/forum.rs
 msgid "TAGS"
 msgstr ""
 
@@ -7960,6 +9888,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Take out your room's echo"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "take the role away"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -8026,6 +9958,70 @@ msgstr ""
 msgid "Text, menus and popouts stay solid."
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "That channel is unavailable"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "That didn't work. Check it and try again."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/overwrites.rs crates/yapfast-core/src/discord_text/roles.rs
+msgid "That didn't work: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "That doesn't look like a Discord token."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/expressions.rs
+msgid "That emoji was too big! Emoji must be under {} KB."
+msgstr ""
+
+#: crates/yapfast-core/src/chat.rs
+msgid "That file type is not supported."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/commands.rs
+msgid "That isn't a Discord room."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "That isn't an authorization link."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "That message has no file to save."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/commands.rs
+msgid "That message is still sending, so it can't be cancelled."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "That poll is gone."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "That reaction is gone."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "That screen is gone."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "That screen or window is gone."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/expressions.rs
+msgid "That sticker was too big! Stickers must be under {}."
+msgstr ""
+
+#: crates/yapfast-core/src/application/discord_account.rs
+msgid "That's already your username."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The accounts people link, such as Steam or GitHub, on the card as on the full profile."
 msgstr ""
@@ -8074,8 +10070,20 @@ msgstr ""
 msgid "The clipboard holds no text."
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "The code expired."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The colours that run across a name with a gradient or holographic role colour."
+msgstr ""
+
+#: crates/yapfast-core/src/application.rs
+msgid "The connection has stopped. Restart Yapfast to restore your session."
+msgstr ""
+
+#: crates/yapfast-iced/src/crash_dialog.rs
+msgid "The crash report could not be saved."
 msgstr ""
 
 #: crates/yapfast-core/src/discord_link.rs
@@ -8090,8 +10098,16 @@ msgstr ""
 msgid "The download of {} couldn't be verified, so it wasn't installed."
 msgstr ""
 
+#: crates/yapfast-iced/src/custom_sounds.rs
+msgid "The file is too large."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The fonts and colours people give their display names."
+msgstr ""
+
+#: crates/yapfast-core/src/application/places.rs
+msgid "The forum's tags are no longer available."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -8130,6 +10146,10 @@ msgstr ""
 msgid "The line and emoji under your name."
 msgstr ""
 
+#: crates/yapfast-core/src/application/oauth.rs
+msgid "The link adds it only to a server you can't add apps to."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The links still go to the same page."
 msgstr ""
@@ -8138,12 +10158,24 @@ msgstr ""
 msgid "The log is empty."
 msgstr ""
 
+#: crates/yapfast-core/src/application/messages.rs
+msgid "The message couldn't be forwarded to {}: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/commands.rs
+msgid "The message you added is over {} characters."
+msgstr ""
+
 #: crates/yapfast-iced/src/forward.rs
 msgid "The message you added will not be sent to slowmode channel: {}."
 msgstr ""
 
 #: crates/yapfast-iced/src/forward.rs
 msgid "The message you added will not be sent to slowmode channels: {}."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "The microphone didn't open in time."
 msgstr ""
 
 #: src/update.rs
@@ -8166,6 +10198,14 @@ msgstr ""
 msgid "The order of the day, month and year."
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "The original message couldn't be loaded."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "The original message was deleted."
+msgstr ""
+
 #: crates/yapfast-iced/src/call/dm.rs
 msgid "the other channel"
 msgstr ""
@@ -8178,8 +10218,24 @@ msgstr ""
 msgid "The pictures behind people's rows in the member list and on your account card."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/advanced.rs
+msgid "The proxy changes when Yapfast restarts. Restarting leaves any call."
+msgstr ""
+
+#: crates/yapfast-core/src/application/polls.rs
+msgid "The question can be at most 300 characters."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/profile.rs
 msgid "The recommended minimum size is 960x540 and recommended aspect ratio is 16:9."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "The red circle with your unread mentions and direct messages."
+msgstr ""
+
+#: src/update.rs
+msgid "The release list is too large to be right."
 msgstr ""
 
 #: src/update/signature.rs
@@ -8196,6 +10252,10 @@ msgstr ""
 
 #: src/update/install.rs
 msgid "The release's sums aren't text."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "The selected audio window is no longer available"
 msgstr ""
 
 #: crates/yapfast-iced/src/custom_sounds.rs
@@ -8218,6 +10278,22 @@ msgstr ""
 msgid "The soft edge a theme puts round text."
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "The speakers didn't open in time."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "The stream ended before it started."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "The stream is full."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "The stream was stopped before it started."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The tag and its badge beside people's names."
 msgstr ""
@@ -8236,6 +10312,10 @@ msgstr ""
 
 #: src/update/install.rs
 msgid "The update's path has a character the installer can't be started with."
+msgstr ""
+
+#: crates/yapfast-core/src/stream_worker.rs
+msgid "The video stopped unexpectedly."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs
@@ -8306,12 +10386,24 @@ msgstr ""
 msgid "There are no threads."
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/own_profile.rs
+msgid "There was a problem updating your profile: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/own_profile.rs
+msgid "There was a problem updating your server profile: {}"
+msgstr ""
+
 #: src/update/install.rs
 msgid "There's no AppImage for this version yet."
 msgstr ""
 
 #: src/update/install.rs
 msgid "There's no download for your system yet."
+msgstr ""
+
+#: src/update/install.rs
+msgid "There's no macOS package for this version yet."
 msgstr ""
 
 #: src/update/install.rs
@@ -8338,6 +10430,10 @@ msgstr ""
 msgid "They come straight from Discord and take about 5 MB on this device. Sound files of your own still play in place of them while Custom sound set is on."
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "They don't take friend requests from people they don't know."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "They get notified of your reply. Switch it for one reply with @ On on the reply bar."
 msgstr ""
@@ -8358,8 +10454,16 @@ msgstr ""
 msgid "Thinking co-op after nine, if people are up for it."
 msgstr ""
 
+#: crates/yapfast-core/src/keybinds.rs
+msgid "This action doesn't do anything! Please choose one from the drop down."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "This action will remove the link between your Discord account and {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/interactions.rs
+msgid "This app opens a page Yapfast can't show. Use it in Discord."
 msgstr ""
 
 #: crates/yapfast-iced/src/header_popovers.rs
@@ -8382,24 +10486,88 @@ msgstr ""
 msgid "This device"
 msgstr ""
 
+#: crates/yapfast-core/src/application.rs
+msgid "This device is still unverified. Verify it in another client or enter your recovery key."
+msgstr ""
+
+#: crates/yapfast-core/src/emoji/card.rs
+msgid "This emoji is from"
+msgstr ""
+
+#: crates/yapfast-core/src/emoji/card.rs
+msgid "This emoji is from one of your servers."
+msgstr ""
+
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "This event has ended."
+msgstr ""
+
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "This event is going on now."
+msgstr ""
+
 #: crates/yapfast-iced/src/bot_modal.rs
 msgid "This form has a part Yapfast can't fill yet. Use it in Discord."
+msgstr ""
+
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "This gift can only be redeemed in Discord. Open it in the browser to redeem it there."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "This gift code is invalid or has expired."
+msgstr ""
+
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "This gift has already been redeemed."
 msgstr ""
 
 #: crates/yapfast-iced/src/header_popovers.rs
 msgid "This group has no room for more."
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "This image is no longer available."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/interactions.rs
+msgid "This interaction failed"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "This invite is invalid or has expired."
+msgstr ""
+
 #: crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "This is a dangerous permission to grant."
+msgstr ""
+
+#: crates/yapfast-core/src/emoji/card.rs
+msgid "This is a default emoji. It can be used anywhere."
+msgstr ""
+
+#: crates/yapfast-core/src/emoji/card.rs
+msgid "This is a {} sticker."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "This is Awkward"
 msgstr ""
 
+#: crates/yapfast-iced/src/message/mod.rs
+msgid "This is only visible to moderators and indicates this user is timed out."
+msgstr ""
+
 #: crates/yapfast-iced/src/timeline/view.rs
 msgid "This is the beginning of this server."
+msgstr ""
+
+#: crates/yapfast-iced/src/timeline/view.rs
+msgid "This is the beginning of your direct message history with "
+msgstr ""
+
+#: crates/yapfast-iced/src/timeline/view.rs
+msgid "This is the beginning of your direct message history."
 msgstr ""
 
 #: crates/yapfast-iced/src/timeline/view.rs
@@ -8434,6 +10602,10 @@ msgstr ""
 msgid "This is the start of {}."
 msgstr ""
 
+#: src/update/install.rs
+msgid "This is your modified Yapfast. The official version isn't installed over it, so your changes stay."
+msgstr ""
+
 #: crates/yapfast-iced/src/dialogs.rs
 msgid "This link goes to"
 msgstr ""
@@ -8448,6 +10620,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "This option is not available for Community Servers."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "This picture is no longer available."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/profile.rs
@@ -8478,8 +10654,44 @@ msgstr ""
 msgid "This server has every boost perk."
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "This server has paused invites."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "This server is full."
+msgstr ""
+
+#: crates/yapfast-core/src/application/server_settings/safety.rs
+msgid "This setting can only be changed by a server owner with 2FA enabled on their account."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/accessibility.rs
 msgid "This setting has been automatically disabled because of your Reduced Motion setting."
+msgstr ""
+
+#: crates/yapfast-core/src/emoji/card.rs
+msgid "This sticker is from"
+msgstr ""
+
+#: crates/yapfast-core/src/emoji/card.rs
+msgid "This sticker is from a server that is either invite-only or unavailable."
+msgstr ""
+
+#: crates/yapfast-core/src/emoji/card.rs
+msgid "This sticker is from one of your servers."
+msgstr ""
+
+#: crates/yapfast-core/src/emoji/card.rs
+msgid "This sticker is from one of your servers. Get Nitro to use it everywhere."
+msgstr ""
+
+#: crates/yapfast-core/src/emoji/card.rs
+msgid "This sticker is from this server. Get Nitro to use it everywhere."
+msgstr ""
+
+#: crates/yapfast-core/src/emoji/card.rs
+msgid "This sticker is from this server. You can use it everywhere."
 msgstr ""
 
 #: crates/yapfast-iced/src/call/stage/mod.rs
@@ -8496,6 +10708,14 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "This theme makes the window {0}% see-through, {1}. Choose My own to set your own."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text.rs
+msgid "This video is no longer available."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text.rs
+msgid "This voice message is no longer available."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/profile.rs
@@ -8546,8 +10766,16 @@ msgstr ""
 msgid "Time out {}"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "time them out"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/full.rs
 msgid "Time to impress them with your taste...drop an invite link to your favorite server"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Timed out connecting to Discord."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/people.rs
@@ -8586,6 +10814,38 @@ msgstr ""
 msgid "Today at {time}"
 msgstr ""
 
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Toggle Deafen"
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Toggle Mute"
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Toggle Streamer Mode"
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Toggle streamer mode on and off."
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Toggle to switch between Push To Talk and Voice Activity mode."
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Toggle VAD"
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Toggle your microphone's transmission on and off."
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Toggle your speaker's playback on and off. Also disables your microphone while deafened."
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "TOKEN"
 msgstr ""
@@ -8598,8 +10858,16 @@ msgstr ""
 msgid "Too long by {}"
 msgstr ""
 
+#: crates/yapfast-core/src/chat.rs
+msgid "Too many uploads!"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Toon"
+msgstr ""
+
+#: crates/yapfast-core/src/application/channel_settings/mod.rs
+msgid "Topics can be up to {} characters."
 msgstr ""
 
 #: crates/yapfast-iced/src/person_menu.rs
@@ -8638,6 +10906,14 @@ msgstr ""
 msgid "Trending GIFs"
 msgstr ""
 
+#: crates/yapfast-core/src/application/slash.rs
+msgid "True"
+msgstr ""
+
+#: crates/yapfast-iced/src/search.rs
+msgid "Try adding authorType: user to your search."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/connected_apps.rs crates/yapfast-iced/src/signin.rs
 msgid "Try again"
 msgstr ""
@@ -8650,12 +10926,20 @@ msgstr ""
 msgid "Try the layout with sample conversations. Nothing leaves this computer."
 msgstr ""
 
+#: crates/yapfast-iced/src/privacy_notice.rs crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Turn off"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Turn off camera"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/dock.rs
 msgid "Turn off noise suppression"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/privacy_notice.rs
+msgid "Turn off streamer mode"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
@@ -8666,12 +10950,20 @@ msgstr ""
 msgid "Turn off to show all mention counts in red."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Turn on"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Turn on camera"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/dock.rs
 msgid "Turn on noise suppression"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/dock.rs
+msgid "Turn on streamer mode"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -8722,8 +11014,16 @@ msgstr ""
 msgid "Unable to load server profile"
 msgstr ""
 
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Unassigned"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/soundboard.rs
 msgid "Unavailable"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/popups/share.rs
+msgid "Unavailable application"
 msgstr ""
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
@@ -8734,8 +11034,16 @@ msgstr ""
 msgid "Unblock"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "unblock them"
+msgstr ""
+
 #: crates/yapfast-iced/src/account.rs crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Undeafen"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "undeafen them"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/sounds.rs
@@ -8760,6 +11068,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/call/details.rs crates/yapfast-iced/src/server_settings/people.rs
 msgid "Unknown"
+msgstr ""
+
+#: crates/yapfast-iced/src/server_settings/extras.rs
+msgid "Unknown channel"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/keybinds.rs
@@ -8822,12 +11134,24 @@ msgstr ""
 msgid "Unmute server"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "unmute the DM"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "unmute them"
+msgstr ""
+
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Unmute thread"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "Unmuting"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Unnamed group"
 msgstr ""
 
 #: crates/yapfast-iced/src/message/hover_bar.rs crates/yapfast-iced/src/place_menus.rs
@@ -8846,6 +11170,14 @@ msgstr ""
 msgid "Unpin message"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "unpin the channel"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "unpin the message"
+msgstr ""
+
 #: src/tray.rs
 msgid "Unread messages"
 msgstr ""
@@ -8856,6 +11188,14 @@ msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Unrestricted"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/expressions.rs
+msgid "Unsupported audio format. Choose an MP3 or OGG file."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/expressions.rs
+msgid "Unsupported file format"
 msgstr ""
 
 #: crates/yapfast-iced/src/place_menus.rs
@@ -8962,6 +11302,10 @@ msgstr ""
 msgid "Update Sticker"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "update the thread"
+msgstr ""
+
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Update Thread"
 msgstr ""
@@ -9004,6 +11348,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "Upload Icon"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/desktop_icons.rs
+msgid "Upload image…"
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/mod.rs
@@ -9056,6 +11404,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/mfa.rs
 msgid "Use a passkey or security key"
+msgstr ""
+
+#: crates/yapfast-iced/src/custom_sounds.rs
+msgid "Use a sound no longer than {} seconds."
 msgstr ""
 
 #: crates/yapfast-iced/src/signin.rs
@@ -9130,6 +11482,10 @@ msgstr ""
 msgid "Use the system title bar"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Use the Yapfast icon for themes without a matching icon."
+msgstr ""
+
 #: crates/yapfast-core/src/application/channel_settings/permissions.rs crates/yapfast-core/src/application/server_settings/audit_log.rs crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Use Voice Activity"
 msgstr ""
@@ -9154,6 +11510,10 @@ msgstr ""
 msgid "used"
 msgstr ""
 
+#: crates/yapfast-iced/src/server_settings/extras.rs
+msgid "Used {} times"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/people.rs
 msgid "User can't talk in server until they change their member name"
 msgstr ""
@@ -9172,6 +11532,14 @@ msgstr ""
 
 #: crates/yapfast-iced/src/friends/mod.rs crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/account.rs
 msgid "Username"
+msgstr ""
+
+#: crates/yapfast-core/src/application/discord_account.rs
+msgid "Username cannot contain repeating dots."
+msgstr ""
+
+#: crates/yapfast-iced/src/privacy.rs
+msgid "Usernames (@handle)"
 msgstr ""
 
 #: crates/yapfast-iced/src/channel_settings.rs
@@ -9346,12 +11714,28 @@ msgstr ""
 msgid "Voice disconnected"
 msgstr ""
 
+#: crates/yapfast-core/src/voice.rs
+msgid "Voice ended. Join again to reconnect."
+msgstr ""
+
+#: crates/yapfast-core/src/application/session.rs
+msgid "Voice is unavailable. Reconnect and retry."
+msgstr ""
+
+#: crates/yapfast-core/src/voice_message.rs
+msgid "Voice message"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/details.rs
 msgid "Voice Privacy Code"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Voice processing"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/account.rs
+msgid "Voice recording failed."
 msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/device.rs
@@ -9370,6 +11754,10 @@ msgstr ""
 msgid "Votes"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/advanced.rs
+msgid "Wait before connecting"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Waiting for stream..."
 msgstr ""
@@ -9380,6 +11768,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/search.rs
 msgid "Want to filter out search results from bots?"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Want to Play"
 msgstr ""
 
 #: crates/yapfast-iced/src/friends/requests.rs
@@ -9402,8 +11794,16 @@ msgstr ""
 msgid "Watch stream?"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/details.rs
+#: crates/yapfast-core/src/i18n.rs crates/yapfast-iced/src/call/details.rs
 msgid "Watching"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Watching a stream uses the graphics card's video decoder."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs crates/yapfast-iced/src/active_now.rs
+msgid "Watching {}"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/stage/mod.rs
@@ -9422,6 +11822,14 @@ msgstr ""
 msgid "We broke something. Come back later."
 msgstr ""
 
+#: crates/yapfast-iced/src/search.rs
+msgid "We can only return up to 400 pages of results. Try making your search more specific!"
+msgstr ""
+
+#: crates/yapfast-iced/src/search.rs
+msgid "We dropped the magnifying glass. Can you try searching again?"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/profile.rs
 msgid "We recommend an image of at least 512x512."
 msgstr ""
@@ -9430,8 +11838,20 @@ msgstr ""
 msgid "We searched far and wide. Unfortunately, no results were found."
 msgstr ""
 
+#: crates/yapfast-iced/src/search.rs
+msgid "We've hidden {} from users you've blocked."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Wear headphones, or it echoes."
+msgstr ""
+
+#: crates/yapfast-iced/src/server_settings/extras.rs
+msgid "Webhook"
+msgstr ""
+
+#: crates/yapfast-iced/src/server_settings/extras.rs
+msgid "Webhook name"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/about.rs
@@ -9450,6 +11870,14 @@ msgstr ""
 msgid "Welcome to #{}!"
 msgstr ""
 
+#: crates/yapfast-iced/src/search.rs
+msgid "We’ve hidden {} from users you’ve ignored."
+msgstr ""
+
+#: crates/yapfast-iced/src/search.rs
+msgid "We’ve hidden {} messages from users you’ve blocked and ignored."
+msgstr ""
+
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "We’ve paused this preview to save your resources."
 msgstr ""
@@ -9462,8 +11890,16 @@ msgstr ""
 msgid "What people in the server are playing, above its member list."
 msgstr ""
 
+#: crates/yapfast-iced/src/privacy.rs
+msgid "What plugins mark private"
+msgstr ""
+
 #: crates/yapfast-iced/src/switcher.rs
 msgid "What question do you want to ask?"
+msgstr ""
+
+#: crates/yapfast-iced/src/privacy.rs
+msgid "What the DM list says under each name."
 msgstr ""
 
 #: crates/yapfast-iced/src/status.rs
@@ -9484,6 +11920,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/plugins/hook_order.rs
 msgid "When opening a link"
+msgstr ""
+
+#: crates/yapfast-iced/src/search_filters.rs
+msgid "When the message was sent"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/plugins/hook_order.rs
@@ -9514,8 +11954,16 @@ msgstr ""
 msgid "Which helps when you write apps that use the Discord API."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "While a capture program runs"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/accessibility.rs
 msgid "While Yapfast is focused"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "While you share your screen"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -9558,8 +12006,24 @@ msgstr ""
 msgid "Write your answer..."
 msgstr ""
 
+#: crates/yapfast-iced/src/window_bar.rs
+msgid "Yapfast"
+msgstr ""
+
+#: crates/yapfast-core/src/application/slash.rs
+msgid "Yapfast can't fill this option yet"
+msgstr ""
+
 #: crates/yapfast-iced/src/bot_modal.rs
 msgid "Yapfast can't fill this part yet."
+msgstr ""
+
+#: crates/yapfast-core/src/video_player.rs
+msgid "Yapfast can't play this file."
+msgstr ""
+
+#: crates/yapfast-core/src/video_player.rs
+msgid "Yapfast can't play this video."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/voice.rs
@@ -9572,6 +12036,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/device.rs crates/yapfast-iced/src/settings/voice.rs
 msgid "Yapfast can't read this microphone. Check that it's connected, or choose another."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Yapfast can't show this image. Save it to open it elsewhere."
 msgstr ""
 
 #: crates/yapfast-iced/src/components.rs
@@ -9590,8 +12058,68 @@ msgstr ""
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "Yapfast checks for the listed process names before showing the window and every three seconds after that."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Yapfast could not read a file."
+msgstr ""
+
+#: crates/yapfast-core/src/chat.rs crates/yapfast-core/src/discord_text/expressions.rs crates/yapfast-core/src/discord_text/own_profile.rs
+msgid "Yapfast could not read {}."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Yapfast couldn't copy this picture. Save it instead."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs
+msgid "Yapfast couldn't download this image from Discord. Try again."
+msgstr ""
+
+#: crates/yapfast-core/src/voice_message.rs
+msgid "Yapfast couldn't download this voice message."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/commands.rs
+msgid "Yapfast couldn't find that message."
+msgstr ""
+
+#: crates/yapfast-core/src/application/messages.rs
+msgid "Yapfast couldn't find that message. It may have been deleted."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_link.rs
+msgid "Yapfast couldn't link Discord: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Yapfast couldn't open the speakers."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text.rs
+msgid "Yapfast couldn't play this file."
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text.rs
+msgid "Yapfast couldn't play this video."
+msgstr ""
+
+#: crates/yapfast-core/src/voice_message.rs
+msgid "Yapfast couldn't play this voice message."
+msgstr ""
+
+#: crates/yapfast-core/src/application/interactions.rs
+msgid "Yapfast couldn't show this app's form."
+msgstr ""
+
 #: src/keybinds.rs
 msgid "Yapfast couldn't watch keys in other apps"
+msgstr ""
+
+#: crates/yapfast-iced/src/crash_dialog.rs
+msgid "Yapfast crashed"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/window.rs
@@ -9674,6 +12202,14 @@ msgstr ""
 msgid "Yesterday at {time}"
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "You already have what this gift grants."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "You aren't allowed to stream or watch here."
+msgstr ""
+
 #: crates/yapfast-iced/src/uploads.rs
 msgid "You can add comments before uploading."
 msgstr ""
@@ -9688,8 +12224,36 @@ msgid_plural "You can add {n} more friends."
 msgstr[0] ""
 msgstr[1] ""
 
+#: crates/yapfast-core/src/discord_text/commands.rs
+msgid "You can forward that message once it has been sent."
+msgstr ""
+
+#: crates/yapfast-core/src/application.rs
+msgid "You can have up to {} favourite emoji."
+msgstr ""
+
+#: crates/yapfast-core/src/application/stickers.rs
+msgid "You can have up to {} favourite stickers."
+msgstr ""
+
 #: crates/yapfast-iced/src/dialogs.rs
 msgid "You can hold down shift when clicking "
+msgstr ""
+
+#: crates/yapfast-core/src/application/places.rs
+msgid "You can no longer delete this thread."
+msgstr ""
+
+#: crates/yapfast-core/src/application/places.rs
+msgid "You can no longer make this change to the thread."
+msgstr ""
+
+#: crates/yapfast-core/src/chat.rs
+msgid "You can only upload {} files at a time!"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_text/open_channel.rs crates/yapfast-core/src/discord_text/stickers.rs
+msgid "You can reply once that message has been sent."
 msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/card.rs
@@ -9698,6 +12262,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/page.rs
 msgid "You can't change your nickname in this server."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "You can't redeem a gift you made."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/roles/editor.rs
@@ -9734,6 +12302,14 @@ msgstr ""
 
 #: crates/yapfast-iced/src/profile/full.rs
 msgid "You don't have any servers in common"
+msgstr ""
+
+#: crates/yapfast-core/src/application/compose.rs
+msgid "You don't have permission to attach files here."
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "You don't have permission to do that in this server."
 msgstr ""
 
 #: crates/yapfast-iced/src/search_filters.rs
@@ -9800,6 +12376,10 @@ msgstr ""
 msgid "You skipped {}. We'll tell you about the next one."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "you turned it on"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "You will no longer be able to access features of the \"{}\" connection on your Discord account. You will also be removed from servers that require it."
 msgstr ""
@@ -9824,6 +12404,10 @@ msgstr ""
 msgid "You're all caught up!"
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "You're already friends."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "You're already in this server."
 msgstr ""
@@ -9836,12 +12420,24 @@ msgstr ""
 msgid "You're already in {0}. Leave it and join {1}?{2}"
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "You're banned from this server."
+msgstr ""
+
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "You're here alone. Stay as long as you like; others can join later."
 msgstr ""
 
+#: crates/yapfast-core/src/i18n.rs
+msgid "You're in as many servers as Discord allows. Leave one to join another."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/account.rs
 msgid "You're in the preview"
+msgstr ""
+
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "You're interested in this event."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/sounds.rs
@@ -9850,6 +12446,14 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/updates.rs
 msgid "You're running a build from source, so there's nothing to update."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/streamer.rs
+msgid "you're sharing your screen"
+msgstr ""
+
+#: crates/yapfast-iced/src/privacy_notice.rs
+msgid "You're sharing your screen."
 msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs
@@ -9864,6 +12468,10 @@ msgstr ""
 msgid "You're viewing older messages"
 msgstr ""
 
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "You've already redeemed this gift."
+msgstr ""
+
 #: crates/yapfast-iced/src/message/mod.rs
 msgid "YOU'VE BEEN INVITED TO JOIN A SERVER"
 msgstr ""
@@ -9876,12 +12484,32 @@ msgstr ""
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr ""
 
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "You've been sent a gift"
+msgstr ""
+
 #: src/keybinds.rs
 msgid "Your desktop doesn't offer Yapfast global shortcuts"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Your desktop gave it the shortcut {}."
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Your desktop hasn't allowed it yet."
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Your desktop hasn't allowed this shortcut yet. Approve it in your system's global shortcuts settings."
+msgstr ""
+
+#: crates/yapfast-core/src/keybinds.rs
+msgid "Your desktop runs these keybinds in every app: it may ask you to allow each, or give one other keys. Change them in your system's global shortcuts settings."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -9896,8 +12524,20 @@ msgstr ""
 msgid "Your display name, pronouns, avatar, banner and bio."
 msgstr ""
 
+#: crates/yapfast-iced/src/privacy.rs
+msgid "Your email, phone number and account card in Settings, as Discord's Hide Personal Information does."
+msgstr ""
+
+#: crates/yapfast-core/src/chat.rs
+msgid "Your files are too powerful"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/notifications.rs
 msgid "Your Matrix notification rules decide"
+msgstr ""
+
+#: crates/yapfast-core/src/i18n.rs
+msgid "Your microphone isn't connected. Choose another in Voice settings."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -9922,6 +12562,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Your roles on this Discord server don't let you join this channel."
+msgstr ""
+
+#: crates/yapfast-core/src/application/rooms.rs
+msgid "Your roles on this Discord server don't let you read this channel."
 msgstr ""
 
 #: crates/yapfast-iced/src/call/corner.rs crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/popout.rs crates/yapfast-iced/src/call/stage/mod.rs
@@ -9964,8 +12608,16 @@ msgstr ""
 msgid "YouTube (Integration)"
 msgstr ""
 
+#: crates/yapfast-iced/src/image_viewer.rs
+msgid "Zoom In"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Zoom in"
+msgstr ""
+
+#: crates/yapfast-iced/src/image_viewer.rs
+msgid "Zoom Out"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/stage/mod.rs
@@ -10242,10 +12894,6 @@ msgstr ""
 msgid "{} copy"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/device.rs
-msgid "{} Device"
-msgstr ""
-
 #: crates/yapfast-iced/src/profile/full.rs
 msgid "{} doesn't have any activity to share here"
 msgstr ""
@@ -10266,6 +12914,14 @@ msgstr ""
 msgid "{} hr"
 msgstr ""
 
+#: crates/yapfast-core/src/application.rs
+msgid "{} in {}"
+msgstr ""
+
+#: crates/yapfast-core/src/application/link_prompts.rs
+msgid "{} interested"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/dm.rs
 msgid "{} is calling"
 msgstr ""
@@ -10282,12 +12938,24 @@ msgstr ""
 msgid "{} is in the call."
 msgstr ""
 
+#: crates/yapfast-iced/src/privacy_notice.rs
+msgid "{} is running."
+msgstr ""
+
 #: crates/yapfast-iced/src/message/mod.rs
 msgid "{} is thinking…"
 msgstr ""
 
+#: crates/yapfast-core/src/discord_text/own_profile.rs
+msgid "{} isn't a PNG, JPG, GIF or WebP picture."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/card.rs crates/yapfast-iced-kit/src/form.rs
 msgid "{} left"
+msgstr ""
+
+#: crates/yapfast-core/src/voice_roster.rs
+msgid "{} live"
 msgstr ""
 
 #: src/desktop.rs
@@ -10306,8 +12974,16 @@ msgstr ""
 msgid "{} members"
 msgstr ""
 
+#: crates/yapfast-iced/src/search.rs
+msgid "{} messages"
+msgstr ""
+
 #: crates/yapfast-iced/src/status.rs
 msgid "{} min"
+msgstr ""
+
+#: crates/yapfast-iced/src/rail.rs
+msgid "{} more channels"
 msgstr ""
 
 #: crates/yapfast-iced/src/timeline/view.rs
@@ -10316,6 +12992,14 @@ msgstr ""
 
 #: crates/yapfast-iced/src/timeline/view.rs
 msgid "{} new messages"
+msgstr ""
+
+#: crates/yapfast-core/src/call_details.rs
+msgid "{} on the CPU"
+msgstr ""
+
+#: crates/yapfast-core/src/call_details.rs
+msgid "{} on the GPU"
 msgstr ""
 
 #: crates/yapfast-iced/src/discover.rs crates/yapfast-iced/src/message/mod.rs
@@ -10334,6 +13018,22 @@ msgstr ""
 msgid "{} people"
 msgstr ""
 
+#: crates/yapfast-iced/src/search.rs
+msgid "{} results"
+msgstr ""
+
+#: crates/yapfast-iced/src/search.rs
+msgid "{} results indexed so far. We’re still indexing older messages."
+msgstr ""
+
+#: crates/yapfast-iced/src/place_menus.rs
+msgid "{} servers"
+msgstr ""
+
+#: crates/yapfast-core/src/application/interactions.rs
+msgid "{} takes up to {} files."
+msgstr ""
+
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "{} The channel stays here when empty."
 msgstr ""
@@ -10348,10 +13048,6 @@ msgstr ""
 
 #: src/update/install.rs
 msgid "{} updates this copy."
-msgstr ""
-
-#: crates/yapfast-iced/src/call/popups/device.rs
-msgid "{} Volume"
 msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs
@@ -10382,8 +13078,16 @@ msgstr ""
 msgid "{} • applies to all server members"
 msgstr ""
 
+#: crates/yapfast-iced/src/profile/body.rs
+msgid "{}'s profile is private, so some information is hidden. Add them as a friend to see more."
+msgstr ""
+
 #: crates/yapfast-iced/src/call/corner.rs
 msgid "{}'s screen"
+msgstr ""
+
+#: crates/yapfast-core/src/application/join.rs
+msgid "{}'s server"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/popout.rs

@@ -42,6 +42,23 @@ pub fn play_badge<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
         .into()
 }
 
+/// The marks over a video that opens in the browser, as Discord's: play,
+/// and its page.
+fn page_badge<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
+    container(
+        row![
+            ctx.look.glyph(Icon::PlayMark, 18, Color::WHITE),
+            ctx.look.glyph(Icon::Link, 20, Color::WHITE),
+        ]
+        .spacing(8)
+        .align_y(Alignment::Center),
+    )
+    .center_x(78)
+    .center_y(PLAY_BADGE)
+    .style(|_| rounded(crate::style::SMOKE, PLAY_BADGE / 2.0))
+    .into()
+}
+
 /// A message's pictures laid out as its gallery ([`Gallery`]): each in
 /// its cell with round corners, a spoiler covered until clicked; on the
 /// message under the pointer, a Save button on each, and a star on a GIF
@@ -153,7 +170,7 @@ fn cells<'a>(
         } else if let Some(page) = page {
             let poster = mouse_area(stack![
                 shot,
-                container(play_badge(ctx)).center(Length::Fill)
+                container(page_badge(ctx)).center(Length::Fill)
             ])
             .on_press(Message::Link(page.to_owned(), iced::Point::ORIGIN))
             .interaction(iced::mouse::Interaction::Pointer);

@@ -867,8 +867,10 @@ impl Application {
             {
                 let most = yapfast_discord::frecency::MOST_FAVORITE_STICKERS;
                 if self.state.stickers.discord_favorites.len() >= most {
-                    self.state.notice =
-                        Some(format!("You can have up to {most} favourite stickers."));
+                    self.state.notice = Some(crate::i18n::fill(
+                        crate::i18n::tr("You can have up to {} favourite stickers."),
+                        &[&most],
+                    ));
                     return vec![];
                 }
                 self.state.stickers.discord_favorites.push(id);

@@ -583,7 +583,10 @@ impl Controller {
                     Err(_) => {
                         states.send_modify(|state| {
                             state.error = Some(
-                                "Could not start voice. Restart Yapfast and try again.".into(),
+                                crate::i18n::tr(
+                                    "Could not start voice. Restart Yapfast and try again.",
+                                )
+                                .into(),
                             );
                         });
                     }
@@ -667,7 +670,7 @@ async fn worker(
                 )
                 .await;
                 if let Err(error) = result {
-                    let ended = "Voice ended. Join again to reconnect.";
+                    let ended = crate::i18n::tr("Voice ended. Join again to reconnect.");
                     state.error = Some(said(&error.to_string(), ended, ended));
                 }
                 state.disconnected();

@@ -113,6 +113,7 @@ pub enum Pref {
     Notifications(bool),
     NotificationText(bool),
     FlashTaskbar(bool),
+    TaskbarCount(bool),
     SoundInCurrentChannel(bool),
     SoundSet(usize),
     SoundVolume(u32, bool),
@@ -431,6 +432,11 @@ impl Settings {
             Pref::FlashTaskbar(on) => {
                 prefs.flash_taskbar = Some(on);
                 cx.keep("flash_taskbar", on);
+            }
+            Pref::TaskbarCount(on) => {
+                prefs.taskbar_count = Some(on);
+                cx.keep("taskbar_count", on);
+                cx.request(Request::Changed(Shown::TaskbarCount));
             }
             Pref::SoundInCurrentChannel(on) => {
                 prefs.sound_in_current_channel = on;

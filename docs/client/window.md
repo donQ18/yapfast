@@ -157,9 +157,9 @@ clipboard worker.
   window back.
   On Windows the taskbar icon counts the mentions and unread DMs that
   trigger the tray dot. It shows 1–9, or 9+ for ten or more. An unread
-  unmuted DM with no message count contributes one. While the count is
-  visible, the taskbar uses Yapfast's badged logo. The chosen app icon stays
-  in the title bar and returns to the taskbar when the count clears.
+  unmuted DM with no message count contributes one. The count is a red
+  circle Windows lays over the corner of the chosen app icon, as on
+  Discord's. Settings → Window → Icons turns it off and on, at once.
   On Linux, Yapfast sends the same unread total through the session bus
   using Unity LauncherEntry. KDE Plasma, Ubuntu Dock and other compatible
   panels draw the count on Yapfast's launcher and hide it when it reaches

@@ -425,6 +425,8 @@ pub struct Prefs {
     pub notifications: Option<bool>,
     pub notification_text: Option<bool>,
     pub flash_taskbar: Option<bool>,
+    /// The unread count on the taskbar's icon, on Windows.
+    pub taskbar_count: Option<bool>,
     /// Messages in the conversation in front sound too.
     pub sound_in_current_channel: bool,
     /// Advanced: rendering with the GPU from the next start, closing to the
@@ -1035,13 +1037,13 @@ impl Voice {
 
     /// How loud one of Yapfast's sounds plays, as a gain.
     pub fn sound_gain(&self, sound: yapfast_core::sounds::Sound) -> f32 {
-        use yapfast_core::sounds::gain;
+        use yapfast_core::sounds::{event_gain, gain};
         let each = if self.adjust_each_sound {
             self.each_volume(sound)
         } else {
             100
         };
-        gain(self.sound_volume.unwrap_or(100)) * gain(each)
+        event_gain(self.sound_volume.unwrap_or(100)) * gain(each)
     }
 
     /// A sound's own volume, as its slider's percentage; until it's set, one

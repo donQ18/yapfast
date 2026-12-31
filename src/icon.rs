@@ -36,11 +36,11 @@ pub fn prepare(path: &Path) -> Result<Vec<u8>, String> {
     let mut bytes = Vec::new();
     std::fs::File::open(path)
         .and_then(|file| file.take(MAX_FILE + 1).read_to_end(&mut bytes))
-        .map_err(|_| "Could not read the chosen image.")?;
+        .map_err(|_| yapfast_core::i18n::tr("Could not read the chosen image."))?;
     if bytes.len() as u64 > MAX_FILE {
-        return Err("Choose an image no larger than 8 MiB.".into());
+        return Err(yapfast_core::i18n::tr("Choose an image no larger than 8 MiB.").into());
     }
-    let invalid = "Choose a readable PNG, ICO, JPEG, WebP or SVG image.";
+    let invalid = yapfast_core::i18n::tr("Choose a readable PNG, ICO, JPEG, WebP or SVG image.");
     let mut reader = ImageReader::new(Cursor::new(&bytes))
         .with_guessed_format()
         .map_err(|_| invalid)?;
@@ -283,6 +283,34 @@ fn rgba(image: RgbaImage) -> Rgba {
     }
 }
 
+/// The unread count as Windows lays it over the taskbar's icon: a red circle
+/// filling `size` pixels, as Discord's.
+#[cfg(any(windows, test))]
+fn badge(size: u32, count: u8) -> Option<Rgba> {
+    // Stroked digits stay readable at small sizes and need no font.
+    const DIGITS: [&str; 9] = [
+        "M2 4L7 0V16M3 16H11",
+        "M1 4Q1 0 6 0Q11 0 11 5Q11 8 1 16H11",
+        "M1 2Q3 0 6 0Q11 0 11 4Q11 8 6 8Q11 8 11 12Q11 16 6 16Q2 16 1 14",
+        "M8 0L1 11H11M8 0V16",
+        "M11 0H2L1 8Q11 5 11 12Q11 16 6 16Q2 16 1 14",
+        "M10 1Q1 -2 1 10Q1 16 6 16Q11 16 11 11Q11 7 6 7Q3 7 1 10",
+        "M1 0H11L4 16",
+        "M6 8C-1 8 -1 0 6 0S13 8 6 8C-1 8 -1 16 6 16S13 8 6 8Z",
+        "M2 15Q11 19 11 6Q11 0 6 0Q1 0 1 5Q1 10 6 10Q9 10 11 7",
+    ];
+    let digit = DIGITS[usize::from(count.clamp(1, 9) - 1)];
+    let (place, width, plus) = if count > 9 {
+        ("translate(4.6 9.6) scale(.8)", 3.2, "M15 8H25M20 3V13")
+    } else {
+        ("translate(10 8)", 3.0, "")
+    };
+    let svg = format!(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#ee5757"/><path transform="{place}" d="{digit}{plus}" fill="none" stroke="#fff" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/></svg>"##
+    );
+    rasterize(svg.as_bytes(), size)
+}
+
 /// An SVG drawn `size` pixels across its wider side, with resvg.
 #[cfg(any(target_os = "linux", target_os = "macos", windows, test))]
 pub fn rasterize(svg: &[u8], size: u32) -> Option<Rgba> {
@@ -385,22 +413,27 @@ impl Drop for NativeIcon {
     }
 }
 
+/// What a window shows: its icons, and the count laid over the taskbar's.
 #[cfg(windows)]
-type WindowIcons = [NativeIcon; 2];
+struct WindowIcons {
+    small: NativeIcon,
+    big: NativeIcon,
+    unread: u8,
+}
 #[cfg(windows)]
 const ICON_PROPERTY: windows_sys::core::PCWSTR = windows_sys::w!("YapfastWindowIcons");
 
 /// Gives the running window its own icons at the Windows title bar and
 /// taskbar sizes. The window owns both until they are replaced or it closes.
 #[cfg(windows)]
-pub fn set_on(window: windows_sys::Win32::Foundation::HWND, artwork: &Artwork, unread: u8) {
+pub fn set_on(window: windows_sys::Win32::Foundation::HWND, artwork: Artwork, unread: u8) {
     use windows_sys::Win32::{
         Foundation::{HWND, LPARAM, LRESULT, WPARAM},
         UI::{
             Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass},
             WindowsAndMessaging::{
-                GetPropW, GetSystemMetrics, ICON_SMALL, RemovePropW, SM_CXICON, SM_CXSMICON,
-                SendMessageW, SetPropW, WM_NCDESTROY, WM_SETICON,
+                GetPropW, GetSystemMetrics, ICON_BIG, ICON_SMALL, RemovePropW, SM_CXICON,
+                SM_CXSMICON, SendMessageW, SetPropW, WM_DESTROY, WM_NCDESTROY, WM_SETICON,
             },
         },
     };
@@ -418,6 +451,17 @@ pub fn set_on(window: windows_sys::Win32::Foundation::HWND, artwork: &Artwork, u
         // SAFETY: the subclass runs on the window's thread. On destruction
         // its property owns the box installed by set_on.
         unsafe {
+            // The button is new: the window just showed, or Explorer started
+            // again. Nothing laid over the last one is on it.
+            if message == crate::taskbar_identity::button_created() {
+                let icons = GetPropW(window, ICON_PROPERTY).cast::<WindowIcons>();
+                if let Some(icons) = icons.as_ref() {
+                    lay_count(window, icons.unread);
+                }
+            }
+            if message == WM_DESTROY {
+                crate::taskbar_identity::clear(window);
+            }
             if message == WM_NCDESTROY {
                 RemoveWindowSubclass(window, Some(dispose), id);
                 let icons = RemovePropW(window, ICON_PROPERTY).cast::<WindowIcons>();
@@ -434,7 +478,7 @@ pub fn set_on(window: windows_sys::Win32::Foundation::HWND, artwork: &Artwork, u
     let load = |metric| {
         // SAFETY: the metric has no pointer arguments and is a system icon size.
         let size = unsafe { GetSystemMetrics(metric) }.clamp(16, ICON_SIZE as i32);
-        if matches!(artwork, Artwork::Default)
+        if matches!(&artwork, Artwork::Default)
             && let Some(icon) = NativeIcon::from_resource(size)
         {
             return Some(icon);
@@ -444,8 +488,8 @@ pub fn set_on(window: windows_sys::Win32::Foundation::HWND, artwork: &Artwork, u
     let (Some(small), Some(big)) = (load(SM_CXSMICON), load(SM_CXICON)) else {
         return;
     };
-    let small_handle = small.0;
-    let icons = Box::into_raw(Box::new([small, big]));
+    let (small_handle, big_handle) = (small.0, big.0);
+    let icons = Box::into_raw(Box::new(WindowIcons { small, big, unread }));
     // SAFETY: the caller owns the live window on this thread. The subclass
     // releases its icon property on destruction. Only the previous box can
     // be released after replacing the icons.
@@ -463,46 +507,46 @@ pub fn set_on(window: windows_sys::Win32::Foundation::HWND, artwork: &Artwork, u
             ICON_SMALL as usize,
             small_handle as isize,
         );
-        set_taskbar(window, unread);
+        SendMessageW(window, WM_SETICON, ICON_BIG as usize, big_handle as isize);
+        lay_count(window, unread);
         if !previous.is_null() {
             drop(Box::from_raw(previous));
         }
     }
 }
 
+/// Changes the count over the window's taskbar icon; 0 takes it away.
 #[cfg(windows)]
 pub fn set_taskbar(window: windows_sys::Win32::Foundation::HWND, unread: u8) {
-    use std::{mem::ManuallyDrop, sync::OnceLock};
-    use windows_sys::Win32::UI::WindowsAndMessaging::{
-        GetPropW, GetSystemMetrics, ICON_BIG, SM_CXICON, SendMessageW, WM_SETICON,
-    };
+    use windows_sys::Win32::UI::WindowsAndMessaging::GetPropW;
 
-    static BADGES: [OnceLock<isize>; 10] = [const { OnceLock::new() }; 10];
-    // SAFETY: calls for this window run on its owning thread. Its icon
-    // property, when present, is the box installed by set_on.
-    let base = unsafe {
+    // SAFETY: calls for this window run on its owning thread, one at a time.
+    // Its icon property, when present, is the box installed by set_on.
+    if let Some(icons) = unsafe {
         GetPropW(window, ICON_PROPERTY)
             .cast::<WindowIcons>()
-            .as_ref()
+            .as_mut()
+    } {
+        icons.unread = unread;
+        lay_count(window, unread);
     }
-    .map_or(0, |icons| icons[1].0 as isize);
-    let icon = if unread == 0 {
-        base
-    } else {
-        let badge = *BADGES[usize::from(unread.min(10) - 1)].get_or_init(|| {
+}
+
+/// Windows lays the count over the corner of the taskbar's icon and past its
+/// edge, as it does Discord's, so the icon under it stays whole.
+#[cfg(windows)]
+fn lay_count(window: windows_sys::Win32::Foundation::HWND, unread: u8) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CXSMICON};
+
+    let icon = (unread > 0)
+        .then(|| {
             // SAFETY: the metric has no pointer arguments.
-            let size = unsafe { GetSystemMetrics(SM_CXICON) }.clamp(16, ICON_SIZE as i32);
-            crate::tray::taskbar_badge(size as u32, unread)
-                .and_then(NativeIcon::from_rgba)
-                .map_or(0, |icon| ManuallyDrop::new(icon).0 as isize)
-        });
-        if badge == 0 { base } else { badge }
-    };
-    if icon != 0 {
-        // SAFETY: the window is live and the icon is owned by its property
-        // or held in the process-lifetime badge cache.
-        unsafe { SendMessageW(window, WM_SETICON, ICON_BIG as usize, icon) };
-    }
+            let size = unsafe { GetSystemMetrics(SM_CXSMICON) }.clamp(16, ICON_SIZE as i32) as u32;
+            NativeIcon::from_rgba(badge(size, unread)?)
+        })
+        .flatten();
+    // The taskbar copies the icon, which goes after the call.
+    crate::taskbar_identity::overlay(window, icon.as_ref().map(|icon| icon.0), unread);
 }
 
 #[cfg(test)]
@@ -630,5 +674,20 @@ mod tests {
                 .iter()
                 .any(|pixel| red(pixel))
         );
+    }
+
+    #[test]
+    fn a_count_is_a_white_number_on_a_whole_red_circle() {
+        for count in [1, 9, 10] {
+            let shown = badge(64, count).unwrap();
+            assert_eq!((shown.width, shown.height), (64, 64));
+            let at = |x: usize, y: usize| shown.pixels.as_chunks::<4>().0[y * 64 + x];
+            assert_eq!(at(0, 0)[3], 0, "nothing past the circle");
+            for edge in [(32, 1), (1, 32), (62, 32), (32, 62)] {
+                assert_eq!(at(edge.0, edge.1)[..3], [0xee, 0x57, 0x57]);
+            }
+            assert!(shown.pixels.as_chunks::<4>().0.contains(&[255; 4]));
+        }
+        assert_ne!(badge(16, 9).unwrap().pixels, badge(16, 10).unwrap().pixels);
     }
 }

@@ -659,7 +659,7 @@ impl Application {
                     && picked.mime == "image/gif"
                     && !editor.animated() =>
             {
-                editor.error = Some("An animated avatar takes Nitro.".into());
+                editor.error = Some(crate::i18n::tr("An animated avatar takes Nitro.").into());
             }
             Ok(picked) => {
                 editor.picture_edits += 1;

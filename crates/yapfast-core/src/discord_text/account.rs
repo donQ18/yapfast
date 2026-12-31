@@ -34,7 +34,7 @@ pub(super) fn command(
                     detail: if person.friend {
                         "Discord friend".into()
                     } else {
-                        "On Discord".into()
+                        crate::i18n::tr("On Discord").into()
                     },
                     id: person.id,
                     name: person.name,
@@ -64,7 +64,9 @@ pub(super) fn command(
                 .open_dm(&id)
                 .await
                 .map(|channel| discord::room_id(yapfast_discord::ready::PRIVATE, &channel))
-                .map_err(|error| format!("Could not start the DM: {error}"));
+                .map_err(|error| {
+                    crate::i18n::fill(crate::i18n::tr("Could not start the DM: {}"), &[&error])
+                });
             let _ = events.send(Event::DmStarted(result));
         });
         return None;
@@ -337,7 +339,7 @@ pub(super) fn command(
             (discord, _) => {
                 let _ = events.send(Event::Profile {
                     user,
-                    result: Err(discord.err().unwrap_or(NOT_DISCORD).into()),
+                    result: Err(discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD)).into()),
                 });
             }
         }
@@ -359,9 +361,16 @@ pub(super) fn command(
                             failure = ?yapfast_discord::api::request_failure(&error),
                             "could not change a friend request"
                         );
-                        let _ = events.send(Event::Error(format!(
-                            "Could not {} the friend request: {error}",
-                            if add { "send or accept" } else { "remove" }
+                        let _ = events.send(Event::Error(crate::i18n::fill(
+                            crate::i18n::tr("Could not {}: {}"),
+                            &[
+                                &if add {
+                                    crate::i18n::tr("send or accept the friend request")
+                                } else {
+                                    crate::i18n::tr("remove the friend request")
+                                },
+                                &error,
+                            ],
                         )));
                     }
                 });
@@ -675,7 +684,10 @@ pub(super) fn command(
                 if let Err(error) = discord.set_call_region(&channel, &region).await {
                     let _ = events.send(Event::RoomError {
                         room,
-                        message: format!("Could not change the call region: {error}"),
+                        message: crate::i18n::fill(
+                            crate::i18n::tr("Could not change the call region: {}"),
+                            &[&error],
+                        ),
                     });
                 }
             });
@@ -690,7 +702,10 @@ pub(super) fn command(
                 if let Err(error) = discord.decline(&channel).await {
                     let _ = events.send(Event::RoomError {
                         room,
-                        message: format!("Could not decline the call: {error}"),
+                        message: crate::i18n::fill(
+                            crate::i18n::tr("Could not decline the call: {}"),
+                            &[&error],
+                        ),
                     });
                 }
             });
@@ -707,9 +722,16 @@ pub(super) fn command(
                     if let Err(error) = discord.answer_request(&channel, accept).await {
                         let _ = events.send(Event::RoomError {
                             room,
-                            message: format!(
-                                "Could not {} the message request: {error}",
-                                if accept { "accept" } else { "ignore" }
+                            message: crate::i18n::fill(
+                                crate::i18n::tr("Could not {}: {}"),
+                                &[
+                                    &if accept {
+                                        crate::i18n::tr("accept the message request")
+                                    } else {
+                                        crate::i18n::tr("ignore the message request")
+                                    },
+                                    &error,
+                                ],
                             ),
                         });
                     }
@@ -718,7 +740,7 @@ pub(super) fn command(
             (discord, _) => {
                 let _ = events.send(Event::RoomError {
                     room,
-                    message: discord.err().unwrap_or(NOT_DISCORD).into(),
+                    message: discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD)).into(),
                 });
             }
         }
@@ -757,7 +779,7 @@ pub(super) fn command(
             (discord, _) => {
                 let _ = events.send(Event::Pins {
                     room,
-                    result: Err(discord.err().unwrap_or(NOT_DISCORD).into()),
+                    result: Err(discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD)).into()),
                 });
             }
         }
@@ -839,7 +861,10 @@ pub(super) fn command(
                         }
                         Err(error) => {
                             tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not list threads");
-                            Err(format!("Couldn't load the threads: {error}"))
+                            Err(crate::i18n::fill(
+                                crate::i18n::tr("Couldn't load the threads: {}"),
+                                &[&error],
+                            ))
                         }
                     };
                     let _ = events.send(Event::Threads {
@@ -860,7 +885,7 @@ pub(super) fn command(
                     tags,
                     match_all,
                     offset,
-                    result: Err(discord.err().unwrap_or(NOT_DISCORD).into()),
+                    result: Err(discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD)).into()),
                     starters: vec![],
                 });
             }
@@ -901,7 +926,10 @@ pub(super) fn command(
                                 failure = ?yapfast_discord::api::request_failure(&error),
                                 "could not start a thread"
                             );
-                            format!("Couldn't start the thread: {error}")
+                            crate::i18n::fill(
+                                crate::i18n::tr("Couldn't start the thread: {}"),
+                                &[&error],
+                            )
                         });
                     let _ = events.send(Event::ThreadStarted { room, result });
                 });
@@ -909,7 +937,7 @@ pub(super) fn command(
             (discord, _) => {
                 let _ = events.send(Event::ThreadStarted {
                     room,
-                    result: Err(discord.err().unwrap_or(NOT_DISCORD).into()),
+                    result: Err(discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD)).into()),
                 });
             }
         }
@@ -947,7 +975,10 @@ pub(super) fn command(
                                 failure = ?yapfast_discord::api::request_failure(&error),
                                 "could not post in a forum"
                             );
-                            format!("Couldn't create the post: {error}")
+                            crate::i18n::fill(
+                                crate::i18n::tr("Couldn't create the post: {}"),
+                                &[&error],
+                            )
                         });
                     let _ = events.send(Event::ForumPosted { room, result });
                 });
@@ -955,7 +986,7 @@ pub(super) fn command(
             (discord, _) => {
                 let _ = events.send(Event::ForumPosted {
                     room,
-                    result: Err(discord.err().unwrap_or(NOT_DISCORD).into()),
+                    result: Err(discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD)).into()),
                 });
             }
         }
@@ -998,7 +1029,10 @@ pub(super) fn command(
                         }
                         Err(error) => {
                             tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not load posts");
-                            Err(format!("Couldn't load the posts: {error}"))
+                            Err(crate::i18n::fill(
+                                crate::i18n::tr("Couldn't load the posts: {}"),
+                                &[&error],
+                            ))
                         }
                     };
                     let _ = events.send(Event::Posts { room, result });
@@ -1007,7 +1041,7 @@ pub(super) fn command(
             (discord, _) => {
                 let _ = events.send(Event::Posts {
                     room,
-                    result: Err(discord.err().unwrap_or(NOT_DISCORD).into()),
+                    result: Err(discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD)).into()),
                 });
             }
         }
@@ -1086,7 +1120,10 @@ pub(super) fn command(
                 });
             }
             (discord, _) => {
-                let _ = events.send(found(Err(discord.err().unwrap_or(NOT_DISCORD).into())));
+                let _ = events.send(found(Err(discord
+                    .err()
+                    .unwrap_or(crate::i18n::tr(NOT_DISCORD))
+                    .into())));
             }
         }
         return None;
@@ -1110,7 +1147,7 @@ pub(super) fn command(
                     .add_to_group(&channel, &users)
                     .await
                     .map(|()| room.clone()),
-                (Some(_), None) => Err(anyhow::anyhow!(NOT_DISCORD)),
+                (Some(_), None) => Err(anyhow::anyhow!(crate::i18n::tr(NOT_DISCORD))),
                 (None, _) => discord
                     .create_group(&users)
                     .await
@@ -1119,9 +1156,9 @@ pub(super) fn command(
             let result = result.map_err(|error| {
                 tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not add to a group DM");
                 if room.is_some() {
-                    format!("Could not add them: {error}")
+                    crate::i18n::fill(crate::i18n::tr("Could not add them: {}"), &[&error])
                 } else {
-                    format!("Could not make the group: {error}")
+                    crate::i18n::fill(crate::i18n::tr("Could not make the group: {}"), &[&error])
                 }
             });
             let _ = events.send(Event::GroupChanged(result));
@@ -1135,7 +1172,7 @@ pub(super) fn command(
                 super::own_profile::read_shaped(&path, (512, 512), (128, 128), "a group icon")
             })
             .await
-            .map_err(|_| "Could not read the group icon.".to_owned())
+            .map_err(|_| crate::i18n::tr("Could not read the group icon.").to_owned())
             .and_then(|res| res);
             let _ = events.send(Event::GroupIconRead(result));
         });
@@ -1168,10 +1205,10 @@ pub(super) fn command(
                         .await
                         .map_err(|error| {
                             tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not edit group DM");
-                            format!("Could not update the group: {error}")
+                            crate::i18n::fill(crate::i18n::tr("Could not update the group: {}"), &[&error])
                         })
                 }
-                None => Err(NOT_DISCORD.to_owned()),
+                None => Err(crate::i18n::tr(NOT_DISCORD).to_owned()),
             };
             let _ = events.send(Event::GroupEdited(result));
         });
@@ -1224,7 +1261,10 @@ pub(super) fn command(
                         failure = ?yapfast_discord::api::request_failure(&error),
                         "could not load server discovery"
                     );
-                    format!("Could not load discoverable servers: {error}")
+                    crate::i18n::fill(
+                        crate::i18n::tr("Could not load discoverable servers: {}"),
+                        &[&error],
+                    )
                 });
             let _ = events.send(Event::DiscoverLoaded {
                 category,
@@ -1242,7 +1282,7 @@ pub(super) fn command(
                 super::own_profile::read_shaped(&path, (512, 512), (128, 128), "a server icon")
             })
             .await
-            .map_err(|_| "Could not read the server icon.".to_owned())
+            .map_err(|_| crate::i18n::tr("Could not read the server icon.").to_owned())
             .and_then(|res| res);
             let _ = events.send(Event::ServerCreateIconRead(result));
         });
@@ -1268,7 +1308,7 @@ pub(super) fn command(
                 .await
                 .map_err(|error| {
                     tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not create server");
-                    format!("Could not create the server: {error}")
+                    crate::i18n::fill(crate::i18n::tr("Could not create the server: {}"), &[&error])
                 });
             let _ = events.send(Event::ServerCreated(result));
         });
@@ -1280,8 +1320,9 @@ pub(super) fn command(
                 failure = ?yapfast_discord::api::request_failure(&error),
                 "could not start voice recording"
             );
-            let _ = events.send(Event::VoiceRecordingEnded(Err(format!(
-                "Could not start recording: {error}"
+            let _ = events.send(Event::VoiceRecordingEnded(Err(crate::i18n::fill(
+                crate::i18n::tr("Could not start recording: {}"),
+                &[&error],
             ))));
         }
         return None;
@@ -1313,8 +1354,12 @@ pub(super) fn command(
                 crate::voice_recorder::finish(&room_for_finish)
             })
             .await
-            .map_err(|_| "Voice recording failed.".to_owned())
-            .and_then(|res| res.map_err(|error| format!("Could not finish recording: {error}")));
+            .map_err(|_| crate::i18n::tr("Voice recording failed.").to_owned())
+            .and_then(|res| {
+                res.map_err(|error| {
+                    crate::i18n::fill(crate::i18n::tr("Could not finish recording: {}"), &[&error])
+                })
+            });
             let result = match (parsed, recorded) {
                 (Some((guild, channel)), Ok(recorded)) => {
                     let nonce = yapfast_discord::message::nonce();
@@ -1341,10 +1386,13 @@ pub(super) fn command(
                                 failure = ?yapfast_discord::api::request_failure(&error),
                                 "could not send voice message"
                             );
-                            format!("Could not send voice message: {error}")
+                            crate::i18n::fill(
+                                crate::i18n::tr("Could not send voice message: {}"),
+                                &[&error],
+                            )
                         })
                 }
-                (None, _) => Err(NOT_DISCORD.to_owned()),
+                (None, _) => Err(crate::i18n::tr(NOT_DISCORD).to_owned()),
                 (_, Err(error)) => Err(error),
             };
             let _ = events.send(Event::VoiceRecordingEnded(result));
@@ -1371,10 +1419,13 @@ pub(super) fn command(
                                 failure = ?yapfast_discord::api::request_failure(&error),
                                 "could not remove member from group DM"
                             );
-                            format!("Could not remove them from the group: {error}")
+                            crate::i18n::fill(
+                                crate::i18n::tr("Could not remove them from the group: {}"),
+                                &[&error],
+                            )
                         })
                 }
-                None => Err(NOT_DISCORD.to_owned()),
+                None => Err(crate::i18n::tr(NOT_DISCORD).to_owned()),
             };
             let _ = events.send(Event::PersonSaved(result));
         });
@@ -1399,9 +1450,12 @@ pub(super) fn command(
                             failure = ?yapfast_discord::api::request_failure(&error),
                             "could not transfer group DM ownership"
                         );
-                        format!("Could not transfer group ownership: {error}")
+                        crate::i18n::fill(
+                            crate::i18n::tr("Could not transfer group ownership: {}"),
+                            &[&error],
+                        )
                     }),
-                None => Err(NOT_DISCORD.to_owned()),
+                None => Err(crate::i18n::tr(NOT_DISCORD).to_owned()),
             };
             let _ = events.send(Event::PersonSaved(result));
         });
@@ -1426,7 +1480,10 @@ pub(super) fn command(
                                 failure = ?yapfast_discord::api::request_failure(&error),
                                 "could not make an invite"
                             );
-                            format!("Could not make an invite: {error}")
+                            crate::i18n::fill(
+                                crate::i18n::tr("Could not make an invite: {}"),
+                                &[&error],
+                            )
                         });
                     let _ = events.send(Event::InviteMade { room, result });
                 });
@@ -1434,7 +1491,7 @@ pub(super) fn command(
             (discord, _) => {
                 let _ = events.send(Event::InviteMade {
                     room,
-                    result: Err(discord.err().unwrap_or(NOT_DISCORD).into()),
+                    result: Err(discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD)).into()),
                 });
             }
         }
@@ -1448,7 +1505,7 @@ pub(super) fn command(
                 tokio::spawn(async move {
                     let result = discord.send_invite(&user, &channel).await.map_err(|error| {
                         tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not send an invite");
-                        format!("Couldn't send the invite: {error}")
+                        crate::i18n::fill(crate::i18n::tr("Couldn't send the invite: {}"), &[&error])
                     });
                     let _ = events.send(Event::InviteSent { user, room, result });
                 });
@@ -1457,7 +1514,7 @@ pub(super) fn command(
                 let _ = events.send(Event::InviteSent {
                     user,
                     room,
-                    result: Err(discord.err().unwrap_or(NOT_DISCORD).into()),
+                    result: Err(discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD)).into()),
                 });
             }
         }
@@ -1482,7 +1539,7 @@ pub(super) fn command(
                 .await
                 .map_err(|error| {
                     tracing::warn!(error = format!("{error:#}"), "could not send an invite");
-                    format!("Couldn't send the invite: {error}")
+                    crate::i18n::fill(crate::i18n::tr("Couldn't send the invite: {}"), &[&error])
                 });
             let _ = events.send(Event::InviteSent {
                 user,
@@ -1561,7 +1618,7 @@ pub(super) fn command(
                         })
                         .map_err(|error| {
                             tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not join a server");
-                            format!("Couldn't join the server: {error}")
+                            crate::i18n::fill(crate::i18n::tr("Couldn't join the server: {}"), &[&error])
                         });
                     let _ = events.send(Event::ServerJoined { code, result });
                 });
@@ -1569,7 +1626,7 @@ pub(super) fn command(
             (discord, _) => {
                 let _ = events.send(Event::ServerJoined {
                     code,
-                    result: Err(discord.err().unwrap_or(NOT_DISCORD).into()),
+                    result: Err(discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD)).into()),
                 });
             }
         }
@@ -1589,10 +1646,13 @@ pub(super) fn command(
                     let result: Result<chat::OnboardingData, String> = async {
                         let mut data = chat::OnboardingData::default();
                         if prompts {
-                            let loaded = discord
-                                .guild_onboarding(&guild)
-                                .await
-                                .map_err(|error| format!("Couldn't load onboarding: {error}"))?;
+                            let loaded =
+                                discord.guild_onboarding(&guild).await.map_err(|error| {
+                                    crate::i18n::fill(
+                                        crate::i18n::tr("Couldn't load onboarding: {}"),
+                                        &[&error],
+                                    )
+                                })?;
                             data.responses = loaded.responses;
                             data.prompts = loaded
                                 .prompts
@@ -1617,10 +1677,13 @@ pub(super) fn command(
                                 .collect();
                         }
                         if verification {
-                            let form = discord
-                                .member_verification(&guild)
-                                .await
-                                .map_err(|error| format!("Couldn't load server rules: {error}"))?;
+                            let form =
+                                discord.member_verification(&guild).await.map_err(|error| {
+                                    crate::i18n::fill(
+                                        crate::i18n::tr("Couldn't load server rules: {}"),
+                                        &[&error],
+                                    )
+                                })?;
                             data.verification = Some(to_chat_verification(form));
                         }
                         Ok(data)
@@ -1632,7 +1695,7 @@ pub(super) fn command(
             (discord, _) => {
                 let _ = events.send(Event::OnboardingLoaded {
                     server,
-                    result: Err(discord.err().unwrap_or(NOT_DISCORD).into()),
+                    result: Err(discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD)).into()),
                 });
             }
         }
@@ -1663,7 +1726,10 @@ pub(super) fn command(
                                 )
                                 .await
                                 .map_err(|error| {
-                                    format!("Couldn't save onboarding answers: {error}")
+                                    crate::i18n::fill(
+                                        crate::i18n::tr("Couldn't save onboarding answers: {}"),
+                                        &[&error],
+                                    )
                                 })?;
                         }
                         if let Some(form) = verification {
@@ -1680,7 +1746,10 @@ pub(super) fn command(
                                 )
                                 .await
                                 .map_err(|error| {
-                                    format!("Couldn't submit server verification: {error}")
+                                    crate::i18n::fill(
+                                        crate::i18n::tr("Couldn't submit server verification: {}"),
+                                        &[&error],
+                                    )
                                 })?;
                         }
                         Ok(())
@@ -1692,7 +1761,7 @@ pub(super) fn command(
             (discord, _) => {
                 let _ = events.send(Event::OnboardingSubmitted {
                     server,
-                    result: Err(discord.err().unwrap_or(NOT_DISCORD).into()),
+                    result: Err(discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD)).into()),
                 });
             }
         }
@@ -1745,7 +1814,10 @@ pub(super) fn command(
                                 failure = ?yapfast_discord::api::request_failure(&error),
                                 "could not change event interest"
                             );
-                            format!("Couldn't change your interest: {error}")
+                            crate::i18n::fill(
+                                crate::i18n::tr("Couldn't change your interest: {}"),
+                                &[&error],
+                            )
                         });
                     let _ = events.send(Event::EventInterestSet {
                         event,
@@ -1806,7 +1878,7 @@ pub(super) fn command(
                         .await
                         .map_err(|error| {
                             tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not redeem a gift");
-                            format!("Couldn't redeem the gift: {error}")
+                            crate::i18n::fill(crate::i18n::tr("Couldn't redeem the gift: {}"), &[&error])
                         });
                     let _ = events.send(Event::GiftRedeemed { code, result });
                 });
@@ -1845,7 +1917,7 @@ pub(super) fn command(
                     query,
                     result: Err(discord
                         .err()
-                        .unwrap_or("That isn't an authorization link.")
+                        .unwrap_or(crate::i18n::tr("That isn't an authorization link."))
                         .into()),
                 });
             }
@@ -1866,7 +1938,10 @@ pub(super) fn command(
                                 failure = ?yapfast_discord::api::request_failure(&error),
                                 "could not authorize an application"
                             );
-                            format!("Couldn't authorize it: {error}")
+                            crate::i18n::fill(
+                                crate::i18n::tr("Couldn't authorize it: {}"),
+                                &[&error],
+                            )
                         });
                     let _ = events.send(Event::OAuthAuthorized { query, result });
                 });
@@ -1876,7 +1951,7 @@ pub(super) fn command(
                     query,
                     result: Err(discord
                         .err()
-                        .unwrap_or("That isn't an authorization link.")
+                        .unwrap_or(crate::i18n::tr("That isn't an authorization link."))
                         .into()),
                 });
             }
@@ -1897,7 +1972,7 @@ pub(super) fn command(
                         .await
                         .map_err(|error| {
                             tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not open a thread");
-                            format!("Couldn't open the thread: {error}")
+                            crate::i18n::fill(crate::i18n::tr("Couldn't open the thread: {}"), &[&error])
                         });
                     let _ = events.send(Event::ThreadOpened { room, result });
                 });
@@ -1905,7 +1980,7 @@ pub(super) fn command(
             (discord, _) => {
                 let _ = events.send(Event::ThreadOpened {
                     room,
-                    result: Err(discord.err().unwrap_or(NOT_DISCORD).into()),
+                    result: Err(discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD)).into()),
                 });
             }
         }
@@ -1997,7 +2072,7 @@ fn leave(
         (discord, _) => {
             let _ = events.send(Event::Left {
                 place,
-                result: Err(discord.err().unwrap_or(NOT_DISCORD).into()),
+                result: Err(discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD)).into()),
             });
             return;
         }
@@ -2005,12 +2080,18 @@ fn leave(
     let events = events.clone();
     tokio::spawn(async move {
         let (result, what) = match silent {
-            None => (discord.leave_server(&id).await, "server"),
-            Some(silent) => (discord.leave_group(&id, silent).await, "group"),
+            None => (
+                discord.leave_server(&id).await,
+                crate::i18n::later("leave the server"),
+            ),
+            Some(silent) => (
+                discord.leave_group(&id, silent).await,
+                crate::i18n::later("leave the group"),
+            ),
         };
         let result = result.map_err(|error| {
             tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), what, "could not leave");
-            format!("Couldn't leave the {what}: {error}")
+            crate::i18n::fill(crate::i18n::tr("Could not {}: {}"), &[&crate::i18n::tr(what), &error])
         });
         let _ = events.send(Event::Left { place, result });
     });
@@ -2030,7 +2111,7 @@ fn set_server_privacy(
         (discord, _) => {
             let _ = events.send(Event::ServerPrivacySaved {
                 server,
-                result: Err(discord.err().unwrap_or(NOT_DISCORD).into()),
+                result: Err(discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD)).into()),
             });
             return;
         }
@@ -2052,7 +2133,10 @@ fn set_server_privacy(
                     guild,
                     "could not save server privacy settings"
                 );
-                format!("Couldn't save privacy settings: {error}")
+                crate::i18n::fill(
+                    crate::i18n::tr("Couldn't save privacy settings: {}"),
+                    &[&error],
+                )
             });
         let _ = events.send(Event::ServerPrivacySaved { server, result });
     });
@@ -2124,8 +2208,13 @@ fn manage_channel(
                         })
                     }
                     .await
-                    .map_err(|error| format!("Couldn't load the channel: {error}")),
-                    None => Err(NOT_DISCORD.into()),
+                    .map_err(|error| {
+                        crate::i18n::fill(
+                            crate::i18n::tr("Couldn't load the channel: {}"),
+                            &[&error],
+                        )
+                    }),
+                    None => Err(crate::i18n::tr(NOT_DISCORD).into()),
                 };
                 let _ = events.send(Event::ChannelLoaded { room, result });
                 return;
@@ -2160,7 +2249,7 @@ fn manage_channel(
                     })
                     .await
                     .map(|id| Some(discord::room_id(&guild, &id)));
-                (made, "make the channel")
+                (made, crate::i18n::later("make the channel"))
             }
             DiscordCommand::EditThread { room, edit } => {
                 use crate::chat::ThreadEdit;
@@ -2174,9 +2263,9 @@ fn manage_channel(
                         .stepping_up(|| discord.edit_thread(&id, &body))
                         .await
                         .map(|()| None),
-                    None => Err(anyhow::anyhow!(NOT_DISCORD)),
+                    None => Err(anyhow::anyhow!(crate::i18n::tr(NOT_DISCORD))),
                 };
-                (result, "update the thread")
+                (result, crate::i18n::later("update the thread"))
             }
             DiscordCommand::EditChannel {
                 room,
@@ -2197,9 +2286,9 @@ fn manage_channel(
                         })
                         .await
                         .map(|()| None),
-                    None => Err(anyhow::anyhow!(NOT_DISCORD)),
+                    None => Err(anyhow::anyhow!(crate::i18n::tr(NOT_DISCORD))),
                 };
-                (result, "save the channel")
+                (result, crate::i18n::later("save the channel"))
             }
             DiscordCommand::DeleteChannel { room } => {
                 let result = match channel(&room) {
@@ -2207,15 +2296,15 @@ fn manage_channel(
                         .stepping_up(|| discord.delete_channel(&id))
                         .await
                         .map(|()| None),
-                    None => Err(anyhow::anyhow!(NOT_DISCORD)),
+                    None => Err(anyhow::anyhow!(crate::i18n::tr(NOT_DISCORD))),
                 };
-                (result, "delete the channel")
+                (result, crate::i18n::later("delete the channel"))
             }
             _ => return,
         };
         let result = result.map_err(|error| {
             tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not {what}");
-            format!("Couldn't {what}: {error}")
+            crate::i18n::fill(crate::i18n::tr("Could not {}: {}"), &[&crate::i18n::tr(what), &error])
         });
         let _ = events.send(Event::ChannelSaved(result));
     });
@@ -2314,16 +2403,16 @@ fn change_person(
                         discord
                             .stepping_up(|| discord.set_member_nick(guild, &user, &nick))
                             .await,
-                        "change the nickname",
+                        crate::i18n::later("change the nickname"),
                     ),
                     MemberChange::Role { role, add } => (
                         discord
                             .stepping_up(|| discord.member_role(guild, &user, &role, add))
                             .await,
                         if add {
-                            "give the role"
+                            crate::i18n::later("give the role")
                         } else {
-                            "take the role away"
+                            crate::i18n::later("take the role away")
                         },
                     ),
                     MemberChange::Timeout { until_ms, reason } => (
@@ -2331,16 +2420,16 @@ fn change_person(
                             .stepping_up(|| discord.time_out(guild, &user, until_ms, &reason))
                             .await,
                         if until_ms.is_some() {
-                            "time them out"
+                            crate::i18n::later("time them out")
                         } else {
-                            "remove the timeout"
+                            crate::i18n::later("remove the timeout")
                         },
                     ),
                     MemberChange::Kick { reason } => (
                         discord
                             .stepping_up(|| discord.kick(guild, &user, &reason))
                             .await,
-                        "kick them",
+                        crate::i18n::later("kick them"),
                     ),
                     MemberChange::Ban {
                         delete_seconds,
@@ -2349,16 +2438,16 @@ fn change_person(
                         discord
                             .stepping_up(|| discord.ban(guild, &user, delete_seconds, &reason))
                             .await,
-                        "ban them",
+                        crate::i18n::later("ban them"),
                     ),
                     MemberChange::ServerMute(mute) => (
                         discord
                             .stepping_up(|| discord.server_mute(guild, &user, mute))
                             .await,
                         if mute {
-                            "server mute them"
+                            crate::i18n::later("server mute them")
                         } else {
-                            "unmute them"
+                            crate::i18n::later("unmute them")
                         },
                     ),
                     MemberChange::ServerDeafen(deaf) => (
@@ -2366,9 +2455,9 @@ fn change_person(
                             .stepping_up(|| discord.server_deafen(guild, &user, deaf))
                             .await,
                         if deaf {
-                            "server deafen them"
+                            crate::i18n::later("server deafen them")
                         } else {
-                            "undeafen them"
+                            crate::i18n::later("undeafen them")
                         },
                     ),
                     MemberChange::Move(to) => {
@@ -2381,9 +2470,9 @@ fn change_person(
                                 .stepping_up(|| discord.move_member(guild, &user, channel))
                                 .await,
                             if to.is_some() {
-                                "move them"
+                                crate::i18n::later("move them")
                             } else {
-                                "disconnect them"
+                                crate::i18n::later("disconnect them")
                             },
                         )
                     }
@@ -2394,7 +2483,12 @@ fn change_person(
                     if let Err(error) = &result {
                         tracing::warn!(failure = ?yapfast_discord::api::request_failure(error), "could not {what}");
                     }
-                    let result = result.map_err(|error| format!("Could not {what}: {error}"));
+                    let result = result.map_err(|error| {
+                        crate::i18n::fill(
+                            crate::i18n::tr("Could not {}: {}"),
+                            &[&crate::i18n::tr(what), &error],
+                        )
+                    });
                     let _ = events.send(Event::PersonSaved(result));
                     return;
                 }
@@ -2404,19 +2498,26 @@ fn change_person(
                 change,
                 location,
             } => match change {
-                RelationshipChange::Unfriend => {
-                    (discord.unfriend(&user, location).await, "remove the friend")
-                }
-                RelationshipChange::Block => {
-                    (discord.block(&user, true, location).await, "block them")
-                }
-                RelationshipChange::Unblock => {
-                    (discord.block(&user, false, location).await, "unblock them")
-                }
-                RelationshipChange::Ignore => (discord.ignore(&user, true).await, "ignore them"),
-                RelationshipChange::Unignore => {
-                    (discord.ignore(&user, false).await, "stop ignoring them")
-                }
+                RelationshipChange::Unfriend => (
+                    discord.unfriend(&user, location).await,
+                    crate::i18n::later("remove the friend"),
+                ),
+                RelationshipChange::Block => (
+                    discord.block(&user, true, location).await,
+                    crate::i18n::later("block them"),
+                ),
+                RelationshipChange::Unblock => (
+                    discord.block(&user, false, location).await,
+                    crate::i18n::later("unblock them"),
+                ),
+                RelationshipChange::Ignore => (
+                    discord.ignore(&user, true).await,
+                    crate::i18n::later("ignore them"),
+                ),
+                RelationshipChange::Unignore => (
+                    discord.ignore(&user, false).await,
+                    crate::i18n::later("stop ignoring them"),
+                ),
             },
             DiscordCommand::CloseDm { room } => {
                 (discord.close_dm(&channel(&room)).await, "close the DM")
@@ -2429,7 +2530,10 @@ fn change_person(
                 let result = discord
                     .change_notifications(guild, channel, notification_change(change))
                     .await;
-                (result, "change the notification settings")
+                (
+                    result,
+                    crate::i18n::later("change the notification settings"),
+                )
             }
             DiscordCommand::ThreadNotifications { room, change } => {
                 let result = match discord::parse_room(&room) {
@@ -2438,7 +2542,7 @@ fn change_person(
                             .change_thread_notifications(channel, notification_change(change))
                             .await
                     }
-                    None => Err(anyhow::anyhow!(NOT_DISCORD)),
+                    None => Err(anyhow::anyhow!(crate::i18n::tr(NOT_DISCORD))),
                 };
                 (result, "change the thread's notification settings")
             }
@@ -2455,15 +2559,15 @@ fn change_person(
             DiscordCommand::PinChannel { room, flags } => {
                 let result = match discord::parse_room(&room) {
                     Some((guild, channel)) => discord.channel_flags(guild, channel, flags).await,
-                    None => Err(anyhow::anyhow!(NOT_DISCORD)),
+                    None => Err(anyhow::anyhow!(crate::i18n::tr(NOT_DISCORD))),
                 };
                 let pinned = flags & yapfast_discord::notifications::PINNED != 0;
                 (
                     result,
                     if pinned {
-                        "pin the channel"
+                        crate::i18n::later("pin the channel")
                     } else {
-                        "unpin the channel"
+                        crate::i18n::later("unpin the channel")
                     },
                 )
             }
@@ -2495,14 +2599,14 @@ fn change_person(
                             })
                             .await
                     }
-                    None => Err(anyhow::anyhow!(NOT_DISCORD)),
+                    None => Err(anyhow::anyhow!(crate::i18n::tr(NOT_DISCORD))),
                 };
-                (result, "move the channel")
+                (result, crate::i18n::later("move the channel"))
             }
             DiscordCommand::FollowChannel { room, flags } => {
                 let result = match discord::parse_room(&room) {
                     Some((guild, channel)) => discord.channel_flags(guild, channel, flags).await,
-                    None => Err(anyhow::anyhow!(NOT_DISCORD)),
+                    None => Err(anyhow::anyhow!(crate::i18n::tr(NOT_DISCORD))),
                 };
                 let followed = yapfast_discord::notifications::Override {
                     flags,
@@ -2512,9 +2616,9 @@ fn change_person(
                 (
                     result,
                     if followed {
-                        "add it to the channel list"
+                        crate::i18n::later("add it to the channel list")
                     } else {
-                        "remove it from the channel list"
+                        crate::i18n::later("remove it from the channel list")
                     },
                 )
             }
@@ -2525,9 +2629,9 @@ fn change_person(
             } => {
                 let result = match discord::parse_server(&server) {
                     Some(guild) => discord.show_all_channels(guild, flags, &follow).await,
-                    None => Err(anyhow::anyhow!(NOT_DISCORD)),
+                    None => Err(anyhow::anyhow!(crate::i18n::tr(NOT_DISCORD))),
                 };
-                (result, "change which channels show")
+                (result, crate::i18n::later("change which channels show"))
             }
             DiscordCommand::JoinThread {
                 room,
@@ -2536,9 +2640,9 @@ fn change_person(
             } => (
                 discord.join_thread(&channel(&room), join, location).await,
                 if join {
-                    "join the thread"
+                    crate::i18n::later("join the thread")
                 } else {
-                    "leave the thread"
+                    crate::i18n::later("leave the thread")
                 },
             ),
             DiscordCommand::Mute { room, muting } => {
@@ -2547,9 +2651,9 @@ fn change_person(
                 (
                     result,
                     if muted {
-                        "mute the DM"
+                        crate::i18n::later("mute the DM")
                     } else {
-                        "unmute the DM"
+                        crate::i18n::later("unmute the DM")
                     },
                 )
             }
@@ -2557,7 +2661,10 @@ fn change_person(
         };
         if let Err(error) = result {
             tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not {what}");
-            let _ = events.send(Event::Error(format!("Could not {what}: {error}")));
+            let _ = events.send(Event::Error(crate::i18n::fill(
+                crate::i18n::tr("Could not {}: {}"),
+                &[&crate::i18n::tr(what), &error],
+            )));
         }
     });
 }

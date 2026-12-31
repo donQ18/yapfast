@@ -910,7 +910,7 @@ fn folder_rows(
                 if count == 1 {
                     "1 server".to_owned()
                 } else {
-                    format!("{count} servers")
+                    yapfast_core::i18n::fill(yapfast_core::i18n::tr("{} servers"), &[&count])
                 }
                 .into(),
             ),

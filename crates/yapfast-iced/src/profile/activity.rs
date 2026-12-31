@@ -412,7 +412,12 @@ pub fn voice_card<'a>(
         ]
         .spacing(4)
         .align_y(Alignment::Center),
-        elide(format!("in {server}")).size(12).color(inks.ink2),
+        elide(yapfast_core::i18n::fill(
+            yapfast_core::i18n::tr("in {}"),
+            &[&server]
+        ))
+        .size(12)
+        .color(inks.ink2),
     ]
     .spacing(4)
     .width(Length::Fill);

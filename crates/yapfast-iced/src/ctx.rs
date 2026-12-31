@@ -242,6 +242,8 @@ pub enum Pref {
     /// it again.
     Theme,
     DesktopIcon(crate::desktop::IconTarget),
+    /// The unread count on the taskbar's icon.
+    TaskbarCount,
     /// Noise suppression chosen: the call's switch puts back the last one
     /// that wasn't off.
     Noise,

@@ -659,7 +659,7 @@ fn deleted_menu(
             separated: true,
             ..row(
                 MenuAct::HideDeleted,
-                "Hide this deleted message",
+                tr("Hide this deleted message"),
                 Icon::EyeOff,
             )
         });

@@ -218,6 +218,143 @@ pub fn tr(text: &'static str) -> &'static str {
     tr_in(language(), text)
 }
 
+/// Texts made where there are no translations (the Discord crate, and errors
+/// carried up from the audio and the stream), translated as they show.
+const ELSEWHERE: &[&str] = &[
+    later("Classic palettes"),
+    later("Discord voice disconnected. Join again to reconnect."),
+    later("The speakers didn't open in time."),
+    later("Could not open your speakers. Choose another device."),
+    later("The microphone didn't open in time."),
+    later("Could not open your microphone. Check permissions or choose another device."),
+    later("Could not start your camera. It may be in use by another app."),
+    later("Screen sharing was cancelled, or this desktop has no screen sharing dialog."),
+    later("Screen sharing isn't available on this system."),
+    later("That screen or window is gone."),
+    later("That screen is gone."),
+    later("The selected audio window is no longer available"),
+    later("Audio devices are unavailable. Check your system's audio service and permissions."),
+    later("Yapfast couldn't open the speakers."),
+    later("Slow down! You're clicking too fast."),
+    later("Could not share your screen."),
+    later("Entire screen"),
+    later("Application window"),
+    later("No microphone found. Connect a microphone and refresh devices."),
+    later("Your microphone isn't connected. Choose another in Voice settings."),
+    later("Discord rejected the login. Link Discord again."),
+    later("Can't reach Discord."),
+    later("Can't reach Discord's file storage."),
+    later("Discord didn't open the DM."),
+    later("This server has paused invites."),
+    later("Discord made no invite."),
+    later("Discord didn't take the captcha. Try again."),
+    later("Nobody solved the captcha in time. Try again."),
+    later("Discord has nobody by that username."),
+    later("They don't take friend requests from people they don't know."),
+    later("You're already friends."),
+    later("This invite is invalid or has expired."),
+    later("You're banned from this server."),
+    later("You're in as many servers as Discord allows. Leave one to join another."),
+    later("This server is full."),
+    later("This gift code is invalid or has expired."),
+    later("You already have what this gift grants."),
+    later("You can't redeem a gift you made."),
+    later("That didn't work. Check it and try again."),
+    later("Discord asks for two-factor authentication, which Yapfast can't do here."),
+    later("You don't have permission to do that in this server."),
+    later("Discord says you don't have permission to do that here."),
+    later("Discord no longer has that message or channel."),
+    later("Discord says the file is too large for your account."),
+    later("Discord asked for a captcha. Do this in the Discord app for now."),
+    later("Discord didn't list the commands. Try again in a moment."),
+    later("Discord is still listing the commands. Try again soon."),
+    later("Lost the connection to Discord. Join again when it's back."),
+    later("Timed out connecting to Discord."),
+    later("Discord isn't connected. Restart Yapfast and try again."),
+    later("Discord isn't connected yet. Try again in a moment."),
+    later("Discord isn't connected right now. Try again in a moment."),
+    later("Discord isn't connected right now"),
+    later("Discord is offline."),
+    later("Discord didn't answer the search."),
+    later("Discord disconnected during the search."),
+    later("Discord disconnected while joining voice."),
+    later("Discord disconnected while starting the stream."),
+    later("Discord disconnected while opening the stream."),
+    later("Discord refused the saved login. Link your Discord account again."),
+    later("Can't reach Discord. Reconnecting..."),
+    later("Join the call before going live."),
+    later("Join the call to watch its streams."),
+    later("The stream was stopped before it started."),
+    later("The stream is full."),
+    later("You aren't allowed to stream or watch here."),
+    later("The stream ended before it started."),
+    later("Discord didn't assign a stream server. Try again."),
+    later("Discord invalidated the voice session."),
+    later("The code expired."),
+    later("Linking was cancelled on the phone."),
+    later("Can't reach Discord's login service."),
+    later("That doesn't look like a Discord token."),
+    later("Accept the message request first"),
+    later("That channel is unavailable"),
+    later("Discord user"),
+    later("Unnamed group"),
+    later("No Access"),
+    later("Playing"),
+    later("Playing on Xbox"),
+    later("Playing on PlayStation"),
+    later("Streaming"),
+    later("Listening to"),
+    later("Watching"),
+    later("Competing in"),
+    later("Favorite Game"),
+    later("Games in Rotation"),
+    later("Want to Play"),
+    later("Games I Like"),
+];
+
+/// The same with a name, a number or a reason in them.
+const ELSEWHERE_WITH: &[&str] = &[
+    later("Playing {}"),
+    later("Streaming {}"),
+    later("Listening to {}"),
+    later("Watching {}"),
+    later("Competing in {}"),
+    later("Screen {}"),
+    later("Lost the stream connection: {}"),
+    later("Lost the stream: {}"),
+    later("Discord asks Yapfast to slow down. Try again in {} s."),
+    later(
+        "Discord refused too many of Yapfast's requests lately, so Yapfast stopped asking. Try again in {} min.",
+    ),
+    later("Discord refused: {}"),
+    later("Discord answered {}."),
+];
+
+/// A text made elsewhere (see [`ELSEWHERE`]) in the current language; any
+/// other as it is.
+pub fn known(text: &str) -> String {
+    if let Some(whole) = whole(text) {
+        return whole.to_owned();
+    }
+    for form in ELSEWHERE_WITH {
+        let (before, after) = form.split_once("{}").unwrap_or((form, ""));
+        if let Some(value) = text
+            .strip_prefix(before)
+            .and_then(|rest| rest.strip_suffix(after))
+        {
+            return fill(tr(form), &[&value]);
+        }
+    }
+    text.to_owned()
+}
+
+fn whole(text: &str) -> Option<&'static str> {
+    ELSEWHERE
+        .iter()
+        .find(|whole| **whole == text)
+        .map(|whole| tr(whole))
+}
+
 /// `text` in `language`.
 pub fn tr_in(language: Language, text: &'static str) -> &'static str {
     language.lookup("", text, 0).unwrap_or(text)
@@ -264,7 +401,11 @@ fn render<'a>(mut text: &str, mut value: impl FnMut(&str) -> Option<&'a dyn Disp
         };
         out.push_str(before);
         match value(field) {
-            Some(value) => write!(out, "{value}").unwrap(),
+            // A reason told by the Discord crate is translated here.
+            Some(value) => {
+                let value = value.to_string();
+                out.push_str(whole(&value).unwrap_or(&value));
+            }
             None => write!(out, "{{{field}}}").unwrap(),
         }
         text = rest;
@@ -293,6 +434,19 @@ mod po;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn texts_made_elsewhere_are_translated_as_they_show() {
+        pin_language(Language::from_code("es"));
+        assert_eq!(known("Entire screen"), "Toda la pantalla");
+        assert_eq!(known("Playing Factorio"), "Jugando a Factorio");
+        assert_eq!(known("Fray's window"), "Fray's window");
+        assert_eq!(
+            fill(tr("Couldn't vote: {}"), &[&"Discord is offline."]),
+            "No se ha podido votar: Discord está desconectado."
+        );
+        pin_language(None);
+    }
 
     #[test]
     fn fill_puts_values_in_by_order_or_place() {

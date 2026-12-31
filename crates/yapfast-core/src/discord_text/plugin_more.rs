@@ -128,7 +128,9 @@ pub(super) async fn run(discord: &Discord, call: MoreCall) -> HostReturn {
             let done = if request {
                 discord.remove_friend_request(&person).await
             } else {
-                discord.unfriend(&person, "ContextMenu").await
+                discord
+                    .unfriend(&person, crate::i18n::tr("ContextMenu"))
+                    .await
             };
             match done {
                 Ok(()) => HostReturn::Ok(serde_json::Value::Bool(true)),

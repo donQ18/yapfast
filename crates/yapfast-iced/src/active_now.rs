@@ -437,13 +437,19 @@ fn card(
 fn doing(activity: &Activity) -> String {
     match activity.kind {
         ActivityKind::Playing => activity.name.to_string(),
-        ActivityKind::Streaming => format!(
-            "Streaming {}",
-            activity.details.as_deref().unwrap_or(&activity.name)
+        ActivityKind::Streaming => yapfast_core::i18n::fill(
+            yapfast_core::i18n::tr("Streaming {}"),
+            &[&activity.details.as_deref().unwrap_or(&activity.name)],
         ),
-        ActivityKind::Listening => format!("Listening to {}", activity.name),
-        ActivityKind::Watching => format!("Watching {}", activity.name),
-        ActivityKind::Competing => format!("Competing in {}", activity.name),
+        ActivityKind::Listening => {
+            yapfast_core::i18n::fill(yapfast_core::i18n::tr("Listening to {}"), &[&activity.name])
+        }
+        ActivityKind::Watching => {
+            yapfast_core::i18n::fill(yapfast_core::i18n::tr("Watching {}"), &[&activity.name])
+        }
+        ActivityKind::Competing => {
+            yapfast_core::i18n::fill(yapfast_core::i18n::tr("Competing in {}"), &[&activity.name])
+        }
         ActivityKind::Hang => activity.name.to_string(),
     }
 }

@@ -758,7 +758,8 @@ impl Application {
             .map(|choice| choice.value.clone())
             .collect();
         if values.len() < menu.min || values.len() > menu.max {
-            self.state.notice = Some("Choose the required number of options.".into());
+            self.state.notice =
+                Some(crate::i18n::tr("Choose the required number of options.").into());
             return vec![];
         }
         let menu = self.state.select_menu.take().unwrap();
@@ -920,7 +921,8 @@ impl Application {
             self.command_answered(nonce, None, false);
         }
         let Some(mut modal) = InteractionModal::parse(raw) else {
-            self.state.notice = Some("Yapfast couldn't show this app's form.".into());
+            self.state.notice =
+                Some(crate::i18n::tr("Yapfast couldn't show this app's form.").into());
             return;
         };
         if modal.guild_id.is_none() {
@@ -1053,10 +1055,9 @@ impl Application {
             .saturating_sub(field.files.len())
             .min(MOST_FILES.saturating_sub(carried));
         if files.len() > room {
-            let notice = format!(
-                "{} takes up to {} files.",
-                field.label,
-                field.max_values.min(MOST_FILES)
+            let notice = crate::i18n::fill(
+                crate::i18n::tr("{} takes up to {} files."),
+                &[&field.label, &(field.max_values.min(MOST_FILES))],
             );
             field.files.extend(files.into_iter().take(room));
             self.state.notice = Some(notice);
@@ -1084,7 +1085,8 @@ impl Application {
             return vec![];
         }
         if !modal.valid() {
-            modal.error = Some("Complete the required fields before submitting.".into());
+            modal.error =
+                Some(crate::i18n::tr("Complete the required fields before submitting.").into());
             return vec![];
         }
         let nonce = self.state.interactions.nonce();

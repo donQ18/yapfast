@@ -486,7 +486,7 @@ fn blocked_line<'a>(ctx: crate::ctx::Ctx<'a>, item: &str) -> Element<'a, Message
     let size = theme.type_size("body", 14.0);
     let font = theme.font("body", crate::fonts::REGULAR);
     let item: Arc<str> = Arc::from(item);
-    let show = button(text("Show Message").size(size).font(font).color(muted))
+    let show = button(text(tr("Show Message")).size(size).font(font).color(muted))
         .padding(0)
         .on_press(Message::Timeline(Event::Reveal(item, usize::MAX)))
         .style(move |_, status| iced::widget::button::Style {
@@ -928,13 +928,15 @@ fn direct_welcome<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     let spans: Vec<iced::advanced::text::Span<'a, (), iced::Font>> =
         if ctx.privacy.covers(name_detail) {
             vec![
-                iced::widget::span("This is the beginning of your direct message history.")
+                iced::widget::span(tr("This is the beginning of your direct message history."))
                     .color(theme.text),
             ]
         } else {
             vec![
-                iced::widget::span("This is the beginning of your direct message history with ")
-                    .color(theme.text),
+                iced::widget::span(tr(
+                    "This is the beginning of your direct message history with ",
+                ))
+                .color(theme.text),
                 iced::widget::span(edge.name.as_str())
                     .font(BOLD)
                     .color(bright),

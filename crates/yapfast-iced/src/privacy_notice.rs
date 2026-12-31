@@ -75,9 +75,9 @@ impl Toast {
 /// What turned it on, in a line for the card.
 fn reason(why: &Why) -> String {
     if why.sharing {
-        "You're sharing your screen.".to_owned()
+        yapfast_core::i18n::tr("You're sharing your screen.").to_owned()
     } else if let Some(program) = &why.capturing {
-        format!("{program} is running.")
+        yapfast_core::i18n::fill(yapfast_core::i18n::tr("{} is running."), &[&program])
     } else if let Some((plugin, reason)) = why.plugins_on.first() {
         match reason {
             Some(reason) if !reason.is_empty() => format!("{plugin}: {reason}"),
@@ -184,7 +184,7 @@ pub fn pill<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
             ctx.look
                 .icon_button(
                     Icon::EyeOff,
-                    "Streamer mode is on",
+                    yapfast_core::i18n::tr("Streamer mode is on"),
                     Some(Message::Privacy(Event::Menu)),
                 )
                 .size(PILL.0, PILL.1)
@@ -199,8 +199,18 @@ pub fn pill<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
 /// settings.
 pub fn open_menu(app: &mut App) -> Task<Message> {
     let rows = vec![
-        MenuRow::new(MenuAct::Streamer, "Turn off streamer mode", Icon::Eye).key(TURN_OFF),
-        MenuRow::new(MenuAct::Streamer, "Streamer mode settings", Icon::Settings).key(SETTINGS),
+        MenuRow::new(
+            MenuAct::Streamer,
+            yapfast_core::i18n::tr("Turn off streamer mode"),
+            Icon::Eye,
+        )
+        .key(TURN_OFF),
+        MenuRow::new(
+            MenuAct::Streamer,
+            yapfast_core::i18n::tr("Streamer mode settings"),
+            Icon::Settings,
+        )
+        .key(SETTINGS),
     ];
     let bottom = app.window.height - crate::account::HEIGHT - crate::account::INSET - 4.0;
     app.win.menu = Some(
@@ -289,7 +299,7 @@ pub fn card<'a>(ctx: Ctx<'a>, width: f32) -> Option<Element<'a, Message>> {
         .center_x(ICON.1)
         .center_y(ICON.1);
     let mut lines = column![
-        crate::elide::elide("Streamer mode on")
+        crate::elide::elide(yapfast_core::i18n::tr("Streamer mode on"))
             .size(theme.type_size("names", 15.0))
             .font(theme.font("names", fonts::SEMIBOLD))
             .color(faded(ink))
@@ -309,7 +319,7 @@ pub fn card<'a>(ctx: Ctx<'a>, width: f32) -> Option<Element<'a, Message>> {
     } else {
         action(
             theme,
-            "Turn off",
+            yapfast_core::i18n::tr("Turn off"),
             Kind::Plain,
             Some(Message::Privacy(Event::Toggle)),
         )

@@ -34,19 +34,19 @@ impl<'a> Page<'a> {
         parts.push(form::group([
             form::heading(theme, "TURN ON BY ITSELF"),
             switch(
-                "While you share your screen",
+                yapfast_core::i18n::tr("While you share your screen"),
                 prefs.while_sharing,
                 Some(set(Change::WhileSharing(!prefs.while_sharing))),
             )
-            .description("From Go Live's start to its end, in any call.")
+            .description(yapfast_core::i18n::tr("From Go Live's start to its end, in any call."))
             .view(self.cx.look),
             switch(
-                "While a capture program runs",
+                yapfast_core::i18n::tr("While a capture program runs"),
                 prefs.while_capturing,
                 Some(set(Change::WhileCapturing(!prefs.while_capturing))),
             )
             .description(
-                "Yapfast checks for the listed process names before showing the window and every three seconds after that.",
+                yapfast_core::i18n::tr("Yapfast checks for the listed process names before showing the window and every three seconds after that."),
             )
             .view(self.cx.look),
         ]));
@@ -55,7 +55,7 @@ impl<'a> Page<'a> {
                 form::field(
                     theme,
                     "streamer-capture-apps",
-                    "Program names, separated by commas",
+                    yapfast_core::i18n::tr("Program names, separated by commas"),
                     &self.s.capture_names,
                 )
                 .on_input(|typed| set(Change::CaptureApps(typed)))
@@ -76,7 +76,7 @@ impl<'a> Page<'a> {
         if crate::renderer::gpu() {
             parts.push(form::note(
                 theme,
-                "Drawing with the GPU, Soft and Strong draw as Hidden: only the CPU renderer blurs.",
+                yapfast_core::i18n::tr("Drawing with the GPU, Soft and Strong draw as Hidden: only the CPU renderer blurs."),
             ));
         }
 
@@ -84,11 +84,13 @@ impl<'a> Page<'a> {
         let mut covers = vec![
             form::heading(theme, "WHAT TO HIDE"),
             switch(
-                "Choose a level for each",
+                yapfast_core::i18n::tr("Choose a level for each"),
                 prefs.each,
                 Some(set(Change::Each(!prefs.each))),
             )
-            .description("Each detail below can then hide more or less than the rest.")
+            .description(yapfast_core::i18n::tr(
+                "Each detail below can then hide more or less than the rest.",
+            ))
             .view(self.cx.look),
         ];
         for surface in Detail::ALL {
@@ -108,24 +110,24 @@ impl<'a> Page<'a> {
         parts.push(form::group([
             form::heading(theme, "PEEK"),
             switch(
-                "Show what's under the pointer",
+                yapfast_core::i18n::tr("Show what's under the pointer"),
                 prefs.peek,
                 Some(set(Change::Peek(!prefs.peek))),
             )
-            .description(
+            .description(yapfast_core::i18n::tr(
                 "Resting the pointer on something covered shows it until the pointer leaves.",
-            )
+            ))
             .view(self.cx.look),
             switch(
-                "Peek at Redacted too",
+                yapfast_core::i18n::tr("Peek at Redacted too"),
                 prefs.peek_redacted,
                 prefs
                     .peek
                     .then(|| set(Change::PeekRedacted(!prefs.peek_redacted))),
             )
-            .description(
+            .description(yapfast_core::i18n::tr(
                 "Off, a redacted surface never shows what's under its bars, pointer or not.",
-            )
+            ))
             .view(self.cx.look),
         ]));
 
@@ -137,27 +139,37 @@ impl<'a> Page<'a> {
         let wrong = yapfast_core::themes::package::parse_colour(&prefs.bar_colour).is_none();
         parts.push(form::group([
             form::heading(theme, "LOOK"),
-            slider("Soft blur", soft - 1, most - 1, |value| {
-                set(Change::Reach {
-                    strong: false,
-                    px: value + 1,
-                })
-            })
+            slider(
+                yapfast_core::i18n::tr("Soft blur"),
+                soft - 1,
+                most - 1,
+                |value| {
+                    set(Change::Reach {
+                        strong: false,
+                        px: value + 1,
+                    })
+                },
+            )
             .step(1)
             .shown(format!("{soft} px"))
             .view(theme),
-            slider("Strong blur", strong - 1, most - 1, |value| {
-                set(Change::Reach {
-                    strong: true,
-                    px: value + 1,
-                })
-            })
+            slider(
+                yapfast_core::i18n::tr("Strong blur"),
+                strong - 1,
+                most - 1,
+                |value| {
+                    set(Change::Reach {
+                        strong: true,
+                        px: value + 1,
+                    })
+                },
+            )
             .step(1)
             .shown(format!("{strong} px"))
             .view(theme),
             form::colour_row(
                 theme,
-                "Redaction bars",
+                yapfast_core::i18n::tr("Redaction bars"),
                 bar,
                 &prefs.bar_colour,
                 wrong,
@@ -170,22 +182,24 @@ impl<'a> Page<'a> {
         parts.push(form::group([
             form::heading(theme, "WHILE IT'S ON"),
             switch(
-                "Silence sounds",
+                yapfast_core::i18n::tr("Silence sounds"),
                 prefs.silence_sounds,
                 Some(set(Change::SilenceSounds(!prefs.silence_sounds))),
             )
-            .description(
+            .description(yapfast_core::i18n::tr(
                 "No message, call or other sound from Yapfast, as Discord's Disable Sounds.",
-            )
+            ))
             .view(self.cx.look),
             switch(
-                "Keep notifications back",
+                yapfast_core::i18n::tr("Keep notifications back"),
                 prefs.silence_notifications,
                 Some(set(Change::SilenceNotifications(
                     !prefs.silence_notifications,
                 ))),
             )
-            .description("No desktop notifications at all, as Discord's Disable Notifications.")
+            .description(yapfast_core::i18n::tr(
+                "No desktop notifications at all, as Discord's Disable Notifications.",
+            ))
             .view(self.cx.look),
         ]));
         form::page(parts)
@@ -198,10 +212,10 @@ impl<'a> Page<'a> {
         let reasons = shown.reasons;
         let mut why: Vec<String> = Vec::new();
         if reasons.hand {
-            why.push("you turned it on".to_owned());
+            why.push(yapfast_core::i18n::tr("you turned it on").to_owned());
         }
         if reasons.sharing {
-            why.push("you're sharing your screen".to_owned());
+            why.push(yapfast_core::i18n::tr("you're sharing your screen").to_owned());
         }
         if reasons.capturing {
             why.push("a capture program is running".to_owned());
@@ -223,15 +237,20 @@ impl<'a> Page<'a> {
             }
         }
         let said = if shown.on {
-            format!("On: {}.", why.join(", "))
+            yapfast_core::i18n::fill(yapfast_core::i18n::tr("On: {}."), &[&why.join(", ")])
         } else if reasons.suppressed {
-            "Off: you turned it off, until whatever turned it on stops.".to_owned()
+            yapfast_core::i18n::tr("Off: you turned it off, until whatever turned it on stops.")
+                .to_owned()
         } else if reasons.plugins_off > 0 {
-            format!("Off: {}.", why.join(", "))
+            yapfast_core::i18n::fill(yapfast_core::i18n::tr("Off: {}."), &[&why.join(", ")])
         } else {
-            "Off.".to_owned()
+            yapfast_core::i18n::tr("Off.").to_owned()
         };
-        let label = if shown.on { "Turn off" } else { "Turn on" };
+        let label = if shown.on {
+            yapfast_core::i18n::tr("Turn off")
+        } else {
+            yapfast_core::i18n::tr("Turn on")
+        };
         let toggle = action(
             theme,
             label,
@@ -248,9 +267,9 @@ impl<'a> Page<'a> {
                 ),
                 column![
                     text(if shown.on {
-                        "Streamer mode is on"
+                        yapfast_core::i18n::tr("Streamer mode is on")
                     } else {
-                        "Streamer mode is off"
+                        yapfast_core::i18n::tr("Streamer mode is off")
                     })
                     .size(16)
                     .font(BOLD)
@@ -328,11 +347,15 @@ impl<'a> Page<'a> {
         let theme = self.cx.look.theme;
         row![
             cover::mark(
-                self.cx.avatar(None, "Sam", 28.0, 14.0, 1.0),
+                self.cx
+                    .avatar(None, yapfast_core::i18n::tr("Sam"), 28.0, 14.0, 1.0),
                 cover::Mark::Shape(14.0)
             ),
             column![
-                text("Sam Rivers").size(14).font(MEDIUM).color(theme.text),
+                text(yapfast_core::i18n::tr("Sam Rivers"))
+                    .size(14)
+                    .font(MEDIUM)
+                    .color(theme.text),
                 text("see you at 8").size(12).color(theme.muted),
             ]
             .spacing(1),
@@ -346,7 +369,13 @@ impl<'a> Page<'a> {
     fn surface_level(self, surface: Detail, own: Option<Level>) -> Element<'a, Message> {
         let theme = self.cx.look.theme;
         let current = own.map_or(0, |level| usize::from(level.number()));
-        let options = ["Same as above", "Soft", "Strong", "Hidden", "Redacted"];
+        let options = [
+            yapfast_core::i18n::tr("Same as above"),
+            "Soft",
+            "Strong",
+            "Hidden",
+            "Redacted",
+        ];
         container(crate::controls::choices_within(
             theme,
             &options,
@@ -372,11 +401,11 @@ fn level_note(level: Level) -> &'static str {
     match level {
         Level::Soft => "A light blur: the shapes of words and faces still read, the words don't.",
         Level::Strong => "A heavy blur: nothing reads, colours and lines still show.",
-        Level::Hidden => {
-            "No words drawn at all, not even blurred: a soft shape for each word and each face."
-        }
-        Level::Redacted => {
-            "No words drawn at all: a solid bar over each line and a solid square or circle for each face, as a redacted document."
-        }
+        Level::Hidden => yapfast_core::i18n::tr(
+            "No words drawn at all, not even blurred: a soft shape for each word and each face.",
+        ),
+        Level::Redacted => yapfast_core::i18n::tr(
+            "No words drawn at all: a solid bar over each line and a solid square or circle for each face, as a redacted document.",
+        ),
     }
 }

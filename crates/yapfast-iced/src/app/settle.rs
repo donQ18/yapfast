@@ -365,6 +365,8 @@ impl App {
                 self.measure(&none, true);
                 self.dirty = true;
             }
+            // The sync shows the count, or takes it away.
+            Pref::TaskbarCount => self.dirty = true,
             Pref::Roster => self.show_roster(false),
             Pref::Sidebar => {
                 // The header is made again only as the lists' key changes.

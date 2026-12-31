@@ -103,33 +103,38 @@ impl AppState {
                 parts.push(format!("#{}", found.name));
             }
             if let Some(creator) = &preview.creator {
-                parts.push(format!("by {creator}"));
+                parts.push(crate::i18n::fill(crate::i18n::tr("by {}"), &[&creator]));
             }
             if let Some(count) = preview.interested_count {
-                parts.push(format!("{count} interested"));
+                parts.push(crate::i18n::fill(
+                    crate::i18n::tr("{} interested"),
+                    &[&count],
+                ));
             }
             parts.join(" · ")
         });
         let confirm = match preview {
-            Some(preview) if !preview.over && preview.interested => "Remove interest",
-            Some(preview) if !preview.over => "Interested",
+            Some(preview) if !preview.over && preview.interested => {
+                crate::i18n::tr("Remove interest")
+            }
+            Some(preview) if !preview.over => crate::i18n::tr("Interested"),
             _ => "",
         };
         let status = if dialog.resolving {
-            "Looking up the event..."
+            crate::i18n::tr("Looking up the event...")
         } else if dialog.marking {
             "Saving..."
         } else if preview.is_some_and(|preview| preview.over) {
-            "This event has ended."
+            crate::i18n::tr("This event has ended.")
         } else if preview.is_some_and(|preview| preview.active) {
-            "This event is going on now."
+            crate::i18n::tr("This event is going on now.")
         } else if preview.is_some_and(|preview| preview.interested) {
-            "You're interested in this event."
+            crate::i18n::tr("You're interested in this event.")
         } else {
             ""
         };
         Some(EventPrompt {
-            title: "Event",
+            title: crate::i18n::tr("Event"),
             found: preview.is_some(),
             name: preview.map_or_else(String::new, |preview| preview.name.clone()),
             when: when.unwrap_or_default(),
@@ -154,7 +159,7 @@ impl AppState {
                 parts.push(plan.clone());
             }
             if let Some(gifter) = &preview.gifter {
-                parts.push(format!("from {gifter}"));
+                parts.push(crate::i18n::fill(crate::i18n::tr("from {}"), &[&gifter]));
             }
             parts.join(" · ")
         });
@@ -162,29 +167,31 @@ impl AppState {
         let redeemable = !gift.redeemed && preview.is_some_and(GiftPreview::redeemable);
         let in_discord = !gift.redeemed && preview.is_some_and(|preview| preview.in_discord);
         let status = if gift.redeemed {
-            "Redeemed. Enjoy!"
+            crate::i18n::tr("Redeemed. Enjoy!")
         } else if redeeming {
-            "Redeeming..."
+            crate::i18n::tr("Redeeming...")
         } else if gift.resolving {
-            "Looking up the gift..."
+            crate::i18n::tr("Looking up the gift...")
         } else if preview.is_some_and(|preview| preview.redeemed) {
-            "You've already redeemed this gift."
+            crate::i18n::tr("You've already redeemed this gift.")
         } else if preview.is_some_and(|preview| preview.spent) {
-            "This gift has already been redeemed."
+            crate::i18n::tr("This gift has already been redeemed.")
         } else if in_discord {
-            "This gift can only be redeemed in Discord. Open it in the browser to redeem it there."
+            crate::i18n::tr(
+                "This gift can only be redeemed in Discord. Open it in the browser to redeem it there.",
+            )
         } else {
             ""
         };
         Some(GiftPrompt {
-            title: "You've been sent a gift",
+            title: crate::i18n::tr("You've been sent a gift"),
             found: preview.is_some(),
             name: preview.map_or_else(String::new, |preview| preview.name.clone()),
             detail: detail.unwrap_or_default(),
             confirm: if redeemable {
-                "Redeem Gift"
+                crate::i18n::tr("Redeem Gift")
             } else if in_discord {
-                "Open in Browser"
+                crate::i18n::tr("Open in Browser")
             } else {
                 ""
             },
@@ -227,7 +234,10 @@ impl AppState {
                 .map(|wants| format!("- {wants}"))
                 .collect();
             if let Some(bits) = preview.permissions.filter(|bits| *bits != 0) {
-                lines.push(format!("- Bot permissions: {}", permission_names(bits)));
+                lines.push(crate::i18n::fill(
+                    crate::i18n::tr("- Bot permissions: {}"),
+                    &[&(permission_names(bits))],
+                ));
             }
             match preview.redirect.as_deref() {
                 Some(url) if links::openable(url) => {
@@ -236,10 +246,16 @@ impl AppState {
                         .map(|(_, rest)| rest)
                         .and_then(|rest| rest.split(['/', '?', '#']).next())
                         .unwrap_or_default();
-                    lines.push(format!("Afterward, Discord sends you to {host}."));
+                    lines.push(crate::i18n::fill(
+                        crate::i18n::tr("Afterward, Discord sends you to {}."),
+                        &[&host],
+                    ));
                 }
-                Some(url) => lines.push(format!(
-                    "Afterward, Discord hands its answer to {url}, which Yapfast won't open."
+                Some(url) => lines.push(crate::i18n::fill(
+                    crate::i18n::tr(
+                        "Afterward, Discord hands its answer to {}, which Yapfast won't open.",
+                    ),
+                    &[&url],
                 )),
                 None => {}
             }

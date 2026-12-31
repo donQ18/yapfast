@@ -39,7 +39,10 @@ pub(super) fn command(
         other => return Some(other),
     };
     let (Ok(discord), Some(guild)) = (discord, discord::parse_server(&server)) else {
-        let why = discord.err().unwrap_or(NOT_DISCORD).to_owned();
+        let why = discord
+            .err()
+            .unwrap_or(crate::i18n::tr(NOT_DISCORD))
+            .to_owned();
         let _ = events.send(match work {
             Ok(query) => Event::MembersFound {
                 server,
@@ -101,7 +104,7 @@ async fn invites(discord: &Discord, guild: &str, server: String, action: Invites
                 .await
                 .map_err(|error| {
                     tracing::info!(failure = ?yapfast_discord::api::request_failure(&error), "invite revoke failed");
-                    format!("Couldn't revoke the invite: {error}")
+                    crate::i18n::fill(crate::i18n::tr("Couldn't revoke the invite: {}"), &[&error])
                 });
             Event::InviteRevoked {
                 server,
@@ -119,7 +122,7 @@ async fn invites(discord: &Discord, guild: &str, server: String, action: Invites
                 .await
                 .map_err(|error| {
                     tracing::info!(failure = ?yapfast_discord::api::request_failure(&error), "server security update failed");
-                    format!("Couldn't save the security actions: {error}")
+                    crate::i18n::fill(crate::i18n::tr("Couldn't save the security actions: {}"), &[&error])
                 });
             Event::ServerPaused { server, result }
         }
@@ -134,7 +137,7 @@ pub(super) async fn list(discord: &Discord, guild: &str) -> Result<Vec<ServerInv
         .map(|invites| invites.into_iter().map(invite).collect())
         .map_err(|error| {
             tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not fetch invites");
-            format!("Discord didn't send the invites: {error}")
+            crate::i18n::fill(crate::i18n::tr("Discord didn't send the invites: {}"), &[&error])
         })
 }
 
@@ -176,7 +179,7 @@ pub(super) async fn members(
             .await
             .map_err(|error| {
                 tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not search members");
-                format!("Discord didn't send the members: {error}")
+                crate::i18n::fill(crate::i18n::tr("Discord didn't send the members: {}"), &[&error])
             })?;
         match found {
             MembersSearch::Found(found) => {
@@ -200,7 +203,10 @@ pub(super) async fn members(
             MembersSearch::Indexing(_) => break,
         }
     }
-    Err("Discord is still indexing the server's members. Try again in a while.".to_owned())
+    Err(
+        crate::i18n::tr("Discord is still indexing the server's members. Try again in a while.")
+            .to_owned(),
+    )
 }
 
 /// Discord's `members-search` body for `query`: names and ids typed,

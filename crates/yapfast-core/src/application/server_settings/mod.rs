@@ -767,8 +767,10 @@ impl Application {
             {
                 Some(
                     match kind {
-                        ServerPicture::Banner => "An animated banner unlocks at boost level 3.",
-                        _ => "An invite background can't be animated.",
+                        ServerPicture::Banner => {
+                            crate::i18n::tr("An animated banner unlocks at boost level 3.")
+                        }
+                        _ => crate::i18n::tr("An invite background can't be animated."),
                     }
                     .to_owned(),
                 )

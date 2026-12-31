@@ -28,7 +28,7 @@ use crate::{
 pub const HEIGHT: f32 = 58.0;
 pub const INSET: f32 = 6.0;
 /// The avatar on the card.
-const AVATAR: f32 = 40.0;
+const AVATAR: f32 = 32.0;
 
 /// What the card shows of the account.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -274,7 +274,7 @@ pub fn update(app: &mut App, event: Event) -> iced::Task<Message> {
     app.sync()
 }
 
-fn account_ground(theme: &crate::theme::Theme) -> iced::Color {
+pub(crate) fn account_ground(theme: &crate::theme::Theme) -> iced::Color {
     use crate::theme::{contrast, mix};
     let colour = if contrast(theme.panel, theme.rail) >= 1.12 {
         theme.panel
@@ -305,7 +305,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
             .dot(
                 account
                     .presence
-                    .map(|presence| (presence, rgb(ground), Point::new(26.0, 26.0))),
+                    .map(|presence| (presence, rgb(ground), Point::new(20.0, 20.0))),
             ),
     );
     let face = ring_and_dot(ctx, account, face, ground);
@@ -335,7 +335,10 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                 .wrapping(text::Wrapping::None),
         )
     } else {
-        let ink = StatusInk::under_name(ctx.look.theme, 1.0);
+        let mut ink = StatusInk::under_name(theme, 1.0);
+        if theme.ash {
+            ink.ink = theme.secondary;
+        }
         let painted = account.status_unicode_emoji.and_then(|emoji| {
             let picture = ctx.emoji_picture(emoji, ink.emoji_side() as u32)?;
             // The status starts with the selected emoji, then a space if it has text.
@@ -475,7 +478,12 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                 .size(20.0, 16),
         )
     };
-    let alert = |on: bool| if on { theme.danger } else { theme.text };
+    let quiet = if theme.ash {
+        theme.secondary
+    } else {
+        theme.text
+    };
+    let alert = |on: bool| if on { theme.danger } else { quiet };
     // A muted or deafened device keeps a dark ground as Discord's does:
     // measured over a nameplate, 20% of a near-black red, which on the
     // plain panel reads as the same step down, with the faint seam
@@ -580,7 +588,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
         ctx,
         Icon::Settings,
         tr("Settings"),
-        theme.text,
+        quiet,
         24,
         Some(crate::app::settings(crate::settings::Event::Reopen)),
     ));
@@ -599,12 +607,12 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
         }
         area.into()
     };
-    let face_width = if hide_avatar { 14.0 } else { 52.0 };
+    let face_width = if hide_avatar { 14.0 } else { 43.0 };
     let card = row![
         container(face)
             .width(face_width)
             .padding(Padding {
-                left: 10.0,
+                left: 11.0,
                 ..Padding::ZERO
             })
             .align_y(Alignment::Center),
@@ -645,11 +653,11 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     {
         return card;
     }
-    container(
-        container(card)
-            .clip(true)
-            .style(move |_| rounded(ground, 8)),
-    )
+    let joined = crate::call::dock::joins_account(ctx);
+    container(container(card).clip(true).style(move |_| {
+        let top = if joined { 0.0 } else { 8.0 };
+        rounded(ground, crate::style::corners([top, top, 8.0, 8.0]))
+    }))
     .padding(Padding {
         left: INSET,
         right: INSET,
@@ -708,7 +716,7 @@ fn ring_and_dot<'a>(
         .height(14)
         .center(14)
         .style(move |_| rounded(ground, 7));
-        layers = layers.push(pin(dot).x(27.0).y(27.0));
+        layers = layers.push(pin(dot).x(21.0).y(21.0));
     }
     layers.width(AVATAR).height(AVATAR).into()
 }

@@ -351,8 +351,8 @@ impl<'a> View<'a> {
             let (picture_view, size, room) =
                 self.picture(picture, natural, crate::layout::AnimationKind::Other);
             let note = match (picture.is_some(), full.is_some(), avatar.waited) {
-                (false, _, true) => "Avatar unavailable",
-                (_, false, false) => "Loading avatar...",
+                (false, _, true) => tr("Avatar unavailable"),
+                (_, false, false) => tr("Loading avatar..."),
                 _ => "",
             };
             let viewer = self.viewer(
@@ -497,9 +497,9 @@ impl<'a> View<'a> {
     ) -> Viewer<'a, Message> {
         // Discord's one toggle, first in the bar.
         let (icon, label) = if self.zoom.zoomed() {
-            (Icon::ZoomOut, "Zoom Out")
+            (Icon::ZoomOut, tr("Zoom Out"))
         } else {
-            (Icon::ZoomIn, "Zoom In")
+            (Icon::ZoomIn, tr("Zoom In"))
         };
         buttons.insert(
             0,

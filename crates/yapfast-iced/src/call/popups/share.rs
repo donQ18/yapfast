@@ -156,22 +156,30 @@ pub(in crate::call) fn open_stream_settings(app: &mut App) -> Task<Message> {
         return super::open_popup(app, Popup::Share);
     }
     let quality = live_quality_rows(voice);
-    let mut stop = MenuRow::new(MenuAct::StopSharing, "Stop Streaming", Icon::ScreenShareOff);
+    let mut stop = MenuRow::new(
+        MenuAct::StopSharing,
+        tr("Stop Streaming"),
+        Icon::ScreenShareOff,
+    );
     stop.danger = true;
     let rows = vec![
         stop,
         MenuRow {
             disabled: quality.is_empty(),
-            ..MenuRow::new(MenuAct::ChangeStream, "Change Stream", Icon::ScreenShare)
+            ..MenuRow::new(
+                MenuAct::ChangeStream,
+                tr("Change Stream"),
+                Icon::ScreenShare,
+            )
         },
         MenuRow {
             disabled: quality.is_empty(),
             submenu: quality,
-            ..MenuRow::plain(MenuAct::Event, "Stream Quality")
+            ..MenuRow::plain(MenuAct::Event, tr("Stream Quality"))
         },
         MenuRow {
             check: Check::Box(voice.stream_audio != StreamAudio::Off),
-            ..MenuRow::plain(MenuAct::StreamAudio, "Share Stream Audio")
+            ..MenuRow::plain(MenuAct::StreamAudio, tr("Share Stream Audio"))
         },
     ];
     let spot = app.call.spot.get();
@@ -511,8 +519,8 @@ pub(crate) fn list(
         && !matches!(voice.stream_audio, StreamAudio::Playback(_));
     let mut audio = voice.stream_audio.clone();
     let mut audio_options = vec![
-        (StreamAudio::Off, "No audio".into()),
-        (StreamAudio::All, "All applications".into()),
+        (StreamAudio::Off, tr("No audio").into()),
+        (StreamAudio::All, tr("All applications").into()),
     ];
     for (index, app) in listing.playback.iter().enumerate() {
         // The sound server can give two different programs the same name.
@@ -553,7 +561,7 @@ pub(crate) fn list(
         audio = found.clone();
     }
     if !audio_options.iter().any(|(option, _)| *option == audio) {
-        audio_options.push((audio.clone(), "Unavailable application".into()));
+        audio_options.push((audio.clone(), tr("Unavailable application").into()));
     }
     let preview_stop = Arc::new(AtomicBool::new(false));
     let share = Share {
@@ -910,7 +918,7 @@ pub(super) fn side_list<'a>(
             }
             for (audio, title) in &share.audio_options {
                 let subtitle =
-                    (*audio == StreamAudio::All).then_some("Excludes Yapfast's own audio".into());
+                    (*audio == StreamAudio::All).then(|| tr("Excludes Yapfast's own audio").into());
                 rows = rows.push(choice(
                     title.as_str().into(),
                     subtitle,

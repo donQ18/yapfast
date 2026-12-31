@@ -161,7 +161,7 @@ impl<'a> Page<'a> {
         if network.voice_prime {
             let most = Network::MAX_DELAY_MS;
             let mut fields = column![
-                text("Packets, in hex, set apart by commas")
+                text(tr("Packets, in hex, set apart by commas"))
                     .size(14)
                     .color(theme.text),
                 form::field(
@@ -177,12 +177,12 @@ impl<'a> Page<'a> {
                 form::field(
                     theme,
                     "settings-network-extra",
-                    "Empty: none",
+                    tr("Empty: none"),
                     &network.prime_extra,
                 )
                 .on_input(move |text| net(Net::Extra(text))),
                 slider(
-                    "Wait before connecting",
+                    tr("Wait before connecting"),
                     network.delay_ms(),
                     most,
                     move |ms| net(Net::Delay(ms)),
@@ -222,16 +222,18 @@ impl<'a> Page<'a> {
                 )
                 .icon(look.icon(Icon::Refresh, 18, ink));
                 proxy = proxy.push(form::beside(
-                    text("The proxy changes when Yapfast restarts. Restarting leaves any call.")
-                        .size(14)
-                        .color(theme.text),
+                    text(tr(
+                        "The proxy changes when Yapfast restarts. Restarting leaves any call.",
+                    ))
+                    .size(14)
+                    .color(theme.text),
                     restart,
                 ));
             }
         }
         card.push(form::padded(form::note(
             theme,
-            "For places where Discord or its calls are blocked. These change how Yapfast talks to Discord in ways Discord's own app doesn't, so leave them off unless you need them.",
+            tr("For places where Discord or its calls are blocked. These change how Yapfast talks to Discord in ways Discord's own app doesn't, so leave them off unless you need them."),
         )))
         .push(prime.view(look))
         .push(self.row(Key::Proxy).below(proxy).view(look))

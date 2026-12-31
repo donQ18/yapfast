@@ -206,12 +206,12 @@ catalog! {
         later("Off, you join muted and unmute when you're ready."), "", "mute";
     NoiseSuppression in Processing: later("Noise suppression"),
         later("Takes background noise out of your microphone."),
-        if Suppressor::choices().len() == 3 {
-            later("DeepFilterNet also takes out typing and other sudden noise. RNNoise uses less processing. Off sends your microphone as it is, for a quiet room. A call going on switches straight away.")
+        if Suppressor::choices().len() == 4 {
+            later("DeepFilterNet also takes out typing and other sudden noise. RNNoise uses less processing. WebRTC is the gentlest and leaves typing in. Off sends your microphone as it is, for a quiet room. A call going on switches straight away.")
         } else {
             ""
         },
-        "deepfilternet rnnoise krisp background";
+        "deepfilternet rnnoise webrtc krisp background";
     NoiseStrength in Processing: later("Noise suppression strength"),
         later("How much of the noise it takes out."),
         later("Full takes out the most noise, but can cut off giggles and breathy laughs. Medium and Light leave a little of the room's sound in, which can sound more natural, and let a little more noise through."),
@@ -435,6 +435,8 @@ catalog! {
     AppIconFollowsTheme in AppIcon: later("Match the application icon to the theme"),
         later("Use the Yapfast icon for themes without a matching icon."), "", "theme automatic logo";
     AppIcon in AppIcon: later("Application icon"), "", "", "logo";
+    TaskbarCount in AppIcon: later("Show the unread count on the taskbar icon"),
+        later("The red circle with your unread mentions and direct messages."), "", "badge number notification";
     TrayIcon in AppIcon: later("Use the application icon in the tray"), later("Off, the tray icon has its own choice."), "", "";
     SystemTitleBar in TitleBar: later("Use the system title bar"),
         later("Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."), "", "decorations";
@@ -844,6 +846,7 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         Key::Notifications => back_on(prefs.notifications, Pref::Notifications),
         Key::NotificationText => back_on(prefs.notification_text, Pref::NotificationText),
         Key::FlashTaskbar => back_on(prefs.flash_taskbar, Pref::FlashTaskbar),
+        Key::TaskbarCount => back_on(prefs.taskbar_count, Pref::TaskbarCount),
         Key::TimeFormat if prefs.twelve_hour_clock.is_some() => pref(Pref::TimeFormat(None)),
         Key::ClockSeconds => back_off(prefs.clock_seconds, Pref::Seconds),
         Key::TextSize if prefs.text_px() != DEFAULT_TEXT_SIZE => vec![

@@ -40,7 +40,7 @@ pub(super) fn command(
         DiscordCommand::OwnProfile { server } => {
             let guild = guild(server.as_deref());
             let (Ok(discord), Some(guild)) = (discord, guild) else {
-                let why = discord.err().unwrap_or(NOT_DISCORD);
+                let why = discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD));
                 let _ = events.send(Event::OwnProfile {
                     server,
                     result: Err(why.into()),
@@ -72,7 +72,10 @@ pub(super) fn command(
                             failure = ?yapfast_discord::api::request_failure(&error),
                             "could not fetch this account's profile"
                         );
-                        Err(format!("Discord didn't send your profile: {error}"))
+                        Err(crate::i18n::fill(
+                            crate::i18n::tr("Discord didn't send your profile: {}"),
+                            &[&error],
+                        ))
                     }
                 };
                 let _ = events.send(Event::OwnProfile { server, result });
@@ -159,7 +162,7 @@ pub(super) fn command(
             application,
         } => {
             let Ok(discord) = discord else {
-                let why = discord.err().unwrap_or(NOT_DISCORD);
+                let why = discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD));
                 let _ = events.send(Event::ActivityLinks {
                     user,
                     session,
@@ -197,7 +200,7 @@ pub(super) fn command(
         DiscordCommand::SaveProfile { server, change } => {
             let guild = guild(server.as_deref());
             let (Ok(discord), Some(guild)) = (discord, guild) else {
-                let why = discord.err().unwrap_or(NOT_DISCORD);
+                let why = discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD));
                 let _ = events.send(Event::ProfileSaved {
                     server,
                     result: Err(why.into()),
@@ -231,10 +234,14 @@ pub(super) fn command(
                         "could not save this account's profile"
                     );
                     match guild {
-                        Some(_) => {
-                            format!("There was a problem updating your server profile: {error}")
-                        }
-                        None => format!("There was a problem updating your profile: {error}"),
+                        Some(_) => crate::i18n::fill(
+                            crate::i18n::tr("There was a problem updating your server profile: {}"),
+                            &[&error],
+                        ),
+                        None => crate::i18n::fill(
+                            crate::i18n::tr("There was a problem updating your profile: {}"),
+                            &[&error],
+                        ),
                     }
                 });
                 let _ = events.send(Event::ProfileSaved { server, result });
@@ -242,7 +249,9 @@ pub(super) fn command(
         }
         DiscordCommand::ChangeUsername { username, password } => {
             let Ok(discord) = discord else {
-                let _ = events.send(Event::UsernameChanged(Err(NOT_DISCORD.into())));
+                let _ = events.send(Event::UsernameChanged(Err(
+                    crate::i18n::tr(NOT_DISCORD).into()
+                )));
                 return None;
             };
             let discord = discord.clone();
@@ -464,7 +473,7 @@ pub(super) fn read_shaped(
     let size = std::fs::metadata(path)
         .ok()
         .filter(std::fs::Metadata::is_file)
-        .ok_or_else(|| format!("Yapfast could not read {name}."))?
+        .ok_or_else(|| crate::i18n::fill(crate::i18n::tr("Yapfast could not read {}."), &[&name]))?
         .len();
     if size > PICTURE_LIMIT {
         return Err(format!(
@@ -473,8 +482,14 @@ pub(super) fn read_shaped(
             file_size(PICTURE_LIMIT)
         ));
     }
-    let data = std::fs::read(path).map_err(|_| format!("Yapfast could not read {name}."))?;
-    let not_a_picture = || format!("{name} isn't a PNG, JPG, GIF or WebP picture.");
+    let data = std::fs::read(path)
+        .map_err(|_| crate::i18n::fill(crate::i18n::tr("Yapfast could not read {}."), &[&name]))?;
+    let not_a_picture = || {
+        crate::i18n::fill(
+            crate::i18n::tr("{} isn't a PNG, JPG, GIF or WebP picture."),
+            &[&name],
+        )
+    };
     let format = image::guess_format(&data)
         .ok()
         .filter(|format| {

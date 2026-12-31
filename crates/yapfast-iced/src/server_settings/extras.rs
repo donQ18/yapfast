@@ -25,10 +25,10 @@ fn extra(input: ServerExtraInput) -> Message {
 
 fn webhook_kind_label(kind: u8) -> &'static str {
     match kind {
-        1 => "Incoming",
-        2 => "Channel Follower",
-        3 => "Application",
-        _ => "Webhook",
+        1 => yapfast_core::i18n::tr("Incoming"),
+        2 => yapfast_core::i18n::tr("Channel Follower"),
+        3 => yapfast_core::i18n::tr("Application"),
+        _ => yapfast_core::i18n::tr("Webhook"),
     }
 }
 
@@ -46,7 +46,9 @@ impl<'a> View<'a> {
             form::title(theme, "Integrations"),
             form::note(
                 theme,
-                "Manage incoming webhooks and view bots or apps connected to this server.",
+                yapfast_core::i18n::tr(
+                    "Manage incoming webhooks and view bots or apps connected to this server.",
+                ),
             ),
         ];
         if let Some(webhooks) = &page.webhooks {
@@ -55,7 +57,10 @@ impl<'a> View<'a> {
         if let Some(integrations) = &page.integrations {
             let mut rows = column![].spacing(8).width(Length::Fill);
             if integrations.is_empty() {
-                rows = rows.push(form::note(theme, "No apps or bots connected."));
+                rows = rows.push(form::note(
+                    theme,
+                    yapfast_core::i18n::tr("No apps or bots connected."),
+                ));
             }
             for item in integrations {
                 let surface = theme.raised;
@@ -105,7 +110,7 @@ impl<'a> View<'a> {
                     .find(|(cid, _)| cid == id)
                     .map(|(_, name)| format!("#{name}"))
             })
-            .unwrap_or_else(|| "Unknown channel".to_owned())
+            .unwrap_or_else(|| yapfast_core::i18n::tr("Unknown channel").to_owned())
         };
         let selected_idx = page
             .new_channel
@@ -131,13 +136,18 @@ impl<'a> View<'a> {
         .view(self.cx.look);
 
         let create_row = row![
-            form::entry(theme, "webhook-name", "Webhook name", &page.new_name)
-                .on_input_maybe(ready.then_some(|t| extra(ServerExtraInput::WebhookName(t))))
-                .width(Length::FillPortion(2)),
+            form::entry(
+                theme,
+                "webhook-name",
+                yapfast_core::i18n::tr("Webhook name"),
+                &page.new_name
+            )
+            .on_input_maybe(ready.then_some(|t| extra(ServerExtraInput::WebhookName(t))))
+            .width(Length::FillPortion(2)),
             container(channel_drop).width(Length::FillPortion(2)),
             action(
                 theme,
-                "New Webhook",
+                yapfast_core::i18n::tr("New Webhook"),
                 Kind::Primary,
                 (ready && !channels.is_empty()).then(|| extra(ServerExtraInput::CreateWebhook)),
             ),
@@ -147,7 +157,10 @@ impl<'a> View<'a> {
 
         let mut rows = column![].spacing(8).width(Length::Fill);
         if webhooks.is_empty() {
-            rows = rows.push(form::note(theme, "No webhooks in this server yet."));
+            rows = rows.push(form::note(
+                theme,
+                yapfast_core::i18n::tr("No webhooks in this server yet."),
+            ));
         }
         for hook in webhooks {
             let surface = theme.raised;
@@ -157,7 +170,7 @@ impl<'a> View<'a> {
                 buttons.push(
                     action(
                         theme,
-                        "Copy Webhook URL",
+                        yapfast_core::i18n::tr("Copy Webhook URL"),
                         Kind::Plain,
                         Some(message(Event::Copy(url))),
                     )
@@ -212,7 +225,10 @@ impl<'a> View<'a> {
         if let Some(template) = &page.template {
             let link = format!("https://discord.new/{}", template.code);
             let surface = theme.raised;
-            let mut meta = format!("Used {} times", template.usage_count);
+            let mut meta = yapfast_core::i18n::fill(
+                yapfast_core::i18n::tr("Used {} times"),
+                &[&template.usage_count],
+            );
             if !template.creator_name.is_empty() {
                 meta.push_str(" · Created by ");
                 meta.push_str(&template.creator_name);
@@ -232,7 +248,7 @@ impl<'a> View<'a> {
                 buttons.push(
                     action(
                         theme,
-                        "Sync Template",
+                        yapfast_core::i18n::tr("Sync Template"),
                         Kind::Plain,
                         ready.then(|| extra(ServerExtraInput::SyncTemplate)),
                     )
@@ -242,7 +258,7 @@ impl<'a> View<'a> {
             buttons.push(
                 action(
                     theme,
-                    "Delete Template",
+                    yapfast_core::i18n::tr("Delete Template"),
                     Kind::Danger,
                     ready.then(|| extra(ServerExtraInput::DeleteTemplate)),
                 )
@@ -348,11 +364,11 @@ impl<'a> View<'a> {
                 )
             }
             yapfast_core::application::SettingsPage::Template(page) if page.confirm => (
-                "Delete Template".to_owned(),
+                yapfast_core::i18n::tr("Delete Template").to_owned(),
                 "Are you sure you want to delete your template? This will prevent anyone \
                  with the link from using it."
                     .to_owned(),
-                "Delete Template",
+                yapfast_core::i18n::tr("Delete Template"),
             ),
             _ => return None,
         };

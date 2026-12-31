@@ -1030,8 +1030,8 @@ fn dm_room(snapshot: &Snapshot, dm: &Conversation, premium: u8, me: &str) -> Cha
             Box::new(chat::RequestPreview {
                 text: match (preview.text.trim(), preview.files) {
                     ("", 0) => String::new(),
-                    ("", 1) => "Sent a file".into(),
-                    ("", files) => format!("Sent {files} files"),
+                    ("", 1) => crate::i18n::tr("Sent a file").into(),
+                    ("", files) => crate::i18n::fill(crate::i18n::tr("Sent {} files"), &[&files]),
                     (text, _) => one_line(&chat::notification_text(text)),
                 },
                 at: yapfast_discord::message::snowflake_ms(&preview.id),

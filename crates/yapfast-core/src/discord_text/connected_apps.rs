@@ -48,7 +48,10 @@ pub(super) fn command(
                             failure = ?yapfast_discord::api::request_failure(&error),
                             "could not list connected apps"
                         );
-                        format!("Couldn't load your connections: {error}")
+                        crate::i18n::fill(
+                            crate::i18n::tr("Couldn't load your connections: {}"),
+                            &[&error],
+                        )
                     });
                 let _ = events.send(Event::ConnectedAppsLoaded(result));
             });
@@ -69,7 +72,12 @@ pub(super) fn command(
                     .set_connection(&kind, &id, on_profile, show_activity)
                     .await
                     .map(|connection| Some(linked_account(connection)))
-                    .map_err(|error| format!("Couldn't change that connection: {error}"));
+                    .map_err(|error| {
+                        crate::i18n::fill(
+                            crate::i18n::tr("Couldn't change that connection: {}"),
+                            &[&error],
+                        )
+                    });
                 let _ = events.send(Event::LinkedAccountChanged { kind, id, result });
             });
         }
@@ -84,7 +92,12 @@ pub(super) fn command(
                     .remove_connection(&kind, &id)
                     .await
                     .map(|()| None)
-                    .map_err(|error| format!("Couldn't remove that connection: {error}"));
+                    .map_err(|error| {
+                        crate::i18n::fill(
+                            crate::i18n::tr("Couldn't remove that connection: {}"),
+                            &[&error],
+                        )
+                    });
                 let _ = events.send(Event::LinkedAccountChanged { kind, id, result });
             });
         }
@@ -95,10 +108,9 @@ pub(super) fn command(
                 return None;
             };
             tokio::spawn(async move {
-                let result = discord
-                    .authorize_connection(&kind)
-                    .await
-                    .map_err(|error| format!("Couldn't start linking: {error}"));
+                let result = discord.authorize_connection(&kind).await.map_err(|error| {
+                    crate::i18n::fill(crate::i18n::tr("Couldn't start linking: {}"), &[&error])
+                });
                 let _ = events.send(Event::LinkAccountAt { kind, result });
             });
         }
@@ -109,10 +121,12 @@ pub(super) fn command(
                 return None;
             };
             tokio::spawn(async move {
-                let result = discord
-                    .deauthorize(&id)
-                    .await
-                    .map_err(|error| format!("Couldn't deauthorise that app: {error}"));
+                let result = discord.deauthorize(&id).await.map_err(|error| {
+                    crate::i18n::fill(
+                        crate::i18n::tr("Couldn't deauthorise that app: {}"),
+                        &[&error],
+                    )
+                });
                 let _ = events.send(Event::Deauthorized { id, result });
             });
         }
@@ -122,7 +136,10 @@ pub(super) fn command(
 }
 
 fn why(discord: Result<Discord, &str>) -> String {
-    discord.err().unwrap_or("Discord isn't linked.").to_owned()
+    discord
+        .err()
+        .unwrap_or(crate::i18n::tr("Discord isn't linked."))
+        .to_owned()
 }
 
 fn linked_account(connection: Connection) -> LinkedAccount {

@@ -228,9 +228,9 @@ pub fn view<'a>(pill: &Pill, look: crate::look::Look<'a>) -> Element<'a, Message
         (theme.raised, theme.edge, theme.secondary)
     };
     let label = match pill.says {
-        Says::Unreads => "New Unreads".to_owned(),
-        Says::Mentions(None) => "New Mentions".to_owned(),
-        Says::Mentions(Some(1)) => "1 New Mention".to_owned(),
+        Says::Unreads => yapfast_core::i18n::tr("New Unreads").to_owned(),
+        Says::Mentions(None) => yapfast_core::i18n::tr("New Mentions").to_owned(),
+        Says::Mentions(Some(1)) => yapfast_core::i18n::tr("1 New Mention").to_owned(),
         Says::Mentions(Some(count)) => format!("{count} New Mentions"),
     };
     let words_shown = text(label.to_uppercase())

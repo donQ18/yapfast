@@ -18,7 +18,7 @@ use crate::{
 
 use super::{
     BANNER, BOOST_GOAL, BOOST_PILL, BOOST_PINK, BOOST_ROW, Event, FILTER, HEADER, INSET, INVITE,
-    LINKS_GAP, LINKS_PAD,
+    LINKS_END, LINKS_GAP, LINKS_PAD, LINKS_UNDER,
 };
 use yapfast_core::i18n::{self, tr};
 
@@ -312,7 +312,11 @@ impl<'a> super::View<'a> {
     pub(super) fn guild_links(self) -> Element<'a, Message> {
         let theme = self.cx.look.theme;
         let head = &self.s.header;
-        let mut rows = column![].spacing(LINKS_GAP).padding([LINKS_PAD, 0.0]);
+        let mut rows = column![].spacing(LINKS_GAP).padding(Padding {
+            top: LINKS_PAD,
+            bottom: LINKS_UNDER,
+            ..Padding::ZERO
+        });
         if let Some(events) = head.events {
             let label = match events {
                 0 => tr("Events").to_owned(),
@@ -342,8 +346,15 @@ impl<'a> super::View<'a> {
                 .padding([0.0, INSET]),
             );
         }
-        rows.push(container(bar(theme.outline, Length::Fill, 1)).padding([0.0, 16.0]))
-            .into()
+        rows.push(
+            container(bar(theme.outline, Length::Fill, 1)).padding(Padding {
+                top: LINKS_END,
+                right: 16.0,
+                bottom: 0.0,
+                left: 16.0,
+            }),
+        )
+        .into()
     }
 
     /// A server's name at the top of its channels: its Community badge,

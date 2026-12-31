@@ -84,10 +84,9 @@ pub(super) fn command(
                 }
             };
             tokio::spawn(async move {
-                let result = discord
-                    .send_mfa_sms(id)
-                    .await
-                    .map_err(|error| format!("Discord didn't send a code: {error}"));
+                let result = discord.send_mfa_sms(id).await.map_err(|error| {
+                    crate::i18n::fill(crate::i18n::tr("Discord didn't send a code: {}"), &[&error])
+                });
                 let _ = events.send(Event::MfaTexted { id, result });
             });
         }
@@ -98,7 +97,7 @@ pub(super) fn command(
         }
         DiscordCommand::ServerSettings { server, section } => {
             let (Ok(discord), Some(guild)) = (discord, discord::parse_server(&server)) else {
-                let why = discord.err().unwrap_or(NOT_DISCORD);
+                let why = discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD));
                 let _ = events.send(Event::ServerSettingsLoaded {
                     server,
                     section,
@@ -204,7 +203,10 @@ pub(super) fn command(
                         failure = ?yapfast_discord::api::request_failure(&error),
                         "could not fetch server settings"
                     );
-                    format!("Discord didn't send the server's settings: {error}")
+                    crate::i18n::fill(
+                        crate::i18n::tr("Discord didn't send the server's settings: {}"),
+                        &[&error],
+                    )
                 });
                 let _ = events.send(Event::ServerSettingsLoaded {
                     server,
@@ -237,7 +239,7 @@ pub(super) fn command(
         }
         DiscordCommand::SaveServerSettings { server, change } => {
             let (Ok(discord), Some(guild)) = (discord, discord::parse_server(&server)) else {
-                let why = discord.err().unwrap_or(NOT_DISCORD);
+                let why = discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD));
                 let _ = events.send(Event::ServerSettingsSaved {
                     server,
                     result: Err(why.into()),
@@ -276,14 +278,17 @@ pub(super) fn command(
                         failure = ?yapfast_discord::api::request_failure(&error),
                         "could not save server settings"
                     );
-                    format!("Couldn't save the changes: {error}")
+                    crate::i18n::fill(crate::i18n::tr("Couldn't save the changes: {}"), &[&error])
                 });
                 let _ = events.send(Event::ServerSettingsSaved { server, result });
             });
         }
         DiscordCommand::Bans { server, action } => {
             let (Ok(discord), Some(guild)) = (discord, discord::parse_server(&server)) else {
-                let why = discord.err().unwrap_or(NOT_DISCORD).to_owned();
+                let why = discord
+                    .err()
+                    .unwrap_or(crate::i18n::tr(NOT_DISCORD))
+                    .to_owned();
                 let _ = events.send(match action {
                     BansAction::Unban(user) => Event::Unbanned {
                         server,
@@ -308,7 +313,7 @@ pub(super) fn command(
         } => {
             let section = SettingsSection::Integrations;
             let (Ok(discord), Some(guild)) = (discord, discord::parse_server(&server)) else {
-                let why = discord.err().unwrap_or(NOT_DISCORD);
+                let why = discord.err().unwrap_or(crate::i18n::tr(NOT_DISCORD));
                 let _ = events.send(Event::ServerSettingsLoaded {
                     server,
                     section,
@@ -325,7 +330,10 @@ pub(super) fn command(
                             failure = ?yapfast_discord::api::request_failure(&error),
                             "could not fetch server settings"
                         );
-                        format!("Discord didn't send the server's settings: {error}")
+                        crate::i18n::fill(
+                            crate::i18n::tr("Discord didn't send the server's settings: {}"),
+                            &[&error],
+                        )
                     });
                 let _ = events.send(Event::ServerSettingsLoaded {
                     server,
@@ -336,7 +344,10 @@ pub(super) fn command(
         }
         DiscordCommand::ServerSettingsExtra { server, action } => {
             let (Ok(discord), Some(guild)) = (discord, discord::parse_server(&server)) else {
-                let why = discord.err().unwrap_or(NOT_DISCORD).to_owned();
+                let why = discord
+                    .err()
+                    .unwrap_or(crate::i18n::tr(NOT_DISCORD))
+                    .to_owned();
                 let _ = events.send(Event::ServerSettingsExtraDone {
                     server,
                     result: Err(why),
@@ -368,7 +379,7 @@ async fn bans(
                 .await
                 .map_err(|error| {
                     tracing::info!(failure = ?yapfast_discord::api::request_failure(&error), "ban removal failed");
-                    format!("Couldn't revoke the ban: {error}")
+                    crate::i18n::fill(crate::i18n::tr("Couldn't revoke the ban: {}"), &[&error])
                 });
             let _ = events.send(Event::Unbanned {
                 server,
@@ -384,7 +395,7 @@ async fn bans(
         .map(|bans| bans.into_iter().map(ban).collect())
         .map_err(|error| {
             tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not fetch bans");
-            format!("Discord didn't send the bans: {error}")
+            crate::i18n::fill(crate::i18n::tr("Discord didn't send the bans: {}"), &[&error])
         });
     let _ = events.send(Event::BansLoaded {
         server,
@@ -602,7 +613,7 @@ async fn extra(
             failure = ?yapfast_discord::api::request_failure(&error),
             "server settings action failed"
         );
-        format!("Discord refused the change: {error}")
+        crate::i18n::fill(crate::i18n::tr("Discord refused the change: {}"), &[&error])
     });
     let _ = events.send(Event::ServerSettingsExtraDone { server, result });
 }

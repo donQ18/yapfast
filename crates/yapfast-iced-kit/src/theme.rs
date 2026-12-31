@@ -490,6 +490,9 @@ macro_rules! declare_theme {
             /// Bonfire or a theme made from it, which draws a few things in
             /// Discord's measured dark-theme inks instead of its palette's.
             pub bonfire: bool,
+            /// Discord Ceniza or a theme made from it, which draws a few
+            /// things in Discord's measured Ash inks.
+            pub ash: bool,
             $(pub $name: Color,)*
             /// What's worked out from those: a context menu's ground and
             /// outline, the composer's ground and placeholder, a destructive
@@ -511,6 +514,9 @@ macro_rules! declare_theme {
             /// colours.
             pub channel_read: Color,
             pub channel_white: Color,
+            /// The green of words and glyphs, such as Voice connected: Discord's
+            /// Ash has it lighter than its status dot's, other themes alike.
+            pub live_text: Color,
             /// The Friends and Requests rows above the DM list: inactive,
             /// and open (Discord's on Bonfire; the muted and text colours on
             /// other themes).
@@ -546,6 +552,7 @@ macro_rules! declare_theme {
                     dark,
                     reduced_motion: false,
                     bonfire: false,
+                    ash: false,
                     $($name: Color::TRANSPARENT,)*
                     menu: Color::TRANSPARENT,
                     menu_line: Color::TRANSPARENT,
@@ -555,6 +562,7 @@ macro_rules! declare_theme {
                     raised_line: Color::TRANSPARENT,
                     form_outline: Color::TRANSPARENT,
                     raised_control_outline: Color::TRANSPARENT,
+                    live_text: Color::TRANSPARENT,
                     channel_read: Color::TRANSPARENT,
                     channel_white: Color::TRANSPARENT,
                     nav_read: Color::TRANSPARENT,
@@ -1107,6 +1115,11 @@ impl Theme {
             raised_line: readable_on(self.line, self.raised, 1.3),
             form_outline: readable_on(self.outline, self.panel, 3.0),
             raised_control_outline: readable_on(self.line, self.raised, 3.0),
+            live_text: if self.ash {
+                crate::style::hex(0x7ecb94)
+            } else {
+                self.live
+            },
             channel_read: if self.bonfire {
                 crate::style::hex(0x81828a)
             } else {

@@ -1203,7 +1203,7 @@ pub fn signal_ink(theme: &crate::theme::Theme, quality: voice::Quality) -> iced:
     match quality {
         voice::Quality::Bad => theme.danger,
         voice::Quality::Average => theme.accent,
-        voice::Quality::Fine => theme.live,
+        voice::Quality::Fine => theme.live_text,
         voice::Quality::Unknown => theme.muted,
     }
 }

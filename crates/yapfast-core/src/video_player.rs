@@ -622,9 +622,9 @@ fn decode(download: Download, sound: bool, audio: bool, shared: &Shared) {
         let mut state = shared.lock();
         if !state.stop {
             state.failed = Some(if audio {
-                "Yapfast can't play this file.".into()
+                crate::i18n::tr("Yapfast can't play this file.").into()
             } else {
-                "Yapfast can't play this video.".into()
+                crate::i18n::tr("Yapfast can't play this video.").into()
             });
         }
         return;

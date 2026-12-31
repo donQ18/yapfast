@@ -174,7 +174,7 @@ impl Application {
         vec![]
     }
 
-    /// Opens Create a Server, its name "{name}'s server" after the Discord
+    /// Opens Create a Server, its name crate::i18n::tr("{name}'s server") after the Discord
     /// account's name, or empty without one, as Discord's client suggests.
     pub(super) fn open_create_server(&mut self) -> Vec<Effect> {
         if !self.state.discord_online || self.state.preview {
@@ -188,7 +188,7 @@ impl Application {
             .find(|account| account.id == self.state.discord_active)
             .map(|account| account.name.as_str())
             .filter(|name| !name.is_empty())
-            .map(|name| format!("{name}'s server"))
+            .map(|name| crate::i18n::fill(crate::i18n::tr("{}'s server"), &[&name]))
             .unwrap_or_default();
         self.state.create_server = Some(CreateServerDialog {
             name: name.chars().take(SERVER_NAME_LIMIT).collect(),
@@ -269,7 +269,8 @@ impl Application {
         };
         let name = dialog.name.trim().to_owned();
         if name.chars().count() < 2 {
-            dialog.error = Some("Server name must be at least 2 characters.".into());
+            dialog.error =
+                Some(crate::i18n::tr("Server name must be at least 2 characters.").into());
             return vec![];
         }
         dialog.creating = true;
@@ -317,7 +318,9 @@ impl Application {
             return vec![];
         };
         let Some(code) = typed_code(&typed) else {
-            join.error = Some("Paste an invite link, such as https://discord.gg/yapfast.".into());
+            join.error = Some(
+                crate::i18n::tr("Paste an invite link, such as https://discord.gg/yapfast.").into(),
+            );
             return vec![];
         };
         *join = JoinDialog {

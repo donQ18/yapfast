@@ -147,9 +147,9 @@ impl Player {
                         error = format!("{error:#}"),
                         "could not download a voice message"
                     );
-                    let _ = reported.send(Report::Failed(
+                    let _ = reported.send(Report::Failed(crate::i18n::tr(
                         "Yapfast couldn't download this voice message.",
-                    ));
+                    )));
                     return;
                 }
             };
@@ -265,7 +265,7 @@ fn play_on(
         // Little queued, so pausing is heard at once.
         let played = Output::<i16>::open_or_default(
             speakers,
-            "Voice message",
+            crate::i18n::tr("Voice message"),
             RATE,
             2,
             Some(Duration::from_millis(100)),
@@ -288,7 +288,9 @@ fn play_on(
                     error = format!("{error:#}"),
                     "could not play a voice message"
                 );
-                let _ = reports.send(Report::Failed("Yapfast couldn't play this voice message."));
+                let _ = reports.send(Report::Failed(crate::i18n::tr(
+                    "Yapfast couldn't play this voice message.",
+                )));
                 return;
             }
         }

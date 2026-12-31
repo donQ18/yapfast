@@ -417,7 +417,7 @@ impl<'a> View<'a> {
                 .view(self.cx.look),
                 form::note(
                     theme,
-                    "Anyone in this channel will attempt to connect to the region you set, regardless of where they live. Regions affect voice and video quality. Leave it on Automatic and Discord will figure out what works best.",
+                    tr("Anyone in this channel will attempt to connect to the region you set, regardless of where they live. Regions affect voice and video quality. Leave it on Automatic and Discord will figure out what works best."),
                 ),
             ]));
             if draft.voice_regions_unavailable {

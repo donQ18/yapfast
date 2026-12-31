@@ -204,11 +204,11 @@ fn slowmode<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         .state
         .slowmode_wait(&room.id, yapfast_core::clock::now_ms());
     let says = if !room.slowed {
-        "Slowmode Immune".to_owned()
+        yapfast_core::i18n::tr("Slowmode Immune").to_owned()
     } else if wait > 0 {
         countdown(wait)
     } else {
-        "Slowmode is enabled.".to_owned()
+        yapfast_core::i18n::tr("Slowmode is enabled.").to_owned()
     };
     let inked = |ink: Color| -> Element<'a, Message> {
         row![
@@ -267,9 +267,9 @@ pub fn every(slowmode: u32) -> String {
     };
     if hours == 0 && minutes == 0 {
         // Only the seconds' line ends in a full stop in Discord's.
-        return format!(
-            "Slowmode is enabled. Members can send one message every {}.",
-            unit(seconds, "second")
+        return yapfast_core::i18n::fill(
+            yapfast_core::i18n::tr("Slowmode is enabled. Members can send one message every {}."),
+            &[&unit(seconds, "second")],
         );
     }
     let mut parts = vec![];
@@ -282,9 +282,9 @@ pub fn every(slowmode: u32) -> String {
     if seconds > 0 {
         parts.push(unit(seconds, "second"));
     }
-    format!(
-        "Slowmode is enabled. Members can send one message every {}",
-        parts.join(" ")
+    yapfast_core::i18n::fill(
+        yapfast_core::i18n::tr("Slowmode is enabled. Members can send one message every {}"),
+        &[&parts.join(" ")],
     )
 }
 

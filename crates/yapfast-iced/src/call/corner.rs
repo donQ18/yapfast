@@ -209,8 +209,7 @@ pub fn corner_view(app: &App) -> Option<Element<'_, Message>> {
                 sharing
                     .source_title
                     .as_deref()
-                    .unwrap_or(tr("Your screen"))
-                    .to_owned(),
+                    .map_or_else(|| tr("Your screen").to_owned(), yapfast_core::i18n::known),
                 own_screen_status(app).to_owned(),
                 OWN_SCREEN.to_owned(),
                 sharing.phase == SharePhase::Live,
@@ -303,7 +302,7 @@ pub fn corner_view(app: &App) -> Option<Element<'_, Message>> {
             actions = actions.push(app.ctx().spot(tile::glass_button(
                 app.look(),
                 Icon::Ellipsis,
-                "Stream Quality",
+                tr("Stream Quality"),
                 Message::Call(Event::StreamQuality),
             )));
         }
@@ -428,11 +427,15 @@ pub fn clip_viewer(app: &App) -> Option<Element<'_, Message>> {
     if let Some(error) = &video.error {
         screen = screen.push(
             container(
-                container(text(error.as_str()).size(13).color(Color::WHITE))
-                    .padding([0, 10])
-                    .height(28)
-                    .align_y(Alignment::Center)
-                    .style(|_| crate::style::rounded(crate::playback::CLIP_SHADE, 6)),
+                container(
+                    text(yapfast_core::i18n::known(error))
+                        .size(13)
+                        .color(Color::WHITE),
+                )
+                .padding([0, 10])
+                .height(28)
+                .align_y(Alignment::Center)
+                .style(|_| crate::style::rounded(crate::playback::CLIP_SHADE, 6)),
             )
             .center(Length::Fill),
         );

@@ -245,9 +245,9 @@ pub fn shareable() -> Vec<Shareable> {
 
 fn display_title(index: usize, count: usize) -> String {
     if count == 1 {
-        "Entire screen".to_owned()
+        crate::i18n::tr("Entire screen").to_owned()
     } else {
-        format!("Screen {}", index + 1)
+        crate::i18n::fill(crate::i18n::tr("Screen {}"), &[&(index + 1)])
     }
 }
 
@@ -1621,7 +1621,7 @@ impl Capture {
             let title = if kind == DesktopCaptureSourceType::Window {
                 let title = found.title();
                 if title.trim().is_empty() {
-                    "Application window".to_owned()
+                    crate::i18n::tr("Application window").to_owned()
                 } else {
                     title
                 }
@@ -1664,7 +1664,7 @@ impl Capture {
                 Err(CaptureError::Temporary) => {}
                 Err(CaptureError::Permanent) => {
                     seen.failed
-                        .get_or_insert_with(|| "Screen sharing stopped.".into());
+                        .get_or_insert_with(|| crate::i18n::tr("Screen sharing stopped.").into());
                 }
             }
         });
@@ -2148,8 +2148,8 @@ impl Worker {
         }
         let (reports, receiver) = mpsc::unbounded_channel();
         let unexpected = match job {
-            Job::Play { .. } => "The video stopped unexpectedly.",
-            _ => "Screen sharing stopped unexpectedly.",
+            Job::Play { .. } => crate::i18n::tr("The video stopped unexpectedly."),
+            _ => crate::i18n::tr("Screen sharing stopped unexpectedly."),
         };
         let child = Arc::new(Mutex::new(child));
         let mut last = Last::new(job);

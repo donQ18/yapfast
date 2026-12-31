@@ -86,9 +86,9 @@ fn max_chars(discord: &Discord) -> usize {
 /// Why a message can't go: it's empty or over `limit` characters.
 fn too_long(limit: usize) -> &'static str {
     if limit > MAX_CHARS {
-        "Discord messages must contain text and be at most 4,000 characters."
+        crate::i18n::tr("Discord messages must contain text and be at most 4,000 characters.")
     } else {
-        "Discord messages must contain text and be at most 2,000 characters."
+        crate::i18n::tr("Discord messages must contain text and be at most 2,000 characters.")
     }
 }
 /// How long someone shows as typing after Discord says they started.
@@ -471,7 +471,7 @@ impl Chat {
         };
         let Some(url) = url else {
             let _ = events.send(Event::VoiceMessage(Some(VoicePlayback {
-                error: Some("This voice message is no longer available.".into()),
+                error: Some(crate::i18n::tr("This voice message is no longer available.").into()),
                 ..playback
             })));
             return;
@@ -529,7 +529,7 @@ impl Chat {
             });
         let Some((url, size, audio)) = found else {
             video.loading = false;
-            video.error = Some("This video is no longer available.".into());
+            video.error = Some(crate::i18n::tr("This video is no longer available.").into());
             let _ = events.send(Event::Video(Some(video)));
             return;
         };
@@ -557,9 +557,9 @@ impl Chat {
                 tracing::warn!(error = format!("{error:#}"), "could not play a video");
                 video.loading = false;
                 video.error = Some(if audio {
-                    "Yapfast couldn't play this file.".into()
+                    crate::i18n::tr("Yapfast couldn't play this file.").into()
                 } else {
-                    "Yapfast couldn't play this video.".into()
+                    crate::i18n::tr("Yapfast couldn't play this video.").into()
                 });
                 let _ = events.send(Event::Video(Some(video)));
             }
@@ -746,7 +746,7 @@ async fn next_live(
 }
 
 /// Why Discord commands fail when no account is linked.
-pub(crate) const NOT_LINKED: &str = "Discord isn't linked on this device.";
+pub(crate) const NOT_LINKED: &str = crate::i18n::later("Discord isn't linked on this device.");
 
 /// Whether a plugin may want what Discord's gateway says.
 ///

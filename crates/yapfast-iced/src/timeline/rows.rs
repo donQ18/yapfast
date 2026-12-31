@@ -271,7 +271,7 @@ impl GroupEnds for Vec<RowLook> {
 }
 
 /// Whether [`body_of`] lays two forms of a message out the same: its text,
-/// mentions, emoji, embeds' and cards' text. A notice's words name people,
+/// whether it was edited, mentions, emoji, embeds' and cards' text. A notice's words name people,
 /// so a notice is the same only when it's equal.
 pub fn same_text(a: &ChatMessage, b: &ChatMessage) -> bool {
     if a.notice.is_some() || b.notice.is_some() {
@@ -280,6 +280,7 @@ pub fn same_text(a: &ChatMessage, b: &ChatMessage) -> bool {
     a.item == b.item
         && a.formatted == b.formatted
         && a.body == b.body
+        && a.edited == b.edited
         && a.mentions == b.mentions
         && a.emoji == b.emoji
         && a.reply.as_ref().map(|reply| reply.body.as_str())
@@ -327,7 +328,7 @@ pub fn body_of(
             );
             std::borrow::Cow::Owned(all)
         };
-    let body = if let Some(notice) = &message.notice {
+    let mut body = if let Some(notice) = &message.notice {
         markdown::notice(message, notice, text, muted)
     } else if !message.formatted {
         let mut body = markdown::plain(&source);
@@ -352,6 +353,7 @@ pub fn body_of(
         markdown::mark(&mut body, &marks, &message.item, &revealed);
         body
     };
+    body.edited = message.edited && message.notice.is_none();
     // A pin or search result must not give away a link the message still
     // covers. Its preview can show once the link is revealed in the timeline.
     let embeds = if marks.hide_embeds

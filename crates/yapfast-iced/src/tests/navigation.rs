@@ -816,12 +816,12 @@ fn the_account_cards_avatar_rings_while_its_microphone_carries_voice() {
         }];
     });
     let speaking = super::drawn(&mut account_card(&app));
-    // The ring is drawn 3 px round the avatar, from 13 px in.
+    // The ring is drawn 3 px round the avatar, from 14 px in.
     let (width, _, _) = quiet;
     let scale = 2;
     let ring = |pixels: &[u8]| {
         let y = (crate::account::HEIGHT as usize / 2) * scale;
-        let x = 13 * scale + 1;
+        let x = 14 * scale + 1;
         let at = (y * width as usize + x) * 4;
         pixels[at..at + 4].to_vec()
     };
@@ -925,17 +925,17 @@ fn the_account_cards_presence_dot_sits_over_the_speaking_ring() {
         let near = |drawn: u8, want: f32| (drawn as f32 / 255.0 - want).abs() < 0.1;
         near(drawn[0], live.r) && near(drawn[1], live.g) && near(drawn[2], live.b)
     };
-    // The avatar is 16 px in, centred down the card; its dot's 16 px sit
-    // 26 px into it, where the ring crosses its lower right.
-    let top = (crate::account::HEIGHT - 40.0) / 2.0;
+    // The avatar is 17 px in, centred down the card; its dot's 16 px sit
+    // 20 px into it, where the ring crosses its lower right.
+    let top = (crate::account::HEIGHT - 32.0) / 2.0;
     assert!(
-        green(13.5, top + 20.0),
+        green(14.5, top + 16.0),
         "the ring still shows left of the avatar"
     );
-    for step in 29..=39 {
+    for step in 23..=31 {
         let t = step as f32;
         assert!(
-            !green(16.0 + t, top + t),
+            !green(17.0 + t, top + t),
             "the ring shows through the dot {t} px into the avatar"
         );
     }
@@ -1023,12 +1023,12 @@ fn the_account_cards_cog_opens_settings_where_they_were_last() {
 fn the_account_card_without_a_discord_presence_shows_the_previews_dot() {
     let (app, _folder) = preview();
     let (width, _, pixels) = super::drawn(&mut account_card(&app));
-    // The dot's middle: 7 px into its 14 px, which sits 27 px into the
-    // avatar 16 px in, the avatar centred down the card.
+    // The dot's middle: 7 px into its 14 px, which sits 21 px into the
+    // avatar 17 px in, the avatar centred down the card.
     let scale = 2.0;
     let (x, y) = (
-        16.0 + 27.0 + 7.0,
-        (crate::account::HEIGHT - 40.0) / 2.0 + 27.0 + 7.0,
+        17.0 + 21.0 + 7.0,
+        (crate::account::HEIGHT - 32.0) / 2.0 + 21.0 + 7.0,
     );
     let at = (((y * scale) as usize) * width as usize + (x * scale) as usize) * 4;
     let accent = app.look().theme.accent;

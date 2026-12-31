@@ -1498,3 +1498,25 @@ fn release_notice_stays_in_the_top_bar_and_opens_about() {
     assert_eq!(window_bar::bar_height(&app), 0.0);
     assert!(!offers(&app));
 }
+
+#[test]
+fn the_taskbars_count_hides_and_comes_back_with_its_setting() {
+    let (mut app, _folder) = super::preview();
+    super::change(&mut app, |state| {
+        for room in state.rooms.iter_mut().map(std::sync::Arc::make_mut) {
+            room.mentions = 0;
+            room.unread = 0;
+        }
+        std::sync::Arc::make_mut(&mut state.rooms[0]).mentions = 3;
+    });
+    assert_eq!(app.taskbar_count(), 3, "on unless turned off");
+    let _ = app.update(crate::app::settings(crate::settings::Event::Open(
+        crate::settings::Section::Accessibility,
+    )));
+    for (on, count) in [(false, 0), (true, 3)] {
+        let _ = app.update(crate::settings::pref_message(
+            crate::settings::Pref::TaskbarCount(on),
+        ));
+        assert_eq!(app.taskbar_count(), count);
+    }
+}
