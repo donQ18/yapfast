@@ -957,6 +957,13 @@ async fn attempt(
                                 }
                             }
                         }
+                        // One that's live goes on at its own.
+                        Some(Command::Quality(quality)) => {
+                            if share.is_none() {
+                                state.quality = quality;
+                                Chosen::write(remembered, state);
+                            }
+                        }
                         Some(Command::GoLive { quality, effective_resolution }) => {
                             if share.is_none() {
                                 state.quality = quality;

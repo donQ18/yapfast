@@ -492,6 +492,8 @@ pub enum Command {
         /// The resolution applied to this source.
         effective_resolution: Resolution,
     },
+    /// Remember this quality for the next stream, before there is one.
+    Quality(StreamQuality),
     /// Change outgoing audio without restarting the video. The choice is
     /// remembered for next time.
     StreamAudio(StreamAudio),
@@ -694,6 +696,10 @@ async fn worker(
             }
             Command::Camera(id) => {
                 state.camera = Some(id);
+                Chosen::write(remembered.as_deref(), &state);
+            }
+            Command::Quality(quality) => {
+                state.quality = quality;
                 Chosen::write(remembered.as_deref(), &state);
             }
             #[cfg(feature = "matrix")]

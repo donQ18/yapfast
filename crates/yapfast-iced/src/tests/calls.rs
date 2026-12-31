@@ -652,6 +652,17 @@ fn discord_ceniza_shares_from_discords_panel() {
     assert!(shows(&app, "Games"));
     games(&mut app, false);
     assert_eq!(value(&app, Setting::Resolution), "1080p");
+    // Kept as chosen, though nothing goes live.
+    let mut kept = app.client.state().voice.quality;
+    for _ in 0..100 {
+        if kept.resolution == voice::Resolution::P1080 {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        let _ = app.sync();
+        kept = app.client.state().voice.quality;
+    }
+    assert_eq!(kept.resolution, voice::Resolution::P1080);
     // The gear's menu stands over the panel, and mutes the stream.
     let _ = crate::call::update(&mut app, Event::Share(crate::call::ShareEvent::Gear));
     interact(&mut app, |ui| {

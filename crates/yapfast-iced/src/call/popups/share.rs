@@ -980,6 +980,21 @@ pub(crate) fn list(
     Task::batch(tasks)
 }
 
+/// Remembers the quality chosen, whether or not this ends in a stream.
+fn keep_quality(app: &mut App) -> Task<Message> {
+    let Some(share) = app.call.share.as_ref().filter(|share| !share.switching) else {
+        return Task::none();
+    };
+    let (quality, games) = (share.quality, share.games);
+    if app.layout.voice.stream_games != games {
+        app.layout.voice.stream_games = games;
+        crate::layout::store(app.client.root(), "stream_games", games);
+    }
+    app.client
+        .dispatch(Action::Voice(Command::Quality(quality)));
+    app.sync()
+}
+
 pub(in crate::call) fn share_event(app: &mut App, event: ShareEvent) -> Task<Message> {
     match event {
         ShareEvent::Listed(count, listing) => {
@@ -1046,6 +1061,7 @@ pub(in crate::call) fn share_event(app: &mut App, event: ShareEvent) -> Task<Mes
                 share.quality.resolution = resolution;
                 share.side = None;
                 share.games = false;
+                return keep_quality(app);
             }
         }
         ShareEvent::Fps(fps) => {
@@ -1053,6 +1069,7 @@ pub(in crate::call) fn share_event(app: &mut App, event: ShareEvent) -> Task<Mes
                 share.quality.fps = fps;
                 share.side = None;
                 share.games = false;
+                return keep_quality(app);
             }
         }
         ShareEvent::HighQuality => {
@@ -1065,6 +1082,7 @@ pub(in crate::call) fn share_event(app: &mut App, event: ShareEvent) -> Task<Mes
                 };
                 *quality = !*quality;
                 share.side = None;
+                return keep_quality(app);
             }
         }
         ShareEvent::Tab(tab) => {
@@ -1098,6 +1116,7 @@ pub(in crate::call) fn share_event(app: &mut App, event: ShareEvent) -> Task<Mes
                 } else if let Some(custom) = share.custom.take() {
                     share.quality = custom;
                 }
+                return keep_quality(app);
             }
         }
         ShareEvent::Silent(silent) => {
@@ -1121,10 +1140,6 @@ pub(in crate::call) fn share_event(app: &mut App, event: ShareEvent) -> Task<Mes
                     .and_then(|at| share.icons.get(at).cloned().flatten()),
                 camera: matches!(picked, Some(Source::Camera(_))),
             });
-            if !share.switching && app.layout.voice.stream_games != share.games {
-                app.layout.voice.stream_games = share.games;
-                crate::layout::store(app.client.root(), "stream_games", share.games);
-            }
             // A minimized window gives no picture until it's back.
             if let Some(window) = picked.as_ref().and_then(window_of) {
                 yapfast_core::minimized::restore(window);
