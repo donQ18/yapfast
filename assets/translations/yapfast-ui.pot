@@ -4980,6 +4980,10 @@ msgstr ""
 msgid "Hide Activity Cards"
 msgstr ""
 
+#: crates/yapfast-iced/src/header.rs
+msgid "Hide chat"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Hide cursor when sharing"
 msgstr ""
@@ -5724,6 +5728,10 @@ msgstr ""
 msgid "Kick, Approve, and Reject Members"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Kinetic scrolling"
+msgstr ""
+
 #: crates/yapfast-discord/src/oauth.rs
 msgid "Know what servers you're in"
 msgstr ""
@@ -5926,6 +5934,10 @@ msgstr ""
 
 #: crates/yapfast-core/src/i18n.rs crates/yapfast-iced/src/active_now.rs
 msgid "Listening to {}"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Lists coast after you flick the touchpad."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -8448,6 +8460,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Reduced motion turns it off, but you can turn it back on here."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Reduced motion turns it off."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs

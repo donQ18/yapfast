@@ -4979,6 +4979,10 @@ msgstr "Oculto: nunca se muestra como juego"
 msgid "Hide Activity Cards"
 msgstr "Ocultar tarjetas de actividad"
 
+#: crates/yapfast-iced/src/header.rs
+msgid "Hide chat"
+msgstr "Ocultar chat"
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Hide cursor when sharing"
 msgstr "Ocultar el cursor al compartir"
@@ -5723,6 +5727,10 @@ msgstr "¿Expulsar a {}?"
 msgid "Kick, Approve, and Reject Members"
 msgstr "Expulsar, aprobar y rechazar miembros"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Kinetic scrolling"
+msgstr "Desplazamiento con inercia"
+
 #: crates/yapfast-discord/src/oauth.rs
 msgid "Know what servers you're in"
 msgstr "Saber en qué servidores estás"
@@ -5926,6 +5934,10 @@ msgstr "Escuchando"
 #: crates/yapfast-core/src/i18n.rs crates/yapfast-iced/src/active_now.rs
 msgid "Listening to {}"
 msgstr "Escuchando {}"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Lists coast after you flick the touchpad."
+msgstr "Las listas siguen deslizándose después de un gesto rápido en el panel táctil."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Lists glide as you turn the mouse wheel."
@@ -8448,6 +8460,10 @@ msgstr "El movimiento reducido sigue lo que tenga puesto tu sistema."
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Reduced motion turns it off, but you can turn it back on here."
 msgstr "El movimiento reducido lo desactiva, pero aquí puedes volver a activarlo."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Reduced motion turns it off."
+msgstr "El movimiento reducido lo desactiva."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Reduces animations, hover effects and other moving effects."

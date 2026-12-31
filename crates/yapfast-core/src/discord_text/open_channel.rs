@@ -1614,8 +1614,13 @@ impl OpenChannel {
                 .await
                 .map_err(|error| {
                     if error.is::<std::io::Error>() {
+                        tracing::warn!(path = %path.display(), %error, "attachment write failed");
                         crate::i18n::tr("Could not write the file. Choose another folder.")
                     } else {
+                        let host = url.split('/').nth(2).unwrap_or("?");
+                        let detail: String =
+                            format!("{error}").chars().take(200).collect();
+                        tracing::warn!(host, path = %path.display(), detail = %detail, "attachment download failed");
                         crate::i18n::tr("Could not download the file from Discord. Try again.")
                     }
                 });
