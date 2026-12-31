@@ -4055,6 +4055,10 @@ msgstr "Cada sonido"
 msgid "Earlier messages"
 msgstr "Mensajes anteriores"
 
+#: crates/yapfast-iced/src/settings/font.rs
+msgid "Easy to read (Atkinson)"
+msgstr "Fácil de leer (Atkinson)"
+
 #: crates/yapfast-discord/src/activity.rs
 msgid "Eating"
 msgstr "Comiendo"
@@ -5376,6 +5380,10 @@ msgid "Interested"
 msgstr "Me interesa"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Interface font"
+msgstr "Fuente de la interfaz"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Interface sound volume"
 msgstr "Volumen de los sonidos de la interfaz"
 
@@ -5878,6 +5886,10 @@ msgstr "Nivel {}"
 #: crates/yapfast-iced/src/settings/appearance.rs crates/yapfast-iced/src/settings/voice.rs
 msgid "Light"
 msgstr "Claro"
+
+#: crates/yapfast-iced/src/settings/font.rs
+msgid "Like Discord's (Hanken Grotesk)"
+msgstr "Parecida a Discord (Hanken Grotesk)"
 
 #: crates/yapfast-iced/src/signin.rs
 msgid "Link"
@@ -12461,6 +12473,10 @@ msgstr "Escribe tu respuesta..."
 msgid "Yapfast"
 msgstr "Yapfast"
 
+#: crates/yapfast-iced/src/settings/font.rs
+msgid "Yapfast (DM Sans)"
+msgstr "Yapfast (DM Sans)"
+
 #: crates/yapfast-core/src/application/slash.rs
 msgid "Yapfast can't fill this option yet"
 msgstr "Yapfast todavía no puede rellenar esta opción"
@@ -12640,6 +12656,10 @@ msgstr "Yapfast {} está disponible"
 #: crates/yapfast-iced/src/settings/updates.rs
 msgid "Yapfast {} is available."
 msgstr "Yapfast {} está disponible."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Yapfast's own, the one most like Discord's, and others."
+msgstr "La de Yapfast, la más parecida a la de Discord y otras."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Yapfast's voice processing hears one channel, so stereo goes out raw. Others hear stereo in Discord's desktop app and Yapfast. The browser and phones may play it as mono."
@@ -13011,7 +13031,7 @@ msgstr "Tu micrófono no está conectado. Elige otro en los ajustes de voz."
 msgid "Your microphone's volume still applies after. A boost goes past what the microphone can reach, so loud sounds clip."
 msgstr "El volumen de tu micrófono se aplica después. Una amplificación va más allá de lo que da el micrófono, así que los sonidos fuertes saturan."
 
-#: crates/yapfast-iced/src/settings/catalog.rs
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/font.rs
 msgid "Your own font"
 msgstr "Tu propia fuente"
 
@@ -13716,6 +13736,11 @@ msgstr "octubre"
 msgctxt "month"
 msgid "September"
 msgstr "septiembre"
+
+#: crates/yapfast-core/src/clock.rs
+msgctxt "month and year"
+msgid "{month} {year}"
+msgstr "{month} de {year}"
 
 #: crates/yapfast-core/src/clock.rs
 msgctxt "period"

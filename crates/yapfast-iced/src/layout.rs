@@ -421,6 +421,9 @@ pub struct Prefs {
     /// The font files Appearance's Font chose to draw the window in, in the
     /// order they were added; none keeps DM Sans.
     pub ui_font_files: Vec<String>,
+    /// The person's own font files, for going back to them from a typeface
+    /// Yapfast ships.
+    pub own_font_files: Vec<String>,
     /// Font smoothing set in Appearance.
     pub font_smoothing: Option<FontSmoothing>,
     /// The previous format, kept for existing layout files.

@@ -4056,6 +4056,10 @@ msgstr ""
 msgid "Earlier messages"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/font.rs
+msgid "Easy to read (Atkinson)"
+msgstr ""
+
 #: crates/yapfast-discord/src/activity.rs
 msgid "Eating"
 msgstr ""
@@ -5377,6 +5381,10 @@ msgid "Interested"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Interface font"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Interface sound volume"
 msgstr ""
 
@@ -5878,6 +5886,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs crates/yapfast-iced/src/settings/voice.rs
 msgid "Light"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/font.rs
+msgid "Like Discord's (Hanken Grotesk)"
 msgstr ""
 
 #: crates/yapfast-iced/src/signin.rs
@@ -12462,6 +12474,10 @@ msgstr ""
 msgid "Yapfast"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/font.rs
+msgid "Yapfast (DM Sans)"
+msgstr ""
+
 #: crates/yapfast-core/src/application/slash.rs
 msgid "Yapfast can't fill this option yet"
 msgstr ""
@@ -12640,6 +12656,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/updates.rs
 msgid "Yapfast {} is available."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Yapfast's own, the one most like Discord's, and others."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -13012,7 +13032,7 @@ msgstr ""
 msgid "Your microphone's volume still applies after. A boost goes past what the microphone can reach, so loud sounds clip."
 msgstr ""
 
-#: crates/yapfast-iced/src/settings/catalog.rs
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/font.rs
 msgid "Your own font"
 msgstr ""
 
@@ -13716,6 +13736,11 @@ msgstr ""
 #: crates/yapfast-core/src/clock.rs
 msgctxt "month"
 msgid "September"
+msgstr ""
+
+#: crates/yapfast-core/src/clock.rs
+msgctxt "month and year"
+msgid "{month} {year}"
 msgstr ""
 
 #: crates/yapfast-core/src/clock.rs

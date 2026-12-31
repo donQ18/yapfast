@@ -314,6 +314,7 @@ pub enum Drop {
     Start,
     ThemeImport,
     FontSmoothing,
+    FontFamily,
     NoiseSuppression,
     NoiseStrength,
     Language,

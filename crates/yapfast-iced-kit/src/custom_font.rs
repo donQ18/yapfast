@@ -1,5 +1,5 @@
-//! The font the person loads from files to draw the whole interface in;
-//! Yapfast ships none for it.
+//! The font the person draws the whole interface in, in place of Yapfast's
+//! own: one of those it ships ([`Bundled`]), or their own files.
 //!
 //! The window draws its text in the family [`fonts::FAMILY`] names, DM Sans,
 //! and every text asks for it by that name. The files' faces are put in the
@@ -33,6 +33,79 @@ use crate::{fonts, woff};
 
 /// The most files loaded at once.
 pub const MOST_FILES: usize = 64;
+
+/// A typeface Yapfast ships beside its own, upright and italic in every
+/// weight. They're in the program, so one that isn't chosen takes no memory
+/// (docs/third-party/fonts.md).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Bundled {
+    HankenGrotesk,
+    Inter,
+    Roboto,
+    IbmPlexSans,
+    Atkinson,
+}
+
+impl Bundled {
+    pub const ALL: [Self; 5] = [
+        Self::HankenGrotesk,
+        Self::Inter,
+        Self::Roboto,
+        Self::IbmPlexSans,
+        Self::Atkinson,
+    ];
+
+    /// What stands for it among the files' paths, which none of a file's is.
+    pub fn path(self) -> &'static str {
+        match self {
+            Self::HankenGrotesk => "yapfast:hanken-grotesk",
+            Self::Inter => "yapfast:inter",
+            Self::Roboto => "yapfast:roboto",
+            Self::IbmPlexSans => "yapfast:ibm-plex-sans",
+            Self::Atkinson => "yapfast:atkinson-hyperlegible-next",
+        }
+    }
+
+    fn at(path: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|font| font.path() == path)
+    }
+
+    fn files(self) -> [&'static [u8]; 2] {
+        macro_rules! font {
+            ($upright:literal, $italic:literal) => {
+                [
+                    include_bytes!(concat!("../../../assets/fonts/", $upright)),
+                    include_bytes!(concat!("../../../assets/fonts/", $italic)),
+                ]
+            };
+        }
+        match self {
+            Self::HankenGrotesk => font!(
+                "hanken-grotesk/HankenGrotesk[wght].ttf",
+                "hanken-grotesk/HankenGrotesk-Italic[wght].ttf"
+            ),
+            Self::Inter => font!("inter/Inter[wght].ttf", "inter/Inter-Italic[wght].ttf"),
+            Self::Roboto => font!("roboto/Roboto[wght].ttf", "roboto/Roboto-Italic[wght].ttf"),
+            Self::IbmPlexSans => font!(
+                "ibm-plex-sans/IBMPlexSans[wdth,wght].ttf",
+                "ibm-plex-sans/IBMPlexSans-Italic[wdth,wght].ttf"
+            ),
+            Self::Atkinson => font!(
+                "atkinson-hyperlegible-next/AtkinsonHyperlegibleNext[wght].ttf",
+                "atkinson-hyperlegible-next/AtkinsonHyperlegibleNext-Italic[wght].ttf"
+            ),
+        }
+    }
+}
+
+/// The shipped typeface the window is drawn in, if it's one of them.
+pub fn bundled() -> Option<Bundled> {
+    let loaded = loaded();
+    loaded
+        .entries
+        .iter()
+        .find_map(|entry| Bundled::at(&entry.path))
+}
 
 /// The kinds of font file, told by their first four bytes, not their
 /// extension.
@@ -294,8 +367,12 @@ fn register(
     path: &str,
     registered: &mut Vec<fontdb::ID>,
 ) -> Result<Vec<Face>, String> {
-    let source = open(path)?;
-    let ids = db.load_font_source(source);
+    let ids: Vec<fontdb::ID> = match Bundled::at(path) {
+        Some(font) => (font.files().into_iter())
+            .flat_map(|file| db.load_font_source(fontdb::Source::Binary(Arc::new(file))))
+            .collect(),
+        None => db.load_font_source(open(path)?).into_iter().collect(),
+    };
     if ids.is_empty() {
         return Err(NOT_USABLE.into());
     }
@@ -442,6 +519,41 @@ mod tests {
         }
         font[head + 44..head + 46].copy_from_slice(&mac.to_be_bytes());
         font
+    }
+
+    #[test]
+    fn the_shipped_typefaces_have_every_weight_and_an_italic() {
+        for font in Bundled::ALL {
+            let mut db = window_db();
+            let loaded = load_into(&mut db, Loaded::none(), &[font.path().into()]);
+            let faces = loaded.entries[0].outcome.as_ref().expect("it loads");
+            let kinds: Vec<_> = faces
+                .iter()
+                .map(|face| (face.italic, face.variable))
+                .collect();
+            assert_eq!(kinds, [(false, true), (true, true)], "{font:?}");
+            // Bold and italic text find theirs, by the window's own name.
+            let upright = pick(&db, fonts::FAMILY, fontdb::Style::Normal, 700);
+            let italic = pick(&db, fonts::FAMILY, fontdb::Style::Italic, 400);
+            assert_eq!(
+                [upright, italic],
+                [0, 1].map(|at| Some(loaded.registered[at]))
+            );
+            // Spanish, and what the interface itself writes.
+            db.with_face_data(upright.unwrap(), |data, index| {
+                let face = ttf_parser::Face::parse(data, index).expect("a font");
+                for character in "áéíóúüñÑ¿¡«»…·—’“”€@#%0123456789".chars()
+                {
+                    assert!(
+                        face.glyph_index(character).is_some(),
+                        "{font:?} {character}"
+                    );
+                }
+            });
+            let back = load_into(&mut db, loaded, &[]);
+            assert!(back.registered.is_empty() && back.entries.is_empty());
+            assert!(pick(&db, fonts::FAMILY, fontdb::Style::Normal, 400).is_some());
+        }
     }
 
     #[test]

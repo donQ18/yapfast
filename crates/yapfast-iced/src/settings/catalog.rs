@@ -374,6 +374,9 @@ catalog! {
 
     // Appearance.
     Theme in Theme: later("Theme"), "", "", "colours dark light";
+    FontFamily in Font: later("Interface font"),
+        later("Yapfast's own, the one most like Discord's, and others."), "",
+        "typeface gg sans discord inter roboto plex atkinson hanken";
     Font in Font: later("Your own font"), "", "", "typeface custom";
     FontSmoothing in Font: later("Font smoothing"),
         later("How letter edges are smoothed. Changes take effect after restarting Yapfast."),

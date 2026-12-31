@@ -1,5 +1,5 @@
-//! Appearance's Font: the person's own font files, which the whole window is
-//! drawn in while some are loaded. The files are the kit's
+//! Appearance's Font: the typeface the whole window is drawn in, one of those
+//! Yapfast ships or the person's own files. The files are the kit's
 //! ([`custom_font`]); this holds the page's list and buttons, and keeps the
 //! files' paths in `layout.json` (`ui_font_files`) for the next start, with
 //! the font smoothing chosen (`font_smoothing`). See docs/themes.md.
@@ -16,7 +16,7 @@ use crate::{
     app::Message,
     controls::{Kind, action},
     ctx::{Cx, Pref as Shown, Request},
-    custom_font::{self, Entry},
+    custom_font::{self, Bundled, Entry},
     form,
     layout::FontSmoothing,
     pictures::Icon,
@@ -33,6 +33,10 @@ pub enum FontEvent {
     Remove(usize),
     /// Goes back to DM Sans.
     Reset,
+    /// One of the typefaces Yapfast ships.
+    Bundled(Bundled),
+    /// The person's own files again, or the dialog to choose some.
+    Own,
     /// Saves the smoothing mode for the next start.
     Smoothing(FontSmoothing),
 }
@@ -52,6 +56,7 @@ impl Settings {
                     paths.remove(index);
                     self.font_note = None;
                     use_files(&paths, cx);
+                    keep_own(cx);
                 }
             }
             FontEvent::Smoothing(mode) => {
@@ -61,8 +66,22 @@ impl Settings {
                 cx.touch();
             }
             FontEvent::Reset => {
+                self.open = None;
                 self.font_note = None;
                 use_files(&[], cx);
+            }
+            FontEvent::Bundled(font) => {
+                self.open = None;
+                self.font_note = None;
+                use_files(&[font.path().to_owned()], cx);
+            }
+            FontEvent::Own => {
+                self.open = None;
+                let own = own_files(cx);
+                if own.is_empty() {
+                    return choose_files();
+                }
+                use_files(&own, cx);
             }
         }
         Task::none()
@@ -71,7 +90,7 @@ impl Settings {
     /// Adds the files chosen to the ones loaded. A file that isn't a usable
     /// font is left out, and the note says why.
     fn add_fonts(&mut self, chosen: &[String], cx: &mut Cx<'_>) {
-        let mut paths = custom_font::paths();
+        let mut paths = own_files(cx);
         paths.extend(chosen.iter().cloned());
         use_files(&paths, cx);
         let failed = custom_font::drop_failed(chosen);
@@ -93,6 +112,17 @@ impl Settings {
             )),
             [] => None,
         };
+    }
+}
+
+/// The person's own files: those loaded, or those a shipped typeface or
+/// Yapfast's own took the place of.
+fn own_files(cx: &Cx<'_>) -> Vec<String> {
+    let loaded = custom_font::paths();
+    if custom_font::bundled().is_some() || loaded.is_empty() {
+        cx.layout.prefs.own_font_files.clone()
+    } else {
+        loaded
     }
 }
 
@@ -134,16 +164,30 @@ fn use_files(paths: &[String], cx: &mut Cx<'_>) {
 fn keep_paths(cx: &mut Cx<'_>) {
     cx.layout.prefs.ui_font_files = custom_font::paths();
     cx.keep("ui_font_files", &cx.layout.prefs.ui_font_files);
+    if custom_font::bundled().is_none() && !cx.layout.prefs.ui_font_files.is_empty() {
+        keep_own(cx);
+    }
+}
+
+/// The files loaded, as the person's own to go back to.
+fn keep_own(cx: &mut Cx<'_>) {
+    cx.layout.prefs.own_font_files = custom_font::paths();
+    cx.keep("own_font_files", &cx.layout.prefs.own_font_files);
 }
 
 impl<'a> Page<'a> {
     /// The Font group: what it does, a row for each file chosen with what
     /// it gave, a note when some didn't load, the buttons, and Font
     /// smoothing's choices.
-    pub(super) fn font_rows(self) -> [Element<'a, Message>; 2] {
+    pub(super) fn font_rows(self) -> [Element<'a, Message>; 3] {
         let look = self.cx.look;
         let theme = look.theme;
-        let entries = custom_font::entries();
+        let bundled = custom_font::bundled();
+        let entries = if bundled.is_some() {
+            Vec::new()
+        } else {
+            custom_font::entries()
+        };
         let note = self.s.font_note.clone().unwrap_or_else(custom_font::note);
         let choose = action(
             theme,
@@ -197,6 +241,38 @@ impl<'a> Page<'a> {
                 .into(),
             );
         }
+        // Yapfast's own, those it ships and the person's, in this order.
+        let names = [
+            tr("Yapfast (DM Sans)"),
+            tr("Like Discord's (Hanken Grotesk)"),
+            "Inter",
+            "Roboto",
+            "IBM Plex Sans",
+            tr("Easy to read (Atkinson)"),
+            tr("Your own font"),
+        ];
+        let own = Bundled::ALL.len() + 1;
+        let chosen = match bundled {
+            Some(font) => 1 + font as usize,
+            None if entries.is_empty() => 0,
+            None => own,
+        };
+        // As wide as the longest of the names.
+        let family = self.row(Key::FontFamily).end(self.end_choice(
+            Drop::FontFamily,
+            &names,
+            chosen,
+            290.0,
+            true,
+            move |index| {
+                font_message(match index.checked_sub(1) {
+                    None => FontEvent::Reset,
+                    Some(at) => Bundled::ALL
+                        .get(at)
+                        .map_or(FontEvent::Own, |font| FontEvent::Bundled(*font)),
+                })
+            },
+        ));
         let mut font = self
             .row(Key::Font)
             .hint(tr("Draw all of Yapfast in your own font. Code and emoji keep their fonts."))
@@ -244,6 +320,6 @@ impl<'a> Page<'a> {
                 .icon(look.icon(Icon::Refresh, 18, ink)),
             ));
         }
-        [font.view(look), smooth.view(look)]
+        [family.view(look), font.view(look), smooth.view(look)]
     }
 }

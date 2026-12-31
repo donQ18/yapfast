@@ -18,6 +18,24 @@ No proprietary font files are bundled: Discord's gg sans and Windows' fonts aren
 here, and the display name fonts below are Discord's copies of fonts under the SIL
 Open Font License.
 
+## Interface fonts
+
+Settings → Appearance → Font offers these in place of DM Sans, each a variable
+upright and italic from [Google Fonts](https://github.com/google/fonts) (as of 31 December 2026),
+under the SIL Open Font License 1.1. `crates/yapfast-iced-kit/src/custom_font.rs`
+embeds them.
+
+- Hanken Grotesk, the closest of some 45 open fonts to the text of Discord's
+  client in screenshots, though not an exact match for gg sans.
+- Inter, at its optical size for text (`opsz` 14).
+- Roboto, at its normal width (`wdth` 100).
+- IBM Plex Sans, unmodified, since its licence reserves the name "Plex".
+- Atkinson Hyperlegible Next, whose licence is with the theme fonts' below.
+
+All but Plex are cut down with fontTools to Latin, Greek, Cyrillic and the usual
+punctuation and symbols; other scripts take the system's fonts as they do with
+DM Sans.
+
 ## Display name fonts
 
 `DisplayName-*` are the fonts Discord's client draws display name styles
