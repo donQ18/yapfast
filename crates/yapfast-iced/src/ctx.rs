@@ -54,6 +54,9 @@ pub struct Ctx<'a> {
     pub keybinds: &'a Keybinds,
     /// Yapfast draws the window's title bar itself.
     pub own_title_bar: bool,
+    /// The chosen application icon, for the rail's home, where it isn't the
+    /// logo in the theme's own colours.
+    pub home_icon: Option<&'a crate::shell::HomeIcon>,
     /// The desktop has a tray to close the window to.
     pub tray: bool,
     /// That the GPU failed to start, until dismissed.

@@ -1072,6 +1072,7 @@ impl App {
         };
         self.themes.choose(self.client.root(), &theme.id);
         self.show_theme(theme);
+        self.shell.home_icon = self.home_icon();
         if self.theme_icon_changed() {
             self.requests
                 .push(crate::ctx::Request::Changed(crate::ctx::Pref::DesktopIcon(

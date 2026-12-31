@@ -48,6 +48,7 @@ impl App {
             scale: self.device_scale(),
             keybinds: &self.keybinds,
             own_title_bar: self.shell.own_title_bar,
+            home_icon: self.shell.home_icon.as_ref(),
             gpu_notice: self.shell.gpu_notice,
             tray: self
                 .shell

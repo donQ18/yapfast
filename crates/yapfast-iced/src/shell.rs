@@ -77,6 +77,7 @@ pub struct Shell {
     pub frame: Size,
     pub tray: Option<Box<dyn Tray>>,
     pub(crate) application_icon_theme: Option<&'static str>,
+    pub(crate) home_icon: Option<HomeIcon>,
     pub(crate) tray_voice: TrayVoice,
     pub(crate) tray_voice_until: Option<Instant>,
     pub notifier: Option<Box<dyn Notifier>>,
@@ -215,6 +216,28 @@ fn tray_voice(voice: &voice::State) -> TrayVoice {
     }
 }
 
+/// An application icon, in the renderer's format, and the copy of it made
+/// at the size it last showed.
+pub struct HomeIcon {
+    pixels: Vec<u8>,
+    size: (u32, u32),
+    made: std::cell::RefCell<Option<(u32, iced::advanced::image::Handle)>>,
+}
+
+impl HomeIcon {
+    /// The icon `side` pixels across.
+    pub fn at(&self, side: u32) -> iced::advanced::image::Handle {
+        let mut made = self.made.borrow_mut();
+        if let Some((_, handle)) = made.as_ref().filter(|(shown, _)| *shown == side) {
+            return handle.clone();
+        }
+        let pixels = crate::paint::fitted(&self.pixels, self.size, (side, side), false);
+        let handle = iced::advanced::image::Handle::from_rgba(side, side, pixels);
+        *made = Some((side, handle.clone()));
+        handle
+    }
+}
+
 impl App {
     /// Starts the tray, notifications and listening for later starts, then
     /// opens the window, unless this start goes to the tray.
@@ -229,6 +252,7 @@ impl App {
         let prefs = &self.layout.prefs;
         self.shell.application_icon_theme = prefs.application_icon_theme(theme);
         desktop.set_application_icon(self.client.root(), &prefs.application_artwork(theme));
+        self.shell.home_icon = self.home_icon();
         let (source, choice) = prefs.tray_artwork(theme);
         self.shell.tray = desktop.tray(tell.clone(), self.client.root(), source, &choice);
         self.shell.notifier = desktop.notifier(self.client.root(), tell);
@@ -802,6 +826,30 @@ impl App {
         window::icon::from_rgba(pixels, width, height).ok()
     }
 
+    /// The chosen application icon for the rail's home: none while it's the
+    /// logo the theme already draws there in its accent.
+    pub(crate) fn home_icon(&self) -> Option<HomeIcon> {
+        use crate::desktop::IconChoice;
+        let theme = self.themes.chosen_id();
+        let choice = self.layout.prefs.application_artwork(theme);
+        match &*choice {
+            IconChoice::Default => return None,
+            IconChoice::Theme(id) if id == theme => return None,
+            _ => {}
+        }
+        let (mut pixels, width, height) = desktop::desktop().icon_preview(
+            self.client.root(),
+            IconTarget::Application,
+            &choice,
+        )?;
+        crate::paint::to_native(&mut pixels);
+        Some(HomeIcon {
+            pixels,
+            size: (width, height),
+            made: Default::default(),
+        })
+    }
+
     pub(crate) fn theme_icon_changed(&self) -> bool {
         self.layout
             .prefs
@@ -814,7 +862,10 @@ impl App {
         let theme = self.themes.chosen_id();
         if target == IconTarget::Application {
             self.shell.application_icon_theme = prefs.application_icon_theme(theme);
+            self.shell.home_icon = self.home_icon();
         }
+        let prefs = &self.layout.prefs;
+        let theme = self.themes.chosen_id();
         if (target == IconTarget::Tray || prefs.tray_uses_application_icon())
             && let Some(tray) = &self.shell.tray
         {

@@ -1520,3 +1520,14 @@ fn the_taskbars_count_hides_and_comes_back_with_its_setting() {
         assert_eq!(app.taskbar_count(), count);
     }
 }
+
+#[test]
+fn the_rails_home_keeps_the_logo_while_its_the_themes_own() {
+    use crate::desktop::IconChoice;
+    let (mut app, _folder) = super::preview();
+    let own = app.themes.chosen_id().to_owned();
+    for choice in [IconChoice::Default, IconChoice::Theme(own)] {
+        app.layout.prefs.application_icon = choice;
+        assert!(app.home_icon().is_none(), "drawn in the accent");
+    }
+}

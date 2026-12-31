@@ -2086,7 +2086,10 @@ impl<'a> View<'a> {
         let icon = crate::plugin_tree::kit_icon(&home.icon).unwrap_or(Icon::Logo);
         #[cfg(not(feature = "plugins"))]
         let icon = Icon::Logo;
-        let face = self.glyph_tile(icon, home.selected || pointed);
+        let face = match self.cx.home_icon.filter(|_| icon == Icon::Logo) {
+            Some(own) if !self.framed() => self.home_picture(own, home.selected || pointed),
+            _ => self.glyph_tile(icon, home.selected || pointed),
+        };
         let face = crate::theme_effects::rail_icon(face, self.cx, true, 0);
         let tip = if home.tip.is_empty() {
             Cow::Borrowed(tr("Direct messages"))
@@ -2113,6 +2116,24 @@ impl<'a> View<'a> {
             Message::Rail(Event::Home),
         ))
         .height(height + self.label_height())
+        .into()
+    }
+
+    /// The chosen application icon on the raised ground, which lights as a
+    /// row does: the accent would hide an icon of its own colour.
+    fn home_picture(self, icon: &crate::shell::HomeIcon, lit: bool) -> Element<'a, Message> {
+        const SIDE: u32 = 30;
+        let theme = self.cx.look.theme;
+        let (width, height) = self.tile_size();
+        let ground = if lit { theme.active } else { theme.raised };
+        let radius = self.tile_radius();
+        container(Pic::new(
+            icon.at(self.cx.pixels(SIDE)),
+            Size::new(SIDE as f32, SIDE as f32),
+        ))
+        .center_x(width)
+        .center_y(height)
+        .style(move |_| rounded(ground, radius))
         .into()
     }
 
