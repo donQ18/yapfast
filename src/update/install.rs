@@ -208,7 +208,10 @@ pub fn target_for(
         })?
         .clone();
     sums_of(release).ok_or(tr("This release doesn't publish SHA256SUMS.txt."))?;
-    signature_of(release).ok_or(tr(UNSIGNED))?;
+    // donQ's have none ([`prepare`]).
+    if !release.own {
+        signature_of(release).ok_or(tr(UNSIGNED))?;
+    }
     match source {
         Source::AppImage => {
             let current = appimage
@@ -1222,6 +1225,50 @@ mod tests {
         let path = installer.to_path_buf();
         drop(installer);
         assert!(!path.exists());
+    }
+
+    /// donQ's release as GitHub lists it: an installer and its sums, unsigned.
+    /// It's offered, downloaded and checked like the official ones, and stays
+    /// refused where the sums don't match.
+    #[cfg(target_arch = "x86_64")]
+    #[test]
+    fn donqs_release_installs_without_a_signature() {
+        let runtime = BackgroundRuntime::new().unwrap();
+        let new = b"the installer".to_vec();
+        let name = "Yapfast-0.6.0-nightly.20261230.35.9-windows-x64-setup.exe";
+        let folder = tempfile::tempdir().unwrap();
+        let program = folder.path().join("yapfast.exe");
+        std::fs::write(folder.path().join("unins000.exe"), b"").unwrap();
+        for (published, installs) in [(new.clone(), true), (b"another".to_vec(), false)] {
+            let sums = format!("{}  {name}\n", sha(&published)).into_bytes();
+            let base = serve(vec![(name, new.clone()), ("SHA256SUMS.txt", sums)]);
+            let mut release = Release {
+                version: Version::parse("0.6.0-nightly.20261230.35.9").unwrap(),
+                tag: "v0.6.0-nightly.20261230.35.9".into(),
+                own: true,
+                assets: vec![asset("SHA256SUMS.txt"), asset(name)],
+                ..release()
+            };
+            for asset in &mut release.assets {
+                asset.url = format!("{base}/{}", asset.name);
+            }
+            let target = target_for(&release, Source::Installer, &program, None, "").unwrap();
+            let progress = Arc::new(Progress::default());
+            let client = client();
+            let prepared =
+                runtime.block_on(prepare(&runtime, &client, &release, &target, progress));
+            match prepared {
+                Ok(Prepared::Installer { installer, .. }) if installs => {
+                    assert_eq!(std::fs::read(&installer).unwrap(), new);
+                }
+                Err(error) if !installs => assert!(error.contains("doesn't match"), "{error}"),
+                other => panic!("{other:?}"),
+            }
+            // The official one stays unoffered without its signature.
+            release.own = false;
+            let refused = target_for(&release, Source::Installer, &program, None, "");
+            assert!(refused.unwrap_err().contains("isn't signed"));
+        }
     }
 
     #[test]
