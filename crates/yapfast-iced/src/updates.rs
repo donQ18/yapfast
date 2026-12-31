@@ -63,6 +63,7 @@ pub enum Event {
 pub fn choices(layout: &Layout) -> UpdateChoices {
     let prefs = &layout.prefs;
     UpdateChoices {
+        own: prefs.updates_donqs(),
         nightlies: prefs.update_nightlies,
         skipped: prefs.skipped_update.clone(),
     }

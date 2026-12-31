@@ -455,6 +455,8 @@ pub struct Prefs {
     /// skipped, and the last told of in a notification.
     pub check_for_updates: bool,
     pub update_nightlies: bool,
+    /// Updates are donQ's version; on unless turned off, for the official.
+    pub update_donq: Option<bool>,
     pub skipped_update: Option<String>,
     pub announced_update: Option<String>,
 }
@@ -682,6 +684,10 @@ impl Prefs {
     pub(crate) fn application_icon_theme(&self, theme: &str) -> Option<&'static str> {
         self.application_icon_follows_theme()
             .then(|| yapfast_core::theme::find(theme).map_or("yap", |preset| preset.id))
+    }
+
+    pub(crate) fn updates_donqs(&self) -> bool {
+        self.update_donq.unwrap_or(true)
     }
 
     pub(crate) fn application_artwork(&self, theme: &str) -> Cow<'_, crate::desktop::IconChoice> {

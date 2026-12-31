@@ -91,6 +91,7 @@ mod tests {
             tag: tag.into(),
             page: String::new(),
             notes: String::new(),
+            own: false,
             assets: Vec::new(),
         }
     }

@@ -258,18 +258,8 @@ pub fn target_for(
     }
 }
 
-/// A build with changes of its own: the release's installer would put the
-/// official Yapfast in its place and take them away.
-const MODIFIED: bool = true;
-
 /// [`target_for`] for the running program.
 pub fn target(release: &Release) -> Result<Target, String> {
-    if MODIFIED {
-        return Err(tr(
-            "This is your modified Yapfast. The official version isn't installed over it, so your changes stay.",
-        )
-        .into());
-    }
     let program = std::env::current_exe().map_err(|error| error.to_string())?;
     let appimage = std::env::var_os("APPIMAGE").map(PathBuf::from);
     let mut source = super::source();
@@ -511,10 +501,18 @@ pub async fn prepare(
 ) -> Result<Prepared, String> {
     let asset = target.asset();
     let sums = sums_of(release).ok_or(tr("This release doesn't publish SHA256SUMS.txt."))?;
-    let signed = signature_of(release).ok_or(tr(UNSIGNED))?;
-    let sums = fetch_small(client, &sums.url, 1 << 20).await?;
-    let signed = fetch_small(client, &signed.url, signature::LIMIT).await?;
-    signature::verify(&signature::KEYS, sums.as_bytes(), &signed, release)?;
+    let sums = if release.own {
+        // donQ's releases aren't signed: the sums, and the file they check,
+        // come from his repository on GitHub over HTTPS, which
+        // `parse_releases` made sure of.
+        fetch_small(client, &sums.url, 1 << 20).await?
+    } else {
+        let signed = signature_of(release).ok_or(tr(UNSIGNED))?;
+        let sums = fetch_small(client, &sums.url, 1 << 20).await?;
+        let signed = fetch_small(client, &signed.url, signature::LIMIT).await?;
+        signature::verify(&signature::KEYS, sums.as_bytes(), &signed, release)?;
+        sums
+    };
     let sums = parse_sums(&sums);
     let expected = sums.get(&asset.name).ok_or_else(|| {
         i18n::fill(
@@ -797,6 +795,7 @@ mod tests {
             tag: "v0.4.1".into(),
             page: String::new(),
             notes: String::new(),
+            own: false,
             assets: vec![
                 asset("Yapfast-0.4.1-x86_64.AppImage"),
                 asset("Yapfast-0.4.1-x86_64.AppImage.zsync"),

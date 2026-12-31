@@ -19,12 +19,28 @@ use crate::build_info::Channel;
 pub mod install;
 pub mod signature;
 
-/// Where Yapfast's releases are listed. Thirty reach the newest stable release
-/// behind a run of nightlies.
-const RELEASES: &str = "https://api.github.com/repos/yapfast/yapfast/releases?per_page=30";
+/// Where releases are listed: donQ's version, this one, and the official
+/// Yapfast it grows from. Thirty reach the newest stable release past the
+/// nightlies.
+#[derive(Clone, Copy)]
+struct Repository {
+    releases: &'static str,
+    /// The start of its releases' pages, and of their files' addresses.
+    pages: &'static str,
+    own: bool,
+}
 
-/// Where a release's page is, for the browser to open: only this project's.
-const PAGES: &str = "https://github.com/yapfast/yapfast/releases/";
+const OWN: Repository = Repository {
+    releases: "https://api.github.com/repos/donQ18/yapfast/releases?per_page=30",
+    pages: "https://github.com/donQ18/yapfast/releases/",
+    own: true,
+};
+
+const OFFICIAL: Repository = Repository {
+    releases: "https://api.github.com/repos/yapfast/yapfast/releases?per_page=30",
+    pages: "https://github.com/yapfast/yapfast/releases/",
+    own: false,
+};
 
 /// A SemVer version, as `scripts/set-version` allows them: a core of three
 /// numbers and a dotted prerelease part. Build metadata is dropped, as it
@@ -138,11 +154,13 @@ pub struct Release {
     /// release and the newest nightly keep theirs, so the thirty listed don't
     /// stay in memory for hours.
     pub notes: String,
+    /// donQ's version, rather than the official Yapfast.
+    pub own: bool,
 }
 
 /// Reads GitHub's list of releases (`GET /repos/{owner}/{repo}/releases`),
 /// leaving out drafts and tags that aren't versions.
-pub fn parse_releases(json: &[u8]) -> Result<Vec<Release>, serde_json::Error> {
+fn parse_releases(json: &[u8], from: Repository) -> Result<Vec<Release>, serde_json::Error> {
     #[derive(serde::Deserialize)]
     struct Listed {
         tag_name: String,
@@ -169,10 +187,10 @@ pub fn parse_releases(json: &[u8]) -> Result<Vec<Release>, serde_json::Error> {
         .filter_map(|release| {
             // The page opens in a browser, so it is this project's or a guess
             // from the tag, whatever the listing says.
-            let page = if release.html_url.starts_with(PAGES) {
+            let page = if release.html_url.starts_with(from.pages) {
                 release.html_url
             } else {
-                format!("{PAGES}tag/{}", release.tag_name)
+                format!("{}tag/{}", from.pages, release.tag_name)
             };
             Some(Release {
                 version: Version::parse(&release.tag_name)?,
@@ -181,6 +199,8 @@ pub fn parse_releases(json: &[u8]) -> Result<Vec<Release>, serde_json::Error> {
                 assets: release
                     .assets
                     .into_iter()
+                    // Nothing signs donQ's files: they're his by where they are.
+                    .filter(|asset| !from.own || asset.browser_download_url.starts_with(from.pages))
                     .map(|asset| Asset {
                         name: asset.name,
                         url: asset.browser_download_url,
@@ -188,6 +208,7 @@ pub fn parse_releases(json: &[u8]) -> Result<Vec<Release>, serde_json::Error> {
                     })
                     .collect(),
                 notes: release.body.as_deref().map(notes_of).unwrap_or_default(),
+                own: from.own,
             })
         })
         .collect();
@@ -488,11 +509,27 @@ async fn read_limited(mut response: reqwest::Response, limit: u64) -> Result<Vec
     Ok(bytes)
 }
 
-/// Asks GitHub for the releases: one request, with no account or identifier
-/// beyond the program's name and version.
+/// Asks GitHub for the releases, donQ's and the official ones: a request
+/// each, with no account or identifier beyond the program's name and
+/// version. The choice between them is made as they show ([`offered_from`]).
 pub async fn check() -> Result<Vec<Release>, String> {
+    let mut releases = list(OWN).await?;
+    releases.extend(list(OFFICIAL).await?);
+    Ok(releases)
+}
+
+/// The releases of donQ's version, or the official ones.
+pub fn offered_from(releases: &[Release], own: bool) -> Vec<Release> {
+    releases
+        .iter()
+        .filter(|release| release.own == own)
+        .cloned()
+        .collect()
+}
+
+async fn list(from: Repository) -> Result<Vec<Release>, String> {
     let response = client()?
-        .get(RELEASES)
+        .get(from.releases)
         .header("Accept", "application/vnd.github+json")
         .timeout(std::time::Duration::from_secs(20))
         .send()
@@ -500,7 +537,7 @@ pub async fn check() -> Result<Vec<Release>, String> {
         .and_then(|response| response.error_for_status())
         .map_err(|error| error.without_url().to_string())?;
     let body = read_limited(response, RELEASES_LIMIT).await?;
-    parse_releases(&body).map_err(|error| error.to_string())
+    parse_releases(&body, from).map_err(|error| error.to_string())
 }
 
 #[cfg(test)]
@@ -518,7 +555,40 @@ mod tests {
             page: format!("https://github.com/yapfast/yapfast/releases/tag/{tag}"),
             assets: Vec::new(),
             notes: String::new(),
+            own: false,
         }
+    }
+
+    #[test]
+    fn donqs_releases_and_the_official_ones_stay_apart() {
+        let json = br#"[{"tag_name": "v0.6.0-nightly.20261230.35.7", "html_url": "",
+            "assets": [
+              {"name": "a.exe", "browser_download_url": "https://github.com/donQ18/yapfast/releases/download/v1/a.exe"},
+              {"name": "b.exe", "browser_download_url": "https://github.com/someone/yapfast/releases/download/v1/b.exe"}]}]"#;
+        let mut found = parse_releases(json, OWN).unwrap();
+        assert_eq!(found[0].assets.len(), 1, "only from his repository");
+        assert!(found[0].page.starts_with(OWN.pages));
+        found.push(release("v0.6.0-nightly.20270105.36"));
+        let current = version("0.6.0-nightly.20261230.35.6");
+        let offered = |own, nightlies| match decide(
+            &offered_from(&found, own),
+            &current,
+            Channel::Nightly,
+            nightlies,
+            None,
+        ) {
+            Outcome::Available(release) => Some(release.tag),
+            _ => None,
+        };
+        assert_eq!(
+            offered(true, true).as_deref(),
+            Some("v0.6.0-nightly.20261230.35.7")
+        );
+        assert_eq!(
+            offered(false, true).as_deref(),
+            Some("v0.6.0-nightly.20270105.36")
+        );
+        assert_eq!(offered(false, false), None);
     }
 
     #[test]
@@ -561,7 +631,7 @@ mod tests {
             {"tag_name": "v0.4.0-nightly.1", "body": "first nightly"},
             {"tag_name": "v0.4.0-nightly.2", "body": "second nightly"}
         ]"#;
-        let notes: Vec<_> = parse_releases(json)
+        let notes: Vec<_> = parse_releases(json, OFFICIAL)
             .unwrap()
             .into_iter()
             .map(|release| release.notes)
@@ -608,7 +678,7 @@ mod tests {
             {"tag_name": "preview", "draft": false, "html_url": ""},
             {"tag_name": "v0.5.0-nightly.20261107.12", "draft": false, "prerelease": true, "html_url": ""}
         ]"#;
-        let releases = parse_releases(json).unwrap();
+        let releases = parse_releases(json, OFFICIAL).unwrap();
         let tags: Vec<_> = releases.iter().map(|r| r.tag.as_str()).collect();
         assert_eq!(tags, ["v0.4.0", "v0.5.0-nightly.20261107.12"]);
         assert_eq!(releases[0].assets[0].size, 12);
@@ -621,7 +691,7 @@ mod tests {
             releases[1].page,
             "https://github.com/yapfast/yapfast/releases/tag/v0.5.0-nightly.20261107.12"
         );
-        assert!(parse_releases(b"{\"message\": \"rate limited\"}").is_err());
+        assert!(parse_releases(b"{\"message\": \"rate limited\"}", OFFICIAL).is_err());
     }
 
     #[test]

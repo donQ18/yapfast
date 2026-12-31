@@ -501,6 +501,8 @@ catalog! {
 
     // About.
     CheckUpdates in Updates: later("Check for updates"), later("Checks for new versions every 6 hours."), "", "upgrade";
+    DonqUpdates in Updates: later("donQ's version"), later("Updates keep donQ's changes. Turned off, they bring the official Yapfast, without them."),
+        later("On, updates come from the releases of donQ18/yapfast. Off, they come from the official Yapfast, whose installer replaces this version."), "modified mod official repository";
     Nightlies in Updates: later("Include nightly builds"), later("Get the newest features before release. Expect some bugs."), "", "beta prerelease";
 }
 

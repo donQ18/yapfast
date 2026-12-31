@@ -590,10 +590,11 @@ fn outcome(choices: &UpdateChoices, found: &[Release]) -> Option<Outcome> {
     let build = crate::build_info::current();
     let current = Version::parse(build.version())?;
     Some(update::decide(
-        found,
+        &update::offered_from(found, choices.own),
         &current,
         build.channel(),
-        choices.nightlies,
+        // donQ's are all numbered as the nightly they grow from.
+        choices.own || choices.nightlies,
         choices.skipped.as_deref(),
     ))
 }
@@ -847,6 +848,7 @@ mod tests {
             page: String::new(),
             assets: Vec::new(),
             notes: String::new(),
+            own: false,
         };
         updating.checked(Ok(vec![release.clone()]));
         updating.checking = true;

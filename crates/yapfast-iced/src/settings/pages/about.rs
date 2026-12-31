@@ -83,13 +83,26 @@ impl<'a> Page<'a> {
             )
             .push(
                 self.switch(
+                    Key::DonqUpdates,
+                    prefs.updates_donqs(),
+                    Some(pref(Pref::DonqUpdates(!prefs.updates_donqs()))),
+                )
+                .view(look),
+            )
+            .push(
+                self.switch(
                     Key::Nightlies,
                     prefs.update_nightlies,
-                    prefs
-                        .check_for_updates
+                    (prefs.check_for_updates && !prefs.updates_donqs())
                         .then(|| pref(Pref::Nightlies(!prefs.update_nightlies))),
                 )
-                .off((!prefs.check_for_updates).then_some(tr("Update checks are turned off.")))
+                .off(if !prefs.check_for_updates {
+                    Some(tr("Update checks are turned off."))
+                } else if prefs.updates_donqs() {
+                    Some(tr("Only for the official version."))
+                } else {
+                    None
+                })
                 .view(look),
             )
             .push(

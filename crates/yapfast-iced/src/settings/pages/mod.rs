@@ -134,6 +134,7 @@ pub enum Pref {
     HideBlocked(bool),
     CheckUpdates(bool),
     Nightlies(bool),
+    DonqUpdates(bool),
     OpenOnStartup(bool),
     StartMinimized(bool),
     DiscordLinks(bool),
@@ -551,6 +552,10 @@ impl Settings {
                 if on {
                     cx.request(Request::LookForUpdates(true));
                 }
+            }
+            Pref::DonqUpdates(on) => {
+                prefs.update_donq = Some(on);
+                cx.keep("update_donq", on);
             }
             Pref::Nightlies(on) => {
                 prefs.update_nightlies = on;

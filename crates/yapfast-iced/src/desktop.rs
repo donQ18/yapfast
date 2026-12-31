@@ -155,6 +155,8 @@ pub enum UpdateStatus {
 /// The choices about updates the layout keeps.
 #[derive(Clone, Debug, Default)]
 pub struct UpdateChoices {
+    /// donQ's version, rather than the official Yapfast.
+    pub own: bool,
     pub nightlies: bool,
     pub skipped: Option<String>,
 }

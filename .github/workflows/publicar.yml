@@ -40,4 +40,8 @@ jobs:
             echo "Yapfast modificado $version" > notas.md
           fi
           (cd instalador && sha256sum *.exe > SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" "$file" instalador/SHA256SUMS.txt --verify-tag --latest --title "Yapfast mod $version" --notes-file notas.md
+          # Yapfast busca las actualizaciones por la version de la etiqueta, y
+          # comprueba el instalador con SHA256SUMS.txt.
+          gh release create "v$version" "$file" instalador/SHA256SUMS.txt --target "$GITHUB_SHA" --latest --title "Yapfast donQ $version" --notes-file notas.md
+          # La etiqueta mod-N ya ha hecho su trabajo.
+          gh api --method DELETE "repos/$GH_REPO/git/refs/tags/$GITHUB_REF_NAME"
