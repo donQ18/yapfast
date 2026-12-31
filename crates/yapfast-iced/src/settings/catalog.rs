@@ -279,6 +279,10 @@ catalog! {
         later("Downloads Discord's own sounds and makes them your sound set."),
         later("They come straight from Discord and take about 5 MB on this device. Sound files of your own still play in place of them while Custom sound set is on."),
         "default classic notification ringtone download";
+    EventSounds in Sounds: later("Seasonal sounds"),
+        later("Plays Discord's sounds for Christmas, Halloween and other events while they last."),
+        later("They turn on and off by themselves on Discord's dates, whatever your sound set. They come straight from Discord. Sound files of your own still play in place of them while Custom sound set is on."),
+        "christmas holiday winter halloween event pack";
     SoundVolume in Sounds: later("Event volume"), later("How loud sounds for messages, voice and streams play."), "", "notification sound";
     CurrentChannelSound in Sounds: later("Play a sound in the conversation you're reading"),
         later("A quiet one for each new message there. Off, only other conversations make a sound."), "", "current channel message notification";

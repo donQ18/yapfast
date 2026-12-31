@@ -24,8 +24,30 @@ use yapfast_core::i18n::{self, tr};
 /// requests an hour without an account.
 pub const EVERY: Duration = Duration::from_secs(6 * 60 * 60);
 
+/// How long between looks at Discord's sound events.
+pub const SEASONS_EVERY: Duration = Duration::from_secs(3 * 60 * 60);
+
+/// Keeps up with Discord's sounds for the time of the year.
+pub fn follow_season(root: &std::path::Path) -> Task<Message> {
+    Task::perform(
+        crate::custom_sounds::follow_season(root.to_owned()),
+        |result| {
+            if let Err(error) = result {
+                tracing::warn!(
+                    error = format!("{error:#}"),
+                    "could not keep up with Discord's sound events"
+                );
+            }
+            Message::Updates(Event::SeasonFollowed)
+        },
+    )
+}
+
 #[derive(Clone, Debug)]
 pub enum Event {
+    /// Time to look at Discord's sound events, and that look's end.
+    Season,
+    SeasonFollowed,
     /// Six hours went by.
     Due,
     CheckNow,
@@ -127,11 +149,21 @@ pub fn refresh_available(app: &mut App) {
 }
 
 pub fn update(app: &mut App, event: Event) -> Task<Message> {
+    match event {
+        Event::Season => return follow_season(app.client.root()),
+        Event::SeasonFollowed => {
+            app.layout.voice.custom_sounds.season_followed();
+            app.layout.voice.apply_rings();
+            return Task::none();
+        }
+        _ => {}
+    }
     let Some(updates) = desktop::desktop().updates() else {
         return Task::none();
     };
     let choices = update_choices(app);
     match event {
+        Event::Season | Event::SeasonFollowed => {}
         Event::Due => {
             if app.layout.prefs.check_for_updates {
                 look_for_updates(app, true);

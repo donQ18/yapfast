@@ -955,6 +955,9 @@ pub struct Voice {
     /// Discord's sounds are the set, once downloaded, in place of the
     /// instrument.
     pub discord_sounds: bool,
+    /// Discord's sounds for the time of the year, such as Halloween's, play
+    /// over the set while it lasts; on unless turned off.
+    pub event_sounds: Option<bool>,
     pub sound_volume: Option<u8>,
     pub adjust_each_sound: bool,
     pub each_sound: std::collections::BTreeMap<yapfast_core::sounds::Sound, u8>,
@@ -1085,6 +1088,12 @@ impl Voice {
         plays.then(|| self.custom_sounds.discords(slot)).flatten()
     }
 
+    /// Discord's sound for `slot` for the time of the year, while it lasts.
+    pub(crate) fn seasons_file(&self, slot: SoundSlot) -> Option<std::path::PathBuf> {
+        let plays = self.event_sounds.unwrap_or(true);
+        plays.then(|| self.custom_sounds.seasons(slot)).flatten()
+    }
+
     pub(crate) fn apply_rings(&self) {
         ring::set_sound_set(self.sound_set);
         ring::set_custom(Tone::ALL.map(|tone| {
@@ -1092,6 +1101,7 @@ impl Voice {
             let custom = |gapless| move |file| ring::Custom { file, gapless };
             // Discord's repeat on their own, as its client loops them.
             (self.own_file(slot).map(custom(false)))
+                .or_else(|| self.seasons_file(slot).map(custom(true)))
                 .or_else(|| self.discords_file(slot).map(custom(true)))
         }));
     }
@@ -1147,7 +1157,9 @@ impl Voice {
             }
             _ => own,
         };
-        self.own_file(slot).or_else(|| self.discords_file(own))
+        self.own_file(slot)
+            .or_else(|| self.seasons_file(own))
+            .or_else(|| self.discords_file(own))
     }
 }
 

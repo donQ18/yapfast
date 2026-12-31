@@ -136,6 +136,12 @@ impl App {
                     .map(|_| Message::Updates(crate::updates::Event::Due)),
             );
         }
+        if self.layout.voice.event_sounds.unwrap_or(true) {
+            subscriptions.push(
+                iced::time::every(crate::updates::SEASONS_EVERY)
+                    .map(|_| Message::Updates(crate::updates::Event::Season)),
+            );
+        }
         if crate::updates::updates_installing(self) {
             subscriptions.push(iced::time::every(Duration::from_millis(200)).map(|_| {
                 Message::Shell(crate::shell::Event::Heard(crate::desktop::Heard::Updates))

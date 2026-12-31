@@ -272,6 +272,11 @@ impl App {
         if self.layout.prefs.check_for_updates {
             crate::updates::look_for_updates(self, true);
         }
+        let season = if self.layout.voice.event_sounds.unwrap_or(true) {
+            crate::updates::follow_season(self.client.root())
+        } else {
+            Task::none()
+        };
         let heard = Task::run(
             iced::futures::stream::unfold(heard, |mut heard| async move {
                 let next = heard.recv().await?;
@@ -292,9 +297,13 @@ impl App {
             tracing::info!("started in the tray");
             // Nobody is looking, which the core takes for granted otherwise.
             self.client.dispatch(Action::WindowFocused(false));
-            return Task::batch([heard, after(RELEASE_AFTER, Message::Shell(Event::Release))]);
+            return Task::batch([
+                heard,
+                season,
+                after(RELEASE_AFTER, Message::Shell(Event::Release)),
+            ]);
         }
-        Task::batch([heard, self.open_window()])
+        Task::batch([heard, season, self.open_window()])
     }
 
     pub fn shell_event(&mut self, event: Event) -> Task<Message> {

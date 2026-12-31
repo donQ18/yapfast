@@ -2876,6 +2876,12 @@ impl Api {
         self.read_file(&url, limit).await
     }
 
+    /// Downloads a small file Yapfast names itself, refusing anything over
+    /// `limit` bytes. It needs no login.
+    pub async fn own_file(&self, url: &str, limit: usize) -> Result<Vec<u8>> {
+        self.read_file(url, limit).await
+    }
+
     /// Downloads a file without checking where it is from.
     async fn read_file(&self, url: &str, limit: usize) -> Result<Vec<u8>> {
         let mut response = self.get_file(url).await?;

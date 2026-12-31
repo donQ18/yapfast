@@ -14,7 +14,7 @@ use std::{
 use yapfast_core::i18n::tr;
 
 use yapfast_core::{
-    client_sounds,
+    client_sounds::{self, SoundEvent},
     ring::Tone,
     sounds::RATE,
     themes::media::{self, SoundSlot},
@@ -49,6 +49,14 @@ pub(crate) struct CustomSounds {
     pub downloading: bool,
     /// The last download failed.
     pub failed: bool,
+    /// The time of the year's sounds that are here.
+    season: Option<Season>,
+}
+
+/// An event of Discord's whose sounds are here.
+struct Season {
+    event: SoundEvent,
+    slots: BTreeSet<SoundSlot>,
 }
 
 impl CustomSounds {
@@ -60,7 +68,22 @@ impl CustomSounds {
         };
         sounds.uploaded = found(root, Whose::Own);
         sounds.discord = found(root, Whose::Discord);
+        sounds.season = Season::here(root);
         sounds
+    }
+
+    /// The time of the year's sound for `slot`, from the event's start to
+    /// its end.
+    pub fn seasons(&self, slot: SoundSlot) -> Option<PathBuf> {
+        let season = self.season.as_ref()?;
+        (season.slots.contains(&slot) && season.event.on_at(now()))
+            .then(|| slot_path(&season_folder(&self.root, &season.event.id), slot))
+    }
+
+    /// Looks again for the time of the year's sounds, once
+    /// [`follow_season`] ends.
+    pub fn season_followed(&mut self) {
+        self.season = Season::here(&self.root);
     }
 
     pub fn has_own(&self, slot: SoundSlot) -> bool {
@@ -141,7 +164,117 @@ fn folder(root: &Path, whose: Whose) -> PathBuf {
 }
 
 fn path(root: &Path, slot: SoundSlot, whose: Whose) -> PathBuf {
-    folder(root, whose).join(format!("{}.pcm", slot.name()))
+    slot_path(&folder(root, whose), slot)
+}
+
+fn slot_path(folder: &Path, slot: SoundSlot) -> PathBuf {
+    folder.join(format!("{}.pcm", slot.name()))
+}
+
+fn now() -> u64 {
+    yapfast_core::clock::now_ms() / 1000
+}
+
+/// Where the events' own sounds and the list of them are.
+fn seasons(root: &Path) -> PathBuf {
+    folder(root, Whose::Own).join("events")
+}
+
+fn season_folder(root: &Path, id: &str) -> PathBuf {
+    seasons(root).join(id)
+}
+
+/// The event going on now, as the list last downloaded has it, or the one
+/// this version came with.
+fn going_on(root: &Path) -> Option<SoundEvent> {
+    let list = read(&seasons(root).join("events.json"), 256 << 10)
+        .ok()
+        .and_then(|bytes| client_sounds::parse_events(std::str::from_utf8(&bytes).ok()?).ok())
+        .or_else(|| client_sounds::parse_events(client_sounds::EVENTS).ok())?;
+    let now = now();
+    list.into_iter().find(|event| event.on_at(now))
+}
+
+impl Season {
+    fn here(root: &Path) -> Option<Self> {
+        let event = going_on(root)?;
+        let folder = season_folder(root, &event.id);
+        let slots: BTreeSet<_> = event
+            .sounds
+            .iter()
+            .map(|(slot, _)| *slot)
+            .filter(|&slot| whole(&slot_path(&folder, slot), slot))
+            .collect();
+        (!slots.is_empty()).then_some(Self { event, slots })
+    }
+}
+
+/// Keeps up with Discord's events: reads the list of them, downloads the
+/// sounds of the one going on, and deletes those of the ones over.
+pub(crate) async fn follow_season(root: PathBuf) -> anyhow::Result<()> {
+    let kept = seasons(&root);
+    fs::create_dir_all(&kept)?;
+    match client_sounds::events_now().await {
+        // A list this version can't read doesn't take the last one's place.
+        Ok(list) if client_sounds::parse_events(&list).is_ok() => {
+            fs::write(kept.join("events.json"), list)?;
+        }
+        Ok(_) => tracing::warn!("the list of sound events couldn't be read"),
+        Err(error) => tracing::info!(error = format!("{error:#}"), "no new list of sound events"),
+    }
+    let event = going_on(&root);
+    for entry in fs::read_dir(&kept)? {
+        let entry = entry?;
+        let current = event
+            .as_ref()
+            .is_some_and(|event| entry.file_name() == event.id.as_str());
+        if entry.file_type()?.is_dir() && !current {
+            gone(fs::remove_dir_all(entry.path()))?;
+        }
+    }
+    let Some(event) = event else {
+        return Ok(());
+    };
+    // Which files these are, as Discord may change one in the middle.
+    let files: String = event
+        .sounds
+        .iter()
+        .map(|(slot, file)| format!("{} {file}\n", slot.name()))
+        .collect();
+    let folder = season_folder(&root, &event.id);
+    if fs::read_to_string(folder.join("files")).is_ok_and(|kept| kept == files) {
+        return Ok(());
+    }
+    let sounds = client_sounds::download_event(&event).await?;
+    if sounds.is_empty() {
+        return Ok(());
+    }
+    let new = tempfile::tempdir_in(&kept)?;
+    for (slot, samples) in &sounds {
+        write(&mut File::create(slot_path(new.path(), *slot))?, samples)?;
+    }
+    // Without it, the next look tries again for those missing.
+    if sounds.len() == event.sounds.len() {
+        fs::write(new.path().join("files"), files)?;
+    }
+    gone(fs::remove_dir_all(&folder))?;
+    fs::rename(new.path(), &folder)?;
+    drop(new.keep());
+    Ok(())
+}
+
+/// Whether a kept sound is a whole file no longer than it may last.
+fn whole(path: &Path, slot: SoundSlot) -> bool {
+    let most = (slot.longest() * RATE as f32) as u64 * 4;
+    match fs::metadata(path) {
+        Ok(file) => (1..=most).contains(&file.len()) && file.len().is_multiple_of(4),
+        Err(error) => {
+            if error.kind() != io::ErrorKind::NotFound {
+                tracing::warn!(?slot, %error, "could not read a custom sound");
+            }
+            false
+        }
+    }
 }
 
 /// The sounds with a whole file of `whose` that's no longer than they may
@@ -150,18 +283,7 @@ fn found(root: &Path, whose: Whose) -> BTreeSet<SoundSlot> {
     client_sounds::SOUNDS
         .iter()
         .map(|(slot, ..)| *slot)
-        .filter(|&slot| {
-            let most = (slot.longest() * RATE as f32) as u64 * 4;
-            match fs::metadata(path(root, slot, whose)) {
-                Ok(file) => (1..=most).contains(&file.len()) && file.len().is_multiple_of(4),
-                Err(error) => {
-                    if error.kind() != io::ErrorKind::NotFound {
-                        tracing::warn!(?slot, %error, "could not read a custom sound");
-                    }
-                    false
-                }
-            }
-        })
+        .filter(|&slot| whole(&path(root, slot, whose), slot))
         .collect()
 }
 
@@ -294,5 +416,29 @@ mod tests {
         let sounds = CustomSounds::open(root);
         assert!(!sounds.any_discords());
         assert!(sounds.has_own(SoundSlot::Join));
+    }
+
+    #[test]
+    fn the_seasons_sounds_play_only_while_it_lasts() {
+        let root = tempfile::tempdir().unwrap();
+        let root = root.path();
+        let list = |from: &str, to: &str| {
+            format!(
+                r#"{{"events":[{{"id":"x","from":"{from}","to":"{to}","sounds":{{"join":"b766ee70384a56ce","leave":"cf2c36fde50eb05d"}}}}]}}"#
+            )
+        };
+        let folder = season_folder(root, "x");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(slot_path(&folder, SoundSlot::Join), [1, 0, 1, 0]).unwrap();
+        let kept = |list: String| {
+            fs::write(seasons(root).join("events.json"), list).unwrap();
+            CustomSounds::open(root)
+        };
+        let sounds = kept(list("2020-01-01T00:00:00Z", "2100-01-01T00:00:00Z"));
+        assert!(sounds.seasons(SoundSlot::Join).is_some());
+        assert_eq!(sounds.seasons(SoundSlot::Leave), None, "it isn't here");
+        assert_eq!(sounds.seasons(SoundSlot::Moved), None, "the event has none");
+        let sounds = kept(list("2020-01-01T00:00:00Z", "2021-01-01T00:00:00Z"));
+        assert_eq!(sounds.seasons(SoundSlot::Join), None, "it's over");
     }
 }

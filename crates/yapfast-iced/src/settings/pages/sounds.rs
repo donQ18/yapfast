@@ -83,6 +83,8 @@ pub enum Event {
     DownloadDiscords,
     DiscordDownloaded(bool),
     RemoveDiscords,
+    /// Discord's sounds for the time of the year, on or off.
+    Seasons(bool),
     SoundboardVolume(u32, bool),
     EntranceServer(usize),
     Entrance(Option<String>),
@@ -223,6 +225,18 @@ impl Settings {
                     message(Event::DiscordDownloaded(result.is_ok()))
                 });
             }
+            Event::Seasons(on) => {
+                files.ring_preview = None;
+                cx.layout.voice.event_sounds = Some(on);
+                cx.keep("event_sounds", on);
+                cx.layout.voice.apply_rings();
+                cx.touch();
+                return if on {
+                    crate::updates::follow_season(cx.client.root())
+                } else {
+                    Task::none()
+                };
+            }
             Event::DiscordDownloaded(done) => discords_downloaded(cx, done),
             Event::RemoveDiscords => {
                 files.ring_preview = None;
@@ -328,6 +342,14 @@ impl<'a> Page<'a> {
                     .view(look),
             )
             .push(self.discords_sounds())
+            .push(
+                self.switch(
+                    Key::EventSounds,
+                    voice.event_sounds.unwrap_or(true),
+                    Some(message(Event::Seasons(!voice.event_sounds.unwrap_or(true)))),
+                )
+                .view(look),
+            )
             .push(
                 self.row(Key::SoundVolume)
                     .end(

@@ -1,0 +1,39 @@
+{
+  "about": "Discord's seasonal sounds. Yapfast reads this file from the mod branch every few hours, so changing it here reaches every copy without a new version. Dates are Discord's, in UTC. Each sound is a file of https://discord.com/assets/, by its hash.",
+  "events": [
+    {
+      "id": "winter-2026",
+      "from": "2026-12-14T17:00:00Z",
+      "to": "2027-01-04T17:00:00Z",
+      "sounds": {
+        "join": "b766ee70384a56ce",
+        "leave": "cf2c36fde50eb05d",
+        "disconnect": "600991ad4560f288",
+        "mute": "81034fa14558e50f",
+        "unmute": "b2c49178b1a4e3d9",
+        "deafen": "70fe5e248588bb13",
+        "undeafen": "5b518eba0a73ec4a",
+        "ring": "a4e89378c6268428",
+        "ringback": "a07935fe464c324c"
+      }
+    },
+    {
+      "id": "halloween-2027",
+      "from": "2027-10-20T17:00:00Z",
+      "to": "2027-11-03T17:00:00Z",
+      "sounds": {
+        "join": "00b48ea9fc787786",
+        "leave": "c9b6b9d1ef992f1b",
+        "disconnect": "9b8ef0a59d731dd6",
+        "message": "c269de500ca3cb7b",
+        "mention": "c269de500ca3cb7b",
+        "mute": "d5e69d2c2aac0a27",
+        "unmute": "6f0d538ed066a1a6",
+        "deafen": "514663b657bc4c7d",
+        "undeafen": "4dfa756a71484219",
+        "ring": "7a287e2f88531f25",
+        "ringback": "ef24e229a3413c8a"
+      }
+    }
+  ]
+}
