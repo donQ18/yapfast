@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 
 use iced::{
     Alignment, Color, Element, Length, Padding,
-    widget::{button, column, container, mouse_area, row, text},
+    widget::{button, column, container, mouse_area, row, stack, text},
 };
 use yapfast_core::voice::{self, Phase};
 
@@ -80,10 +80,17 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         Phase::Leaving => tr("Leaving voice..."),
     };
     let measured = active && voice.link.is_some() && ready;
+    // Drawn as Discord's own.
+    let discords = theme.ash && !theme.packaged();
     let (lead, lead_ink): (Pic, Color) = if measured {
         let quality = voice.link_quality;
         let ink = super::signal_ink(theme, quality);
-        (ctx.look.glyph(super::signal_icon(quality), 20, ink), ink)
+        let icon = if discords {
+            Icon::SignalWaves
+        } else {
+            super::signal_icon(quality)
+        };
+        (ctx.look.glyph(icon, 20, ink), ink)
     } else {
         (ctx.look.glyph(Icon::Volume, 20, tone), tone)
     };
@@ -187,7 +194,18 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         left: 0.0,
     });
     if active && let Some(sharing) = &voice.sharing {
-        dock = dock.push(sharing_line(ctx, voice, sharing));
+        dock = if discords {
+            let line = crate::theme::mix(theme.panel, theme.overlay, 0.945);
+            dock.push(discords_sharing(ctx, voice, sharing)).push(
+                container(controls::bar(line, Length::Fill, 1)).padding(Padding {
+                    bottom: 4.0,
+                    right: -8.0,
+                    ..Padding::ZERO
+                }),
+            )
+        } else {
+            dock.push(sharing_line(ctx, voice, sharing))
+        };
     }
     dock = dock.push(top);
     if active
@@ -298,7 +316,12 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
             let message = ready.then_some(Message::Call(action));
             buttons = buttons.push(ctx.spot(
                 gel(Icon::ScreenShare, label, sharing, message.clone()).unwrap_or_else(|| {
-                    controls::dock_button(face(Icon::ScreenShare), label, sharing, theme, message)
+                    let glyph = if sharing && discords {
+                        ctx.look.glyph(Icon::MonitorStop, 20, theme.live_text)
+                    } else {
+                        face(Icon::ScreenShare)
+                    };
+                    controls::dock_button(glyph, label, sharing, theme, message)
                 }),
             ));
         }
@@ -560,6 +583,95 @@ fn sharing_line<'a>(
     ]
     .align_y(Alignment::Center)
     .into()
+}
+
+/// What this account shares as Discord's panel says it: the program's icon
+/// with a camera on its corner, the title over the stream's quality and how
+/// many watch it, and stopping it.
+fn discords_sharing<'a>(
+    ctx: crate::ctx::Ctx<'a>,
+    voice: &'a voice::State,
+    sharing: &'a voice::Sharing,
+) -> Element<'a, Message> {
+    let theme = ctx.look.theme;
+    let shared = ctx.call.shared.as_ref();
+    let icon: Element<'a, Message> = match shared.and_then(|shared| shared.icon.clone()) {
+        Some(icon) => {
+            let ground = crate::account::account_ground(theme);
+            // It stands off the icon by a ring of the panel's.
+            let mark = container(ctx.look.glyph(Icon::Video, 13, theme.text))
+                .center(17)
+                .style(move |_| crate::style::rounded(ground, 5));
+            stack![
+                iced::widget::image(icon.large).width(28).height(28),
+                container(mark)
+                    .width(34)
+                    .height(32)
+                    .align_x(Alignment::End)
+                    .align_y(Alignment::End),
+            ]
+            .into()
+        }
+        None => {
+            let icon = if shared.is_some_and(|shared| shared.camera) {
+                Icon::Video
+            } else {
+                Icon::Monitor
+            };
+            ctx.look.glyph(icon, 26, theme.text).into()
+        }
+    };
+    let words = if sharing.phase == voice::SharePhase::Live {
+        let quality = quality_words(sharing, voice.quality.fps);
+        match sharing.viewers.len() {
+            0 => quality,
+            watchers => format!(
+                "{quality} · {}",
+                i18n::fill(tr("{} watching"), &[&watchers])
+            ),
+        }
+    } else {
+        super::stage::share_status(voice).to_owned()
+    };
+    let title = sharing
+        .source_title
+        .as_deref()
+        .map_or_else(|| tr("Your screen").to_owned(), i18n::known);
+    row![
+        container(icon)
+            .width(LEAD)
+            .height(34)
+            .padding(Padding {
+                left: 14.0,
+                ..Padding::ZERO
+            })
+            .align_y(Alignment::Center),
+        column![
+            elide(title).size(15).font(BOLD).color(theme.text),
+            elide(words).size(12).font(BOLD).color(theme.secondary),
+        ]
+        .width(Length::Fill),
+        dock_icon(
+            ctx,
+            Icon::MonitorStop,
+            tr("Stop sharing"),
+            theme.secondary,
+            true,
+            Some(Message::Call(Event::StopSharing)),
+        ),
+    ]
+    .align_y(Alignment::Center)
+    .into()
+}
+
+/// `720p 60FPS`; the source's own height for a stream of its size.
+fn quality_words(sharing: &voice::Sharing, fps: u32) -> String {
+    let (_, limit) = sharing.resolution.bounds();
+    let height = match (sharing.resolution, sharing.source_size) {
+        (voice::Resolution::Source, Some((_, height))) => height.min(limit),
+        _ => limit,
+    };
+    format!("{height}p {fps}FPS")
 }
 
 /// How many people the dock lists before "and N more".

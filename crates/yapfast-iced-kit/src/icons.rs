@@ -402,6 +402,11 @@ pub enum Icon {
     Sparkles,
     /// A window with an arrow into it: a pop-out's Return.
     WindowReturn,
+    /// Those of the calls as Discord's client draws them.
+    Monitor,
+    MonitorStop,
+    AppWindow,
+    SignalWaves,
     Connection(ConnectionIcon),
 }
 
@@ -512,7 +517,13 @@ impl Icon {
             Self::Refresh => "refresh-cw",
             Self::Send => "send-horizontal",
             Self::GitHub => "github",
-            Self::ChevronUp | Self::ReplySpine | Self::Connection(_) => return None,
+            Self::ChevronUp
+            | Self::ReplySpine
+            | Self::Monitor
+            | Self::MonitorStop
+            | Self::AppWindow
+            | Self::SignalWaves
+            | Self::Connection(_) => return None,
             _ => return Some(Cow::Owned(kebab(&format!("{self:?}")))),
         };
         Some(Cow::Borrowed(special))
@@ -727,6 +738,10 @@ impl Icon {
             Icon::SignalLow => icon!("signal-low.svg"),
             Icon::NoiseBars => icon!("noise-bars.svg"),
             Icon::NoiseBarsOff => icon!("noise-bars-off.svg"),
+            Icon::Monitor => icon!("monitor.svg"),
+            Icon::MonitorStop => icon!("monitor-stop.svg"),
+            Icon::AppWindow => icon!("app-window.svg"),
+            Icon::SignalWaves => icon!("signal-waves.svg"),
         }
     }
 

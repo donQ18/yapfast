@@ -115,6 +115,8 @@ pub mod voice_modules;
 pub(crate) mod voice_recorder;
 pub mod voice_roster;
 pub mod volume;
+#[cfg(feature = "discord")]
+pub mod window_icon;
 pub mod zoom;
 
 /// Install the TLS provider before starting Matrix or calling services.

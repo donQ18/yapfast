@@ -1836,9 +1836,14 @@ pub fn dock_button<'a, M: Clone + 'a>(
     message: Option<M>,
 ) -> Element<'a, M> {
     let (rest, lit) = if on {
+        let wash = if theme.ash && !theme.packaged() {
+            0.13
+        } else {
+            0.22
+        };
         (
-            crate::style::faded(theme.live, 0.22),
-            crate::style::faded(theme.live, 0.32),
+            crate::style::faded(theme.live, wash),
+            crate::style::faded(theme.live, wash + 0.1),
         )
     } else if theme.packaged() {
         (theme.raised, theme.hover)

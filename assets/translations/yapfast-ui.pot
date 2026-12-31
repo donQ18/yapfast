@@ -1504,6 +1504,10 @@ msgstr ""
 msgid "Application window"
 msgstr ""
 
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "Applications"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Applied theme"
 msgstr ""
@@ -1604,7 +1608,7 @@ msgstr ""
 msgid "Attach files"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/settings/pages/sounds.rs
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "Audio"
 msgstr ""
 
@@ -2064,7 +2068,7 @@ msgstr ""
 msgid "Change Server Icon"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/share.rs
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "Change Stream"
 msgstr ""
 
@@ -3224,6 +3228,10 @@ msgstr ""
 msgid "Custom server invite background"
 msgstr ""
 
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "Custom settings"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Custom sound set"
 msgstr ""
@@ -3528,7 +3536,7 @@ msgstr ""
 msgid "Development build"
 msgstr ""
 
-#: crates/yapfast-iced/src/settings/catalog.rs
+#: crates/yapfast-iced/src/call/popups/share_panel.rs crates/yapfast-iced/src/settings/catalog.rs
 msgid "Devices"
 msgstr ""
 
@@ -4268,7 +4276,7 @@ msgstr ""
 msgid "Entertainment"
 msgstr ""
 
-#: crates/yapfast-core/src/i18n.rs crates/yapfast-core/src/stream_worker.rs
+#: crates/yapfast-core/src/i18n.rs crates/yapfast-core/src/stream_worker.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "Entire screen"
 msgstr ""
 
@@ -4680,7 +4688,7 @@ msgstr ""
 msgid "Forwarding doesn't cross between Discord and Matrix."
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/share.rs
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "Frame rate"
 msgstr ""
 
@@ -4776,6 +4784,10 @@ msgstr ""
 msgid "Game Activity"
 msgstr ""
 
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "Games"
+msgstr ""
+
 #: crates/yapfast-core/src/i18n.rs
 msgid "Games I Like"
 msgstr ""
@@ -4860,7 +4872,7 @@ msgstr ""
 msgid "Go back to vote"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/share.rs
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "Go Live"
 msgstr ""
 
@@ -5024,7 +5036,7 @@ msgstr ""
 msgid "High"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/share.rs
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "Higher quality"
 msgstr ""
 
@@ -6680,6 +6692,10 @@ msgstr ""
 msgid "Mute Stream"
 msgstr ""
 
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "Mute stream audio"
+msgstr ""
+
 #: crates/yapfast-core/src/discord_text/account.rs
 msgid "mute the DM"
 msgstr ""
@@ -6892,6 +6908,10 @@ msgstr ""
 msgid "No cameras found. Connect one, then reopen this menu."
 msgstr ""
 
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "No cameras or capture devices"
+msgstr ""
+
 #: crates/yapfast-iced/src/browse_channels.rs
 msgid "No channel's name matches that."
 msgstr ""
@@ -7052,6 +7072,10 @@ msgstr ""
 msgid "No one is in voice"
 msgstr ""
 
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "No open windows to share"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/roles/editor.rs
 msgid "No permissions found"
 msgstr ""
@@ -7090,6 +7114,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/roles/list.rs
 msgid "No roles"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "No screens to share"
 msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/menus.rs
@@ -8226,7 +8254,7 @@ msgstr ""
 msgid "Quality of Service high packet priority"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/share.rs
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "Quality preset for the GPU encoder"
 msgstr ""
 
@@ -8658,7 +8686,7 @@ msgstr ""
 msgid "Reset to default"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/share.rs
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "Resolution"
 msgstr ""
 
@@ -9020,6 +9048,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "See-through window"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "Select"
 msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs
@@ -9390,7 +9422,7 @@ msgstr ""
 msgid "Share the game you play"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/ash.rs crates/yapfast-iced/src/call/stage/mod.rs
+#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/popups/share_panel.rs crates/yapfast-iced/src/call/stage/ash.rs crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Share your screen"
 msgstr ""
 
@@ -9398,7 +9430,11 @@ msgstr ""
 msgid "Sharing"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/share.rs
+#: crates/yapfast-iced/src/account.rs
+msgid "Sharing…"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "Sharper, at twice the CPU"
 msgstr ""
 
@@ -9700,6 +9736,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Smooth scrolling"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "Smoother video (720p, 60 FPS)"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -10052,6 +10092,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/call/details.rs
 msgid "Stream"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "Stream mode"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/corner.rs crates/yapfast-iced/src/call/popups/person.rs crates/yapfast-iced/src/call/popups/share.rs
@@ -13306,7 +13350,7 @@ msgstr ""
 msgid "{} Events"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/share.rs
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "{} fps"
 msgstr ""
 
@@ -13468,6 +13512,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs
 msgid "{} wants to message you"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/dock.rs
+msgid "{} watching"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/notifications.rs

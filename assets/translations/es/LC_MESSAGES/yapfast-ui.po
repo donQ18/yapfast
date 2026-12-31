@@ -1503,6 +1503,10 @@ msgstr "Icono de la aplicación"
 msgid "Application window"
 msgstr "Ventana de la aplicación"
 
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "Applications"
+msgstr "Aplicaciones"
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Applied theme"
 msgstr "Tema aplicado"
@@ -1603,7 +1607,7 @@ msgstr "Adjuntar archivos"
 msgid "Attach files"
 msgstr "Adjuntar archivos"
 
-#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/settings/pages/sounds.rs
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "Audio"
 msgstr "Audio"
 
@@ -2063,7 +2067,7 @@ msgstr "Cambiar apodo"
 msgid "Change Server Icon"
 msgstr "Cambiar icono del servidor"
 
-#: crates/yapfast-iced/src/call/popups/share.rs
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "Change Stream"
 msgstr "Cambiar lo que compartes"
 
@@ -3223,6 +3227,10 @@ msgstr "Iconos de rol personalizados"
 msgid "Custom server invite background"
 msgstr "Fondo de invitación al servidor personalizado"
 
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "Custom settings"
+msgstr "Personalizados"
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Custom sound set"
 msgstr "Conjunto de sonidos personalizado"
@@ -3527,7 +3535,7 @@ msgstr "Modo desarrollador"
 msgid "Development build"
 msgstr "Versión de desarrollo"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
+#: crates/yapfast-iced/src/call/popups/share_panel.rs crates/yapfast-iced/src/settings/catalog.rs
 msgid "Devices"
 msgstr "Dispositivos"
 
@@ -4267,9 +4275,9 @@ msgstr "Introduce tu contraseña."
 msgid "Entertainment"
 msgstr "Entretenimiento"
 
-#: crates/yapfast-core/src/i18n.rs crates/yapfast-core/src/stream_worker.rs
+#: crates/yapfast-core/src/i18n.rs crates/yapfast-core/src/stream_worker.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "Entire screen"
-msgstr "Toda la pantalla"
+msgstr "Pantalla completa"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Entrance sound"
@@ -4679,7 +4687,7 @@ msgstr "Reenviado, pero el mensaje que añadiste no ha llegado a {}: {}"
 msgid "Forwarding doesn't cross between Discord and Matrix."
 msgstr "No se puede reenviar entre Discord y Matrix."
 
-#: crates/yapfast-iced/src/call/popups/share.rs
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "Frame rate"
 msgstr "Fotogramas por segundo"
 
@@ -4775,6 +4783,10 @@ msgstr "Vista de galería"
 msgid "Game Activity"
 msgstr "Actividad de juego"
 
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "Games"
+msgstr "Juegos"
+
 #: crates/yapfast-core/src/i18n.rs
 msgid "Games I Like"
 msgstr "Juegos que me gustan"
@@ -4859,9 +4871,9 @@ msgstr "Volver"
 msgid "Go back to vote"
 msgstr "Volver a votar"
 
-#: crates/yapfast-iced/src/call/popups/share.rs
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "Go Live"
-msgstr "Transmitir en directo"
+msgstr "Transmitir"
 
 #: crates/yapfast-iced/src/tag_card.rs
 msgid "Go to Server"
@@ -5023,7 +5035,7 @@ msgstr "Ocultar {} mensajes de usuarios bloqueados e ignorados"
 msgid "High"
 msgstr "Alto"
 
-#: crates/yapfast-iced/src/call/popups/share.rs
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "Higher quality"
 msgstr "Más calidad"
 
@@ -6679,6 +6691,10 @@ msgstr "Silenciar panel de sonidos"
 msgid "Mute Stream"
 msgstr "Silenciar transmisión"
 
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "Mute stream audio"
+msgstr "Silenciar audio de transmisión"
+
 #: crates/yapfast-core/src/discord_text/account.rs
 msgid "mute the DM"
 msgstr "silenciar el MD"
@@ -6891,6 +6907,10 @@ msgstr "No se ha encontrado ninguna cámara. Conecta una y actualiza."
 msgid "No cameras found. Connect one, then reopen this menu."
 msgstr "No se han encontrado cámaras. Conecta una y vuelve a abrir este menú."
 
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "No cameras or capture devices"
+msgstr "No hay cámaras ni dispositivos de captura"
+
 #: crates/yapfast-iced/src/browse_channels.rs
 msgid "No channel's name matches that."
 msgstr "Ningún canal se llama así."
@@ -7051,6 +7071,10 @@ msgstr "No se ha encontrado a nadie. Para Matrix, escribe un ID completo como @n
 msgid "No one is in voice"
 msgstr "No hay nadie en el chat de voz"
 
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "No open windows to share"
+msgstr "No hay ventanas abiertas para compartir"
+
 #: crates/yapfast-iced/src/server_settings/roles/editor.rs
 msgid "No permissions found"
 msgstr "No se han encontrado permisos"
@@ -7090,6 +7114,10 @@ msgstr "No se ha encontrado ningún resultado"
 #: crates/yapfast-iced/src/server_settings/roles/list.rs
 msgid "No roles"
 msgstr "Sin roles"
+
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "No screens to share"
+msgstr "No hay pantallas para compartir"
 
 #: crates/yapfast-iced/src/profile/editor/menus.rs
 msgid "No Server Tag"
@@ -8225,9 +8253,9 @@ msgstr "Es más seguro iniciar sesión con un código QR. Reutilizar un token pu
 msgid "Quality of Service high packet priority"
 msgstr "Calidad de servicio: prioridad alta de paquetes"
 
-#: crates/yapfast-iced/src/call/popups/share.rs
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "Quality preset for the GPU encoder"
-msgstr "Ajuste de mayor calidad del codificador de la GPU"
+msgstr "Más nítido, con la GPU"
 
 #: crates/yapfast-iced/src/switcher.rs
 msgid "QUESTION"
@@ -8657,7 +8685,7 @@ msgstr "Restablecer cartel"
 msgid "Reset to default"
 msgstr "Restablecer"
 
-#: crates/yapfast-iced/src/call/popups/share.rs
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "Resolution"
 msgstr "Resolución"
 
@@ -9020,6 +9048,10 @@ msgstr "Transparencia"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "See-through window"
 msgstr "Ventana transparente"
+
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "Select"
+msgstr "Seleccionar"
 
 #: crates/yapfast-iced/src/composer.rs
 msgid "Select All"
@@ -9389,7 +9421,7 @@ msgstr "Compartir audio de la transmisión"
 msgid "Share the game you play"
 msgstr "Compartir el juego al que juegas"
 
-#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/ash.rs crates/yapfast-iced/src/call/stage/mod.rs
+#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/popups/share_panel.rs crates/yapfast-iced/src/call/stage/ash.rs crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Share your screen"
 msgstr "Compartir pantalla"
 
@@ -9397,7 +9429,11 @@ msgstr "Compartir pantalla"
 msgid "Sharing"
 msgstr "Compartir"
 
-#: crates/yapfast-iced/src/call/popups/share.rs
+#: crates/yapfast-iced/src/account.rs
+msgid "Sharing…"
+msgstr "Compartiendo…"
+
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "Sharper, at twice the CPU"
 msgstr "Más nítido, gastando el doble de procesador"
 
@@ -9700,6 +9736,10 @@ msgstr "Emojis y emociones"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Smooth scrolling"
 msgstr "Desplazamiento suave"
+
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "Smoother video (720p, 60 FPS)"
+msgstr "Vídeo más fluido (720p, 60 FPS)"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "So you can see them from anywhere in the app."
@@ -10052,6 +10092,10 @@ msgstr "Dejar de ver"
 #: crates/yapfast-iced/src/call/details.rs
 msgid "Stream"
 msgstr "Transmisión"
+
+#: crates/yapfast-iced/src/call/popups/share_panel.rs
+msgid "Stream mode"
+msgstr "Modo de transmisión"
 
 #: crates/yapfast-iced/src/call/corner.rs crates/yapfast-iced/src/call/popups/person.rs crates/yapfast-iced/src/call/popups/share.rs
 msgid "Stream Quality"
@@ -13305,7 +13349,7 @@ msgstr "{} no coincide con la suma publicada con la versión."
 msgid "{} Events"
 msgstr "{} eventos"
 
-#: crates/yapfast-iced/src/call/popups/share.rs
+#: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/call/popups/share_panel.rs
 msgid "{} fps"
 msgstr "{} fps"
 
@@ -13468,6 +13512,10 @@ msgstr "{} votos"
 #: crates/yapfast-iced/src/composer.rs
 msgid "{} wants to message you"
 msgstr "{} te quiere enviar un mensaje"
+
+#: crates/yapfast-iced/src/call/dock.rs
+msgid "{} watching"
+msgstr "{} viendo"
 
 #: crates/yapfast-iced/src/settings/pages/notifications.rs
 msgid "{} which messages notify: usually DMs and mentions."

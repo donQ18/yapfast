@@ -150,6 +150,8 @@ pub struct Call {
     /// they're being listed, which listing the menu waits for, by its
     /// count (`listings`), so one answering after a cancel opens nothing.
     pub share: Option<popups::Share>,
+    /// What was last shared, for the dock.
+    pub(crate) shared: Option<popups::share::Shared>,
     pub share_listing: Option<u64>,
     pub listings: u64,
     /// The corner picture's corner, and how far it's dragged from it.

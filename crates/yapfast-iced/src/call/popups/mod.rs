@@ -23,6 +23,7 @@ use crate::{
 pub mod device;
 pub mod person;
 pub mod share;
+mod share_panel;
 pub mod soundboard;
 use device::DEVICE_WIDTH;
 pub use device::device_rows;
@@ -120,6 +121,11 @@ pub fn call_popup_view<'a>(
         Popup::Camera => (crate::call::popups::device::camera_menu(ctx), DEVICE_WIDTH),
         Popup::Share => {
             let share = ctx.call.share.as_ref()?;
+            if share_panel::on(ctx.look.theme)
+                && !(share.screens.is_empty() && share.windows.is_empty())
+            {
+                return Some(share_panel::panel(ctx, share));
+            }
             let width = if share.screens.is_empty() && share.windows.is_empty() {
                 SHARE_NARROW
             } else {

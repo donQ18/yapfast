@@ -38,6 +38,8 @@ pub(super) const SHARE_NARROW: f32 = 240.0;
 
 /// A preview in the share menu, in pixels.
 const GLANCE: (u32, u32) = (240, 135);
+/// One in the panel as Discord's, where they're large.
+const PANEL_GLANCE: (u32, u32) = (448, 252);
 
 /// The tallest the sources get before they scroll: two rows of screens
 /// or windows and the top of a third.
@@ -63,7 +65,10 @@ pub enum Setting {
     FrameRate,
 }
 
-const RESOLUTIONS: [(Resolution, &str); 5] = [
+/// Discord's preset for games: a smooth picture before a sharp one.
+pub(super) const GAMES: (Resolution, u32) = (Resolution::P720, 60);
+
+pub(super) const RESOLUTIONS: [(Resolution, &str); 5] = [
     (Resolution::P480, "480p"),
     (Resolution::P720, "720p"),
     (Resolution::P1080, "1080p"),
@@ -220,6 +225,8 @@ pub struct Share {
     pub windows: Vec<(String, Option<SourcePreview>)>,
     pub cameras: Vec<String>,
     pub sources: Vec<yapfast_core::stream_worker::Source>,
+    /// The windows' programs' icons, where the system has them.
+    pub icons: Vec<Option<ProgramIcon>>,
     /// The system's dialog picks a screen or window.
     pub dialog: bool,
     pub pick: Option<usize>,
@@ -228,10 +235,34 @@ pub struct Share {
     pub switching: bool,
     count: u64,
     preview_stop: Arc<AtomicBool>,
-    audio: StreamAudio,
-    audio_options: Vec<(StreamAudio, String)>,
+    pub(super) audio: StreamAudio,
+    pub(super) audio_options: Vec<(StreamAudio, String)>,
     /// The setting whose choices show beside its row.
     pub side: Option<Setting>,
+    /// In the panel as Discord's: the tab shown, the source under the
+    /// pointer, whether the quality is the games' preset, and the quality it
+    /// took the place of.
+    pub tab: Tab,
+    pub over: Option<usize>,
+    pub games: bool,
+    pub custom: Option<StreamQuality>,
+}
+
+/// A tab of the panel as Discord's.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Tab {
+    #[default]
+    Windows,
+    Screens,
+    Devices,
+}
+
+/// What this account last shared, for the dock: a program's icon, or what
+/// kind of source it is.
+#[derive(Clone, Debug)]
+pub struct Shared {
+    pub icon: Option<ProgramIcon>,
+    pub camera: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -247,14 +278,14 @@ impl Share {
         Some((preview.width, preview.height))
     }
 
-    fn supports(&self, resolution: Resolution) -> bool {
+    pub(super) fn supports(&self, resolution: Resolution) -> bool {
         resolution == Resolution::Source
             || self
                 .dimensions()
                 .is_none_or(|(_, native)| resolution.bounds().1 <= native)
     }
 
-    fn resolution(&self) -> Resolution {
+    pub(super) fn resolution(&self) -> Resolution {
         if self.supports(self.quality.resolution) {
             self.quality.resolution
         } else {
@@ -262,7 +293,10 @@ impl Share {
         }
     }
 
-    fn resolution_label(&self, resolution: Resolution) -> std::borrow::Cow<'static, str> {
+    pub(super) fn resolution_label(
+        &self,
+        resolution: Resolution,
+    ) -> std::borrow::Cow<'static, str> {
         if resolution == Resolution::Source
             && let Some((width, height)) = self.dimensions()
         {
@@ -310,7 +344,7 @@ impl Share {
     }
 
     /// What `setting` is set to, as its row names it.
-    fn value(&self, setting: Setting) -> std::borrow::Cow<'_, str> {
+    pub(crate) fn value(&self, setting: Setting) -> std::borrow::Cow<'_, str> {
         match setting {
             Setting::Audio => self
                 .audio_options
@@ -335,6 +369,8 @@ impl Drop for Share {
 pub struct Listing {
     pub sources: Vec<yapfast_core::stream_worker::Shareable>,
     pub playback: Vec<Arc<yapfast_core::voice::PlaybackApp>>,
+    /// The windows' programs' icons, by the window's id.
+    pub icons: std::collections::HashMap<u64, ProgramIcon>,
 }
 
 impl std::fmt::Debug for Listing {
@@ -359,6 +395,15 @@ pub enum ShareEvent {
     Fps(u32),
     HighQuality,
     Go,
+    /// The panel's: a tab, the source under the pointer, a camera chosen to
+    /// be shared, the games' preset or the person's own quality, the
+    /// stream's sound on or off, and the gear's menu.
+    Tab(Tab),
+    Over(usize, bool),
+    Choose(usize),
+    Games(bool),
+    Silent(bool),
+    Gear,
 }
 
 /// Lists what can be shared beside the window, as listing starts a
@@ -373,7 +418,20 @@ pub(super) fn list_sources(count: u64) -> Task<Message> {
                 .into_iter()
                 .map(Arc::new)
                 .collect();
-            sender.send(Listing { sources, playback }).ok();
+            let icons = sources
+                .iter()
+                .filter_map(|listed| match listed.source {
+                    Source::Window(id) => Some((id, program_icon(id)?)),
+                    _ => None,
+                })
+                .collect();
+            sender
+                .send(Listing {
+                    sources,
+                    playback,
+                    icons,
+                })
+                .ok();
         });
         Task::perform(receiver, move |listed| {
             Message::Call(Event::Share(ShareEvent::Listed(
@@ -384,12 +442,41 @@ pub(super) fn list_sources(count: u64) -> Task<Message> {
     })
 }
 
+/// A program's icon, ready to draw at each size it shows: twice as large, so
+/// that it stays crisp on a scaled display too.
+#[derive(Clone, Debug)]
+pub struct ProgramIcon {
+    /// Beside a window's name, 16 px.
+    pub small: Handle,
+    /// In the dock, 28 px.
+    pub large: Handle,
+}
+
+/// The icon of a window's program.
+fn program_icon(window: u64) -> Option<ProgramIcon> {
+    let icon = yapfast_core::window_icon::of_window(window)?;
+    let mut rgba = icon.rgba;
+    // Weighed by its opacity first, so its edge takes in no black.
+    crate::paint::to_native(&mut rgba);
+    let icon = image::RgbaImage::from_raw(icon.width, icon.height, rgba)?;
+    let at = |side: u32| {
+        let filter = image::imageops::FilterType::Triangle;
+        let drawn = image::imageops::resize(&icon, side, side, filter);
+        Handle::from_rgba(side, side, drawn.into_raw())
+    };
+    Some(ProgramIcon {
+        small: at(32),
+        large: at(56),
+    })
+}
+
 /// Pictures of the screens and windows to share, from a worker, so capturing them
 /// takes memory only until they're in.
 fn glance(
     count: u64,
     screens: Vec<u64>,
     windows: Vec<u64>,
+    size: (u32, u32),
     stop: Arc<AtomicBool>,
 ) -> Task<Message> {
     if screens.is_empty() && windows.is_empty() {
@@ -403,8 +490,7 @@ fn glance(
             if stop.load(Ordering::Relaxed) {
                 return;
             }
-            let (_worker, mut reports) = match Worker::glance(screens, windows, GLANCE.0, GLANCE.1)
-            {
+            let (_worker, mut reports) = match Worker::glance(screens, windows, size.0, size.1) {
                 Ok(started) => started,
                 Err(error) => {
                     tracing::warn!("no pictures of the sources to share: {error:#}");
@@ -565,7 +651,26 @@ pub(crate) fn list(
         audio_options.push((audio.clone(), tr("Unavailable application").into()));
     }
     let preview_stop = Arc::new(AtomicBool::new(false));
+    // The panel as Discord's names each source on its own; none is chosen
+    // until it's clicked.
+    let panel = super::share_panel::on(&app.theme) && !(screens.is_empty() && windows.is_empty());
     let share = Share {
+        icons: windows
+            .iter()
+            .map(|listed| match listed.source {
+                Source::Window(id) => listing.icons.get(&id).cloned(),
+                _ => None,
+            })
+            .collect(),
+        tab: if windows.is_empty() {
+            Tab::Screens
+        } else {
+            Tab::Windows
+        },
+        over: None,
+        games: app.layout.voice.stream_games
+            && (voice.quality.resolution, voice.quality.fps) == GAMES,
+        custom: None,
         screens: screens
             .iter()
             .map(|listed| (listed.title.clone(), None))
@@ -577,7 +682,7 @@ pub(crate) fn list(
         cameras: cameras.iter().map(|listed| listed.title.clone()).collect(),
         sources,
         dialog,
-        pick: (!switching || dialog_alone).then_some(0),
+        pick: (dialog_alone || !switching && !panel).then_some(0),
         quality: voice.quality,
         switching,
         count,
@@ -592,7 +697,13 @@ pub(crate) fn list(
     }
     app.call.popup = Some(Popup::Share);
     let mut tasks = vec![
-        glance(count, screen_ids, window_ids, preview_stop),
+        glance(
+            count,
+            screen_ids,
+            window_ids,
+            if panel { PANEL_GLANCE } else { GLANCE },
+            preview_stop,
+        ),
         operation::focus(NOBODY),
     ];
     if let Some(found) = found {
@@ -656,12 +767,14 @@ pub(in crate::call) fn share_event(app: &mut App, event: ShareEvent) -> Task<Mes
             {
                 share.quality.resolution = resolution;
                 share.side = None;
+                share.games = false;
             }
         }
         ShareEvent::Fps(fps) => {
             if let Some(share) = &mut app.call.share {
                 share.quality.fps = fps;
                 share.side = None;
+                share.games = false;
             }
         }
         ShareEvent::HighQuality => {
@@ -676,11 +789,63 @@ pub(in crate::call) fn share_event(app: &mut App, event: ShareEvent) -> Task<Mes
                 share.side = None;
             }
         }
+        ShareEvent::Tab(tab) => {
+            if let Some(share) = &mut app.call.share {
+                (share.tab, share.over, share.pick) = (tab, None, None);
+            }
+        }
+        ShareEvent::Over(at, over) => {
+            if let Some(share) = &mut app.call.share {
+                if over {
+                    share.over = Some(at);
+                } else if share.over == Some(at) {
+                    share.over = None;
+                }
+            }
+        }
+        ShareEvent::Choose(at) => {
+            if let Some(share) = &mut app.call.share {
+                share.pick = Some(at);
+            }
+        }
+        ShareEvent::Games(games) => {
+            if let Some(share) = &mut app.call.share
+                && share.games != games
+            {
+                share.games = games;
+                if games {
+                    share.custom = Some(share.quality);
+                    (share.quality.resolution, share.quality.fps) = GAMES;
+                } else if let Some(custom) = share.custom.take() {
+                    share.quality = custom;
+                }
+            }
+        }
+        ShareEvent::Silent(silent) => {
+            let audio = if silent {
+                StreamAudio::Off
+            } else {
+                StreamAudio::All
+            };
+            return share_event(app, ShareEvent::Audio(audio));
+        }
+        ShareEvent::Gear => return super::share_panel::open_gear(app),
         ShareEvent::Go => {
             let Some(share) = app.call.share.take() else {
                 return Task::none();
             };
             let picked = share.pick.and_then(|at| share.sources.get(at)).cloned();
+            app.call.shared = Some(Shared {
+                icon: share
+                    .pick
+                    .and_then(|at| at.checked_sub(share.screens.len()))
+                    .and_then(|at| share.icons.get(at).cloned().flatten()),
+                camera: matches!(picked, Some(Source::Camera(_))),
+            });
+            if !share.switching && app.layout.voice.stream_games != share.games {
+                app.layout.voice.stream_games = share.games;
+                crate::layout::store(app.client.root(), "stream_games", share.games);
+            }
             let command = if share.switching {
                 picked.map(|source| {
                     yapfast_core::stream_worker::pick(source);
@@ -1032,6 +1197,11 @@ mod tests {
     fn a_screen_disables_presets_above_its_height() {
         let mut share = Share {
             screens: vec![("Screen".into(), None)],
+            icons: vec![],
+            tab: Tab::Screens,
+            over: None,
+            games: false,
+            custom: None,
             windows: vec![],
             cameras: vec![],
             sources: vec![],

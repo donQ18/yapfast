@@ -476,7 +476,7 @@ mod tests {
     #[test]
     fn texts_made_elsewhere_are_translated_as_they_show() {
         pin_language(Language::from_code("es"));
-        assert_eq!(known("Entire screen"), "Toda la pantalla");
+        assert_eq!(known("Entire screen"), "Pantalla completa");
         assert_eq!(known("Playing Factorio"), "Jugando a Factorio");
         assert_eq!(known("Fray's window"), "Fray's window");
         assert_eq!(

@@ -334,6 +334,19 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                 .color(theme.muted)
                 .wrapping(text::Wrapping::None),
         )
+    } else if theme.ash && !theme.packaged() && ctx.state.voice.sharing.is_some() {
+        // Sharing a screen comes before any status, as in Discord's panel.
+        row![
+            ctx.look
+                .glyph(crate::pictures::Icon::Monitor, 13, theme.live),
+            crate::elide::elide(tr("Sharing…"))
+                .size(theme.type_size("small", 13.0))
+                .font(theme.font("small", crate::fonts::REGULAR))
+                .color(theme.secondary)
+        ]
+        .spacing(4)
+        .align_y(Alignment::Center)
+        .into()
     } else {
         let mut ink = StatusInk::under_name(theme, 1.0);
         if theme.ash {

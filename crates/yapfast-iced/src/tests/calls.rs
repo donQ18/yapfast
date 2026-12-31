@@ -472,6 +472,88 @@ fn the_share_menu_fits_a_short_window_and_a_click_shares() {
     assert_eq!(app.call.popup, None);
 }
 
+/// Discord Ceniza offers what can be shared as Discord's client does: in
+/// tabs, with the quality at a click and the rest behind a gear.
+#[test]
+fn discord_ceniza_shares_from_discords_panel() {
+    use crate::call::popups::share::{Setting, Tab};
+    let size = Size::new(1200.0, 800.0);
+    let spot = Point::new(300.0, 740.0);
+    let (mut app, _folder, _) = in_call();
+    app.theme = app.themes.find("ash").expect("the theme");
+    open_share_menu(&mut app, size, spot, sources(3), true);
+    let share = |app: &App| {
+        let share = app.call.share.as_ref().expect("the panel");
+        (share.tab, share.pick, share.games)
+    };
+    assert_eq!(share(&app), (Tab::Windows, None, false));
+    assert!(shows(&app, "Window 1") && !shows(&app, "Go Live"));
+    // The pointer over one lights that one.
+    point_at(&mut app, "Window 1");
+    assert_eq!(
+        app.call.share.as_ref().and_then(|share| share.over),
+        Some(2)
+    );
+    interact(&mut app, |ui| {
+        ui.click("SD").expect("720p at a click");
+    });
+    let value = |app: &App, setting| {
+        let share = app.call.share.as_ref().expect("the panel");
+        share.value(setting).into_owned()
+    };
+    assert_eq!(value(&app, Setting::Resolution), "720p");
+    // The games' preset, and back to the quality it took the place of.
+    let games = |app: &mut App, on| {
+        let event = crate::call::ShareEvent::Games(on);
+        let _ = crate::call::update(app, Event::Share(event));
+    };
+    let _ = crate::call::update(
+        &mut app,
+        Event::Share(crate::call::ShareEvent::Resolution(
+            voice::Resolution::P1080,
+        )),
+    );
+    games(&mut app, true);
+    assert_eq!(value(&app, Setting::Resolution), "720p");
+    assert_eq!(value(&app, Setting::FrameRate), "60 fps");
+    assert!(shows(&app, "Games"));
+    games(&mut app, false);
+    assert_eq!(value(&app, Setting::Resolution), "1080p");
+    // The gear's menu stands over the panel, and mutes the stream.
+    let _ = crate::call::update(&mut app, Event::Share(crate::call::ShareEvent::Gear));
+    interact(&mut app, |ui| {
+        ui.click("Mute stream audio").expect("the box");
+    });
+    assert_eq!(value(&app, Setting::Audio), "No audio");
+    app.win.menu = None;
+    // A device is chosen first and then shared.
+    interact(&mut app, |ui| {
+        ui.click("Devices").expect("the tab");
+    });
+    interact(&mut app, |ui| {
+        ui.click("Camera").expect("the camera");
+    });
+    assert_eq!(share(&app), (Tab::Devices, Some(4), false));
+    assert_eq!(app.call.popup, Some(Popup::Share), "not shared yet");
+    interact(&mut app, |ui| {
+        ui.click("Go Live").expect("the button");
+    });
+    assert!(app.call.share.is_none());
+    assert!(app.call.shared.as_ref().is_some_and(|shared| shared.camera));
+    // A window goes live at once.
+    open_share_menu(&mut app, size, spot, sources(3), true);
+    interact(&mut app, |ui| {
+        ui.click("Window 1").expect("a window");
+    });
+    assert!(app.call.share.is_none());
+    assert!(
+        app.call
+            .shared
+            .as_ref()
+            .is_some_and(|shared| !shared.camera)
+    );
+}
+
 /// Where nothing could be listed, a button still shares, as the system may
 /// offer something of its own.
 #[test]
@@ -789,6 +871,7 @@ fn the_share_menu_can_pick_playback_without_a_window() {
     let listing = Listing {
         sources: sources(0),
         playback: vec![music.clone()],
+        ..Default::default()
     };
     let _ = crate::call::update(
         &mut app,

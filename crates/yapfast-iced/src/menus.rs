@@ -356,9 +356,22 @@ pub enum MenuAct {
     StreamFps(u32),
     ChangeStream,
     StreamAudio,
+    /// A row of the share panel's gear; a ticked box sends its own state.
+    Share(ShareChoice),
     /// A call tile popped out into a window of its own, the tile by its
     /// row's `key` (`call::popout::key`).
     PopOut,
+}
+
+/// What the share panel's gear offers.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum ShareChoice {
+    Games(bool),
+    Resolution(yapfast_core::voice::Resolution),
+    Fps(u32),
+    Audio(yapfast_core::voice::StreamAudio),
+    Silent,
+    HighQuality,
 }
 
 #[derive(Clone)]
@@ -1298,6 +1311,18 @@ fn carry_out(app: &mut App, row: &MenuRow, ticked: Option<bool>, stays: bool) ->
         MenuAct::ChangeStream => {
             crate::call::update(app, crate::call::Event::Open(crate::call::Popup::Share))
         }
+        MenuAct::Share(choice) => {
+            use crate::call::popups::ShareEvent;
+            let event = match choice {
+                ShareChoice::Games(games) => ShareEvent::Games(games),
+                ShareChoice::Resolution(resolution) => ShareEvent::Resolution(resolution),
+                ShareChoice::Fps(fps) => ShareEvent::Fps(fps),
+                ShareChoice::Audio(audio) => ShareEvent::Audio(audio),
+                ShareChoice::Silent => ShareEvent::Silent(ticked == Some(true)),
+                ShareChoice::HighQuality => ShareEvent::HighQuality,
+            };
+            crate::call::update(app, crate::call::Event::Share(event))
+        }
         MenuAct::StreamAudio => crate::call::popups::share::toggle_audio(app, ticked == Some(true)),
         MenuAct::StreamResolution(resolution) => crate::call::popups::share::change_quality(
             app,
@@ -1594,6 +1619,7 @@ pub fn act(
         | MenuAct::StreamFps(_)
         | MenuAct::ChangeStream
         | MenuAct::StreamAudio
+        | MenuAct::Share(_)
         | MenuAct::PopOut
         | MenuAct::Notify(_)
         | MenuAct::MuteDm(_)

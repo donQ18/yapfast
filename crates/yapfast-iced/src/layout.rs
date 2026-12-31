@@ -955,6 +955,9 @@ pub struct Voice {
     pub gpu_decoding: Option<bool>,
     /// Shows the local stream preview at the outgoing resolution.
     pub enhanced_live_preview: bool,
+    /// Streams go at Discord's preset for games rather than at the quality
+    /// chosen for them.
+    pub stream_games: bool,
     /// Omit the mouse pointer from shared screens and windows.
     pub hide_share_cursor: bool,
     /// Yapfast's sounds: their instrument, how loud as a slider's
