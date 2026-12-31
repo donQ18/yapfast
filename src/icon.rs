@@ -284,31 +284,59 @@ fn rgba(image: RgbaImage) -> Rgba {
 }
 
 /// The unread count as Windows lays it over the taskbar's icon: a red circle
-/// 14 of the 16 pixels Windows gives it across, as Discord's.
+/// 14 of the 16 pixels Windows gives it across, as Discord's. Discord's
+/// comes out of a larger picture, which leaves its edges and its digit
+/// crisper than drawing it this small does, so this one is drawn large and
+/// brought down as that is.
 #[cfg(any(windows, test))]
 fn badge(size: u32, count: u8) -> Option<Rgba> {
-    // Stroked digits stay readable at small sizes and need no font.
-    const DIGITS: [&str; 9] = [
-        "M2 4L7 0V16M3 16H11",
-        "M1 4Q1 0 6 0Q11 0 11 5Q11 8 1 16H11",
-        "M1 2Q3 0 6 0Q11 0 11 4Q11 8 6 8Q11 8 11 12Q11 16 6 16Q2 16 1 14",
-        "M8 0L1 11H11M8 0V16",
-        "M11 0H2L1 8Q11 5 11 12Q11 16 6 16Q2 16 1 14",
-        "M10 1Q1 -2 1 10Q1 16 6 16Q11 16 11 11Q11 7 6 7Q3 7 1 10",
-        "M1 0H11L4 16",
-        "M6 8C-1 8 -1 0 6 0S13 8 6 8C-1 8 -1 16 6 16S13 8 6 8Z",
-        "M2 15Q11 19 11 6Q11 0 6 0Q1 0 1 5Q1 10 6 10Q9 10 11 7",
+    // The outlines of 1 to 9 and "9+" in Fira Sans Medium (SIL Open Font
+    // License), placed in the 16 pixels.
+    #[rustfmt::skip]
+    const COUNTS: [&str; 10] = [
+        "M9.79 4.51V12.1H8.35V5.97L6.65 6.99L6.01 6.02L8.5 4.51Z",
+        "M10.3 6.51Q10.3 7.15 10.02 7.74Q9.74 8.34 9.09 9.06Q8.45 9.78 7.19 10.96H10.47L10.31 12.1H5.55V11.04Q7 9.58 7.63 8.87Q8.26 8.17 8.53 7.66Q8.8 7.16 8.8 6.62Q8.8 6.1 8.5 5.81Q8.2 5.52 7.7 5.52Q7.25 5.52 6.92 5.7Q6.58 5.89 6.22 6.32L5.33 5.62Q6.3 4.38 7.81 4.38Q8.58 4.38 9.15 4.66Q9.71 4.94 10 5.43Q10.3 5.91 10.3 6.51Z",
+        "M10.28 6.31Q10.28 6.99 9.88 7.45Q9.48 7.91 8.79 8.09Q9.55 8.16 10.04 8.63Q10.53 9.1 10.53 9.94Q10.53 10.59 10.19 11.12Q9.86 11.65 9.23 11.96Q8.61 12.27 7.75 12.27Q6.18 12.27 5.27 11.18L6.08 10.41Q6.47 10.79 6.84 10.97Q7.22 11.14 7.67 11.14Q8.29 11.14 8.66 10.8Q9.03 10.45 9.03 9.87Q9.03 9.21 8.68 8.93Q8.33 8.65 7.65 8.65H7.05L7.22 7.63H7.63Q8.18 7.63 8.52 7.32Q8.86 7.02 8.86 6.48Q8.86 6.01 8.55 5.75Q8.24 5.48 7.73 5.48Q7.29 5.48 6.92 5.65Q6.56 5.81 6.19 6.15L5.45 5.35Q6.49 4.38 7.85 4.38Q8.62 4.38 9.17 4.64Q9.72 4.9 10 5.34Q10.28 5.78 10.28 6.31Z",
+        "M10.7 9.26V10.36H9.78V12.1H8.35V10.36H5.1V9.37L7.33 4.37L8.57 4.83L6.61 9.26H8.37L8.51 7.35H9.78V9.26Z",
+        "M10.04 5.59H7.18V7.47Q7.75 7.19 8.34 7.19Q8.97 7.19 9.48 7.48Q9.98 7.77 10.25 8.32Q10.53 8.88 10.53 9.63Q10.53 10.41 10.18 11.01Q9.83 11.6 9.18 11.94Q8.53 12.27 7.68 12.27Q6.92 12.27 6.33 11.99Q5.74 11.72 5.27 11.2L6.1 10.43Q6.76 11.15 7.64 11.15Q8.29 11.15 8.66 10.76Q9.03 10.36 9.03 9.63Q9.03 8.22 7.8 8.22Q7.54 8.22 7.31 8.28Q7.09 8.35 6.81 8.48H5.78V4.51H10.21Z",
+        "M10.59 9.52Q10.59 10.31 10.26 10.93Q9.93 11.56 9.33 11.91Q8.74 12.27 7.97 12.27Q6.56 12.27 5.89 11.29Q5.21 10.31 5.21 8.59Q5.21 7.33 5.59 6.38Q5.97 5.43 6.68 4.9Q7.39 4.38 8.35 4.38Q9.29 4.38 10.02 4.86L9.48 5.75Q8.95 5.45 8.37 5.45Q7.64 5.45 7.21 6.1Q6.77 6.75 6.71 7.88Q7.41 7.05 8.43 7.05Q9.03 7.05 9.53 7.34Q10.02 7.63 10.31 8.18Q10.59 8.74 10.59 9.52ZM9.12 9.54Q9.12 8.76 8.86 8.43Q8.59 8.1 8.08 8.1Q7.69 8.1 7.34 8.31Q7 8.52 6.72 8.88Q6.75 10.11 7.04 10.65Q7.33 11.2 7.97 11.2Q8.54 11.2 8.83 10.75Q9.12 10.31 9.12 9.54Z",
+        "M10.27 4.51V5.53L7.43 12.25L6.1 11.82L8.76 5.63H5.53V4.51Z",
+        "M10.71 10.06Q10.71 10.68 10.36 11.18Q10 11.68 9.36 11.98Q8.72 12.27 7.87 12.27Q7.02 12.27 6.4 11.98Q5.77 11.69 5.43 11.2Q5.09 10.7 5.09 10.08Q5.09 8.78 6.55 8.17Q5.4 7.55 5.4 6.37Q5.4 5.78 5.73 5.32Q6.07 4.86 6.64 4.62Q7.22 4.38 7.9 4.38Q8.59 4.38 9.16 4.6Q9.73 4.83 10.07 5.27Q10.4 5.71 10.4 6.32Q10.4 7.39 9.14 8.03Q10.71 8.73 10.71 10.06ZM6.81 6.4Q6.81 6.85 7.08 7.11Q7.35 7.38 7.96 7.59L8.17 7.67Q8.62 7.4 8.8 7.1Q8.99 6.8 8.99 6.39Q8.99 5.92 8.71 5.66Q8.42 5.39 7.9 5.39Q7.39 5.39 7.1 5.65Q6.81 5.91 6.81 6.4ZM9.23 10.06Q9.23 9.54 8.92 9.24Q8.62 8.94 7.83 8.66L7.48 8.54Q6.56 9.02 6.56 10.04Q6.56 10.58 6.92 10.89Q7.29 11.2 7.9 11.2Q8.53 11.2 8.88 10.88Q9.23 10.57 9.23 10.06Z",
+        "M10.57 7.32Q10.57 8.87 10.11 9.85Q9.64 10.84 8.67 11.42Q7.71 12.01 6.11 12.38L5.81 11.36Q7.31 10.96 8.09 10.34Q8.87 9.71 9.01 8.63Q8.39 9.42 7.38 9.42Q6.79 9.42 6.29 9.12Q5.8 8.82 5.51 8.26Q5.23 7.69 5.23 6.95Q5.23 6.17 5.58 5.59Q5.93 5.01 6.54 4.69Q7.15 4.38 7.89 4.38Q9.19 4.38 9.88 5.17Q10.57 5.97 10.57 7.32ZM9.08 7.59Q9.09 6.43 8.82 5.94Q8.54 5.45 7.89 5.45Q7.32 5.45 7 5.83Q6.68 6.22 6.68 6.93Q6.68 7.67 6.98 8.02Q7.29 8.37 7.77 8.37Q8.55 8.37 9.08 7.59Z",
+        "M7.85 7.49Q7.85 8.82 7.45 9.67Q7.05 10.51 6.22 11.02Q5.38 11.52 4.01 11.84L3.75 10.96Q5.04 10.62 5.71 10.08Q6.38 9.55 6.51 8.61Q5.97 9.29 5.1 9.29Q4.59 9.29 4.17 9.04Q3.74 8.78 3.5 8.29Q3.25 7.81 3.25 7.17Q3.25 6.5 3.55 6Q3.86 5.5 4.38 5.23Q4.9 4.96 5.54 4.96Q6.66 4.96 7.25 5.64Q7.85 6.33 7.85 7.49ZM6.57 7.72Q6.58 6.72 6.34 6.3Q6.1 5.88 5.54 5.88Q5.05 5.88 4.78 6.21Q4.5 6.54 4.5 7.15Q4.5 7.79 4.76 8.09Q5.02 8.39 5.44 8.39Q6.11 8.39 6.57 7.72ZM11.29 6.41V7.9H12.75V8.88H11.29V10.36H10.22V8.88H8.77V7.9H10.22V6.41Z",
     ];
-    let digit = DIGITS[usize::from(count.clamp(1, 9) - 1)];
-    let (place, width, plus) = if count > 9 {
-        ("translate(6.6 10.7) scale(.66)", 3.6, "M15 8H25M20 3V13")
-    } else {
-        ("translate(11.5 10) scale(.75)", 3.4, "")
-    };
+    // Times the size it's drawn at first.
+    const LARGE: u32 = 8;
+    let digit = COUNTS[usize::from(count.clamp(1, 10) - 1)];
     let svg = format!(
-        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#ee5757"/><path transform="{place}" d="{digit}{plus}" fill="none" stroke="#fff" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/></svg>"##
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ee5757"/><path d="{digit}" fill="#fff"/></svg>"##
     );
-    rasterize(svg.as_bytes(), size)
+    let large = rasterize(svg.as_bytes(), size * LARGE)?;
+    // Colours weigh by their opacity on the way down, or the circle's edge
+    // would take in the black of what is clear.
+    let weighed = image::Rgba32FImage::from_fn(large.width, large.height, |x, y| {
+        let at = ((y * large.width + x) * 4) as usize;
+        let [red, green, blue, alpha] =
+            std::array::from_fn(|channel| f32::from(large.pixels[at + channel]) / 255.0);
+        image::Rgba([red * alpha, green * alpha, blue * alpha, alpha])
+    });
+    let small = imageops::resize(&weighed, size, size, imageops::FilterType::Lanczos3);
+    let pixels = small
+        .pixels()
+        .flat_map(|image::Rgba([red, green, blue, alpha])| {
+            let alpha = alpha.clamp(0.0, 1.0);
+            let byte = |value: f32| (value.clamp(0.0, 1.0) * 255.0).round() as u8;
+            let shown = |colour: &f32| {
+                if alpha > 0.0 { byte(colour / alpha) } else { 0 }
+            };
+            [shown(red), shown(green), shown(blue), byte(alpha)]
+        })
+        .collect();
+    Some(Rgba {
+        width: size,
+        height: size,
+        pixels,
+    })
 }
 
 /// An SVG drawn `size` pixels across its wider side, with resvg.
@@ -693,14 +721,42 @@ mod tests {
             let shown = badge(64, count).unwrap();
             assert_eq!((shown.width, shown.height), (64, 64));
             let at = |x: usize, y: usize| shown.pixels.as_chunks::<4>().0[y * 64 + x];
-            for past in [(0, 0), (32, 2), (2, 32), (61, 32), (32, 61)] {
-                assert_eq!(at(past.0, past.1)[3], 0, "nothing past the circle");
+            for past in [(0, 0), (32, 1), (1, 32), (62, 32), (32, 62)] {
+                assert!(at(past.0, past.1)[3] < 8, "nothing past the circle");
             }
-            for edge in [(32, 6), (6, 32), (57, 32), (32, 57)] {
-                assert_eq!(at(edge.0, edge.1)[..3], [0xee, 0x57, 0x57]);
+            for inside in [(32, 7), (7, 32), (56, 32), (32, 56)] {
+                let [red, green, blue, alpha] = at(inside.0, inside.1);
+                assert!(red > 0xe0 && green < 0x70 && blue < 0x70 && alpha == 255);
             }
             assert!(shown.pixels.as_chunks::<4>().0.contains(&[255; 4]));
         }
         assert_ne!(badge(16, 9).unwrap().pixels, badge(16, 10).unwrap().pixels);
+    }
+
+    /// Discord's own 5 on a taskbar, by the green of its pixels: 14 by 14
+    /// less the corners, where the taskbar shows through.
+    #[test]
+    fn the_count_is_as_crisp_as_discords() {
+        const DISCORDS: [[u8; 10]; 10] = [
+            [0x57, 0x53, 0x4d, 0x4b, 0x4b, 0x4a, 0x51, 0x57, 0x5d, 0x46],
+            [0x58, 0x54, 0x60, 0xa4, 0xb0, 0xb0, 0xb0, 0x6c, 0x52, 0x58],
+            [0x56, 0x50, 0x74, 0xff, 0xdc, 0xd2, 0xd6, 0x7c, 0x4f, 0x56],
+            [0x58, 0x4e, 0x7d, 0xe9, 0x54, 0x41, 0x49, 0x55, 0x57, 0x56],
+            [0x58, 0x4e, 0x89, 0xff, 0xc9, 0xc5, 0x87, 0x53, 0x58, 0x56],
+            [0x58, 0x52, 0x74, 0xc2, 0xb2, 0xcc, 0xfd, 0x82, 0x50, 0x57],
+            [0x57, 0x58, 0x4e, 0x46, 0x46, 0x49, 0xe6, 0xb4, 0x4b, 0x59],
+            [0x57, 0x52, 0x81, 0x8a, 0x65, 0x86, 0xfb, 0x96, 0x4c, 0x57],
+            [0x5a, 0x4f, 0xa3, 0xf7, 0xec, 0xf5, 0xbe, 0x59, 0x55, 0x58],
+            [0x5d, 0x57, 0x54, 0x6a, 0x7e, 0x6d, 0x51, 0x53, 0x57, 0x5d],
+        ];
+        let mine = badge(16, 5).unwrap();
+        let mut off = 0;
+        for (y, row) in DISCORDS.iter().enumerate() {
+            for (x, theirs) in row.iter().enumerate() {
+                let at = ((y + 3) * 16 + x + 3) * 4 + 1;
+                off += u32::from(mine.pixels[at].abs_diff(*theirs));
+            }
+        }
+        assert!(off / 100 <= 10, "{} of 255 off on average", off / 100);
     }
 }
