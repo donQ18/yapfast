@@ -11,6 +11,7 @@ use iced::{
 };
 use yapfast_core::{
     i18n::{self, tr},
+    stream_worker::Source,
     voice::{Resolution, StreamAudio, StreamQuality},
 };
 
@@ -50,7 +51,18 @@ fn well(theme: &Theme) -> Color {
     mix(theme.raised, Color::BLACK, 0.76)
 }
 
-pub(super) fn panel<'a>(ctx: crate::ctx::Ctx<'a>, share: &'a Share) -> Element<'a, Message> {
+/// How strongly the system's picture of a minimized window shows while the
+/// pointer is on its card: enough to know it, with the button under it.
+const DIMMED: u8 = 70;
+
+/// The panel, over a window `across` logical pixels wide; `covered` is
+/// whether a menu is open over it.
+pub(super) fn panel<'a>(
+    ctx: crate::ctx::Ctx<'a>,
+    share: &'a Share,
+    across: f32,
+    covered: bool,
+) -> Element<'a, Message> {
     let theme = ctx.look.theme;
     let window = ctx.look.window;
     let width = WIDTH.min(window.width - 48.0).max(320.0);
@@ -140,13 +152,51 @@ pub(super) fn panel<'a>(ctx: crate::ctx::Ctx<'a>, share: &'a Share) -> Element<'
     let sided = |child: Element<'a, Message>| container(child).padding([0.0, SIDE]);
     let body = column![
         sided(tabs(ctx, share)),
-        container(sources).height(Length::Fill).clip(true),
+        container(previewed(share, sources, across, covered))
+            .height(Length::Fill)
+            .clip(true),
         sided(foot(ctx, share)),
     ]
     .spacing(20)
     .padding([SIDE, 0.0])
     .height(height);
     crate::dialog::dialog(theme, body.into(), width, Message::Call(Event::Close))
+}
+
+/// The sources, with the system's own pictures of the minimized windows over
+/// their cards. They go over everything the window draws, so a menu open over
+/// the panel hides them.
+fn previewed<'a>(
+    share: &'a Share,
+    sources: Element<'a, Message>,
+    across: f32,
+    covered: bool,
+) -> Element<'a, Message> {
+    let over = share.over.and_then(|over| share.sources.get(over));
+    let tell = move |marked: &[(u64, iced::Rectangle)], list: iced::Rectangle| {
+        let sides = |at: iced::Rectangle| [at.x, at.y, at.width, at.height];
+        let shown: Vec<_> = (marked.iter().filter(|_| !covered))
+            .map(|&(window, card)| crate::desktop::WindowPreview {
+                window,
+                bounds: sides(iced::Rectangle {
+                    height: picture_height(card.width),
+                    ..card
+                }),
+                clip: sides(list),
+                opacity: if over == Some(&Source::Window(window)) {
+                    DIMMED
+                } else {
+                    255
+                },
+            })
+            .collect();
+        crate::desktop::desktop().window_previews(across, &shown);
+    };
+    crate::widgets::Marked::new(sources, &share.board, tell).into()
+}
+
+fn picture_height(width: f32) -> f32 {
+    (width * 9.0 / 16.0).round()
 }
 
 /// Applications, Entire screen and Devices, the one shown raised.
@@ -235,13 +285,13 @@ struct Shown<'a> {
 /// is chosen first, as in Discord's client.
 fn source_card<'a>(
     ctx: crate::ctx::Ctx<'a>,
-    share: &Share,
+    share: &'a Share,
     at: usize,
     shown: Shown<'a>,
     width: f32,
 ) -> Element<'a, Message> {
     let theme = ctx.look.theme;
-    let height = (width * 9.0 / 16.0).round();
+    let height = picture_height(width);
     let device = share.tab == Tab::Devices;
     let chosen = device && share.pick == Some(at);
     let over = share.over == Some(at);
@@ -258,20 +308,10 @@ fn source_card<'a>(
                 Some(icon) => image(icon.large.clone()).width(48).height(48).into(),
                 None => ctx.look.glyph(shown.glyph, 48, theme.faint).into(),
             };
-            let words = shown
-                .minimized
-                .then(|| text(tr("Minimized")).size(13).color(theme.muted));
-            container(
-                column![mark]
-                    .extend(words.map(Element::from))
-                    .spacing(12)
-                    .align_x(Alignment::Center),
-            )
-            .center(Length::Fill)
-            .into()
+            container(mark).center(Length::Fill).into()
         }
     };
-    let ground = if taken.is_some() {
+    let ground = if taken.is_some() || shown.minimized {
         Color::BLACK
     } else {
         well(theme)
@@ -329,8 +369,13 @@ fn source_card<'a>(
     };
     let name = row![
         icon,
-        container(elide(shown.title).size(14).font(MEDIUM).color(theme.text)).width(Length::Fill)
+        container(elide(shown.title).size(14).font(MEDIUM).color(theme.text)).width(Length::Fill),
     ]
+    .extend(
+        shown
+            .minimized
+            .then(|| text(tr("Minimized")).size(13).color(theme.muted).into()),
+    )
     .spacing(8)
     .align_y(Alignment::Center);
     let press = if device {
@@ -338,7 +383,7 @@ fn source_card<'a>(
     } else {
         ShareEvent::Pick(at)
     };
-    mouse_area(
+    let card = mouse_area(
         button(column![layers, name].spacing(8))
             .padding(0)
             .width(width)
@@ -346,8 +391,13 @@ fn source_card<'a>(
             .style(|_, _| button::Style::default()),
     )
     .on_enter(send(ShareEvent::Over(at, true)))
-    .on_exit(send(ShareEvent::Over(at, false)))
-    .into()
+    .on_exit(send(ShareEvent::Over(at, false)));
+    match share.sources.get(at) {
+        Some(Source::Window(window)) if shown.minimized => {
+            crate::widgets::Mark::new(card, &share.board, *window).into()
+        }
+        _ => card.into(),
+    }
 }
 
 /// The stream's quality in words, SD and HD, and the gear; with a device

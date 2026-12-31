@@ -12,7 +12,7 @@
 //! closing its input, ends the job. Frames go to the UI through [`crate::frames`].
 
 use std::{
-    collections::{HashMap, hash_map::Entry},
+    collections::{HashMap, HashSet, hash_map::Entry},
     io::{BufRead, BufReader, Write},
     path::PathBuf,
     process::{Child, ChildStdin, Command, ExitStatus, Stdio},
@@ -1824,10 +1824,10 @@ fn desktop_picture<'a>(
 /// before showing the last it took, or none.
 const GLANCE_WAIT: Duration = Duration::from_millis(1500);
 
-/// How often a live [`Job::Glance`] looks again, and the longest it waits for
-/// a picture then.
-const GLANCE_EVERY: Duration = Duration::from_millis(750);
-const GLANCE_AGAIN_WAIT: Duration = Duration::from_millis(200);
+/// How often a live [`Job::Glance`] looks at each source at most, and how long
+/// it waits for the first picture of one, which the others wait for too.
+const GLANCE_EVERY: Duration = Duration::from_millis(100);
+const GLANCE_LIVE_WAIT: Duration = Duration::from_millis(600);
 
 /// Takes one thumbnail per display or window. Unavailable sources are skipped
 /// so a closed or minimized window does not prevent the remaining previews.
@@ -1842,19 +1842,20 @@ fn glance(
 ) {
     use std::hash::{DefaultHasher, Hash, Hasher};
     let mut scratch = Vec::new();
-    // What each last showed. The screens' capturers stay, as starting one
-    // over and over can flicker a game on that screen; the windows' would
-    // hold a few pictures of each window's size.
+    // What each last showed, and those looked at before. Live, the capturers
+    // stay: starting one takes longer than its pictures, and over and over
+    // can flicker a game on that screen.
     let mut shown: HashMap<(u64, bool), u64> = HashMap::new();
-    let mut eyes: HashMap<u64, Eye> = HashMap::new();
+    let mut known: HashSet<(u64, bool)> = HashSet::new();
+    let mut eyes: HashMap<(u64, bool), Eye> = HashMap::new();
     loop {
         let began = Instant::now();
         let mut next = None;
         let mut sources: Vec<(u64, bool)> = (screens.iter().map(|&id| (id, false)))
             .chain(windows.iter().map(|&id| (id, true)))
             .collect();
-        // One that hasn't shown yet comes before those that have.
-        sources.sort_by_key(|source| shown.contains_key(source));
+        // One that's new comes before those that have shown.
+        sources.sort_by_key(|source| known.contains(source));
         for (id, window) in sources {
             if stop.load(Ordering::Relaxed) {
                 return;
@@ -1867,16 +1868,16 @@ fn glance(
                     break;
                 }
             }
-            let looked = Instant::now();
-            let wait = if shown.contains_key(&(id, window)) {
-                GLANCE_AGAIN_WAIT
-            } else {
-                GLANCE_WAIT
+            // A capturer with nothing new says so at once.
+            let wait = match (looks.is_some(), known.insert((id, window))) {
+                (false, _) => GLANCE_WAIT,
+                (true, true) => GLANCE_LIVE_WAIT,
+                (true, false) => Duration::ZERO,
             };
-            let taken = if looks.is_none() || window {
+            let taken = if looks.is_none() {
                 Eye::open(id, window).map(|mut eye| eye.look(wait, stop))
             } else {
-                match eyes.entry(id) {
+                match eyes.entry((id, window)) {
                     Entry::Occupied(eye) => Ok(eye.into_mut()),
                     Entry::Vacant(place) => Eye::open(id, window).map(|eye| place.insert(eye)),
                 }
@@ -1903,8 +1904,7 @@ fn glance(
                         });
                     }
                 }
-                // Nothing new of one that has shown.
-                Ok(None) if shown.contains_key(&(id, window)) => {}
+                Ok(None) if looks.is_some() => {}
                 Ok(None) => tracing::info!(id, "no picture of the screen came"),
                 Err(error) if looks.is_some() => {
                     tracing::debug!(id, "no picture of the screen: {error:#}");
@@ -1913,18 +1913,16 @@ fn glance(
             }
             // One that stopped for good starts over.
             eyes.retain(|_, eye| !eye.ended());
-            // Live, it works half the time at most.
-            if looks.is_some() {
-                std::thread::sleep(looked.elapsed().min(Duration::from_millis(100)));
-            }
         }
         let Some(looks) = &looks else { return };
-        // What to look at next, at once when that changes.
-        while next.is_none() && began.elapsed() < GLANCE_EVERY {
+        // What to look at next, at once when that changes. It works a third of
+        // the time at most.
+        let rest = (began.elapsed() * 3).max(GLANCE_EVERY);
+        while next.is_none() && began.elapsed() < rest {
             if stop.load(Ordering::Relaxed) {
                 return;
             }
-            match looks.recv_timeout(Duration::from_millis(50)) {
+            match looks.recv_timeout(Duration::from_millis(10)) {
                 Ok(control) => next = looked_at(control),
                 Err(channel::RecvTimeoutError::Timeout) => {}
                 Err(channel::RecvTimeoutError::Disconnected) => return,
@@ -1932,9 +1930,12 @@ fn glance(
         }
         if let Some((others, more)) = next {
             (screens, windows) = (others, more);
-            eyes.retain(|id, _| screens.contains(id));
-            // One looked at again shows at once.
-            shown.retain(|(id, window), _| if *window { &windows } else { &screens }.contains(id));
+            // One looked at again later shows at once.
+            let stays =
+                |(id, window): &(u64, bool)| if *window { &windows } else { &screens }.contains(id);
+            eyes.retain(|source, _| stays(source));
+            shown.retain(|source, _| stays(source));
+            known.retain(stays);
         }
     }
 }

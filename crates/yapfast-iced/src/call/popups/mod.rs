@@ -105,6 +105,7 @@ pub fn close_popup(app: &mut App) {
 pub fn call_popup_view<'a>(
     ctx: crate::ctx::Ctx<'a>,
     window_width: f32,
+    menu_open: bool,
 ) -> Option<Element<'a, Message>> {
     let popup = ctx.call.popup?;
     // A setting's choices beside the share menu.
@@ -124,7 +125,7 @@ pub fn call_popup_view<'a>(
             if share_panel::on(ctx.look.theme)
                 && !(share.screens.is_empty() && share.windows.is_empty())
             {
-                return Some(share_panel::panel(ctx, share));
+                return Some(share_panel::panel(ctx, share, window_width, menu_open));
             }
             let width = if share.screens.is_empty() && share.windows.is_empty() {
                 SHARE_NARROW

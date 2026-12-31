@@ -618,6 +618,46 @@ fn the_panels_windows_come_and_go_while_it_is_open() {
     assert_eq!(app.call.share.as_ref().unwrap().pick, Some(3));
 }
 
+/// The system paints a minimized window's picture where its card is in the
+/// window, however far its list has scrolled.
+#[test]
+fn a_marked_card_is_where_it_shows_in_a_scrolled_list() {
+    use crate::widgets::{Board, Mark, Marked, scroll_view};
+    use iced::widget::{Space, column, container};
+    let board = Board::default();
+    let told = std::cell::RefCell::new((Vec::new(), Rectangle::default()));
+    let card = |key| Mark::new(Space::new().width(200).height(100), &board, key);
+    let list = scroll_view(column![card(1), card(2), card(3), card(4)]).height(250);
+    let list = Marked::new::<crate::app::Message>(list, &board, |marked, shows| {
+        *told.borrow_mut() = (marked.to_vec(), shows);
+    });
+    let view = container(list).padding(iced::Padding {
+        top: 40.0,
+        left: 30.0,
+        ..iced::Padding::ZERO
+    });
+    let mut ui =
+        iced_test::Simulator::with_size(iced::Settings::default(), Size::new(400.0, 400.0), view);
+    let places = |ui: &mut iced_test::Simulator<'_, crate::app::Message>| {
+        let _ = ui.snapshot(&iced::Theme::Dark);
+        let (marked, shows) = told.borrow().clone();
+        assert_eq!((shows.x, shows.y, shows.height), (30.0, 40.0, 250.0));
+        (marked.iter().map(|(key, at)| (*key, at.x, at.y))).collect::<Vec<_>>()
+    };
+    assert_eq!(
+        places(&mut ui),
+        [(1, 30.0, 40.0), (2, 30.0, 140.0), (3, 30.0, 240.0)]
+    );
+    ui.point_at(Point::new(100.0, 100.0));
+    ui.simulate([iced::Event::Mouse(iced::mouse::Event::WheelScrolled {
+        delta: iced::mouse::ScrollDelta::Pixels { x: 0.0, y: -500.0 },
+    })]);
+    // To its end: 400 px of cards in 250.
+    let scrolled = places(&mut ui);
+    assert_eq!(scrolled.last(), Some(&(4, 30.0, 190.0)), "{scrolled:?}");
+    assert_eq!(scrolled.first(), Some(&(2, 30.0, -10.0)));
+}
+
 /// Where nothing could be listed, a button still shares, as the system may
 /// offer something of its own.
 #[test]

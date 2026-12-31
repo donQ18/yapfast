@@ -292,6 +292,17 @@ impl yapfast_iced::Desktop for Shell {
         }
     }
 
+    #[cfg(windows)]
+    fn previews_over(&self, window: &dyn yapfast_iced::Window) {
+        if let Some(hwnd) = win32(window) {
+            crate::previews::over(hwnd);
+        }
+    }
+
+    fn window_previews(&self, width: f32, shown: &[yapfast_iced::WindowPreview]) {
+        crate::previews::show(width, shown);
+    }
+
     #[cfg(target_os = "linux")]
     fn launcher_unread(&self, unread: i64) {
         if !self.preview

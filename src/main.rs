@@ -38,6 +38,8 @@ mod notify;
 #[cfg(feature = "desktop")]
 mod paste;
 #[cfg(feature = "desktop")]
+mod previews;
+#[cfg(feature = "desktop")]
 mod protocol;
 #[cfg(all(feature = "desktop", target_os = "linux"))]
 mod taskbar;

@@ -101,6 +101,7 @@ pub fn moved_to(event: &iced::Event, cursor: mouse::Cursor) -> Option<Point> {
 }
 
 mod autoscroll;
+mod board;
 mod colour;
 mod cosmetic;
 pub mod cover;
@@ -120,6 +121,7 @@ mod smooth;
 
 pub use self::{
     autoscroll::*,
+    board::*,
     colour::*,
     cosmetic::*,
     drag::*,

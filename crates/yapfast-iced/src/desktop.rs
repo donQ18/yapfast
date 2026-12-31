@@ -199,6 +199,19 @@ pub enum Autostart {
     Tray,
 }
 
+/// A picture the system keeps of another program's window, and where in
+/// Yapfast's it goes: x, y, width and height in logical pixels.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct WindowPreview {
+    /// The window, by the id it's shared with.
+    pub window: u64,
+    /// The picture fits in the middle of this.
+    pub bounds: [f32; 4],
+    /// What sticks out of this doesn't show.
+    pub clip: [f32; 4],
+    pub opacity: u8,
+}
+
 /// The desktop's parts, which the root crate fills in.
 pub trait Desktop: Send + Sync {
     /// The window's app ID on Linux, which names its desktop entry.
@@ -319,6 +332,12 @@ pub trait Desktop: Send + Sync {
     fn set_autostart(&self, _mode: Autostart) -> Result<(), String> {
         Err("this build can't start at sign-in".into())
     }
+    /// The window [`Desktop::window_previews`] go in, before any do.
+    fn previews_over(&self, _window: &dyn iced::window::Window) {}
+    /// Has the system paint its own pictures of these windows over that
+    /// window, `width` logical pixels across, in place of those before.
+    /// Nothing where it has none.
+    fn window_previews(&self, _width: f32, _shown: &[WindowPreview]) {}
     /// Whether Yapfast always starts as administrator; none where there's no
     /// such thing.
     fn administrator(&self) -> Option<bool> {

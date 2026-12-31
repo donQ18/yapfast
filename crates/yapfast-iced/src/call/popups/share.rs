@@ -251,6 +251,8 @@ pub struct Share {
     pub minimized: Vec<bool>,
     /// The tab shown, for the thread that keeps its pictures live.
     looking: Arc<AtomicU8>,
+    /// Where the minimized windows' cards are, for the system's pictures.
+    pub(super) board: crate::widgets::Board,
     pub games: bool,
     pub custom: Option<StreamQuality>,
 }
@@ -428,6 +430,7 @@ impl Share {
 impl Drop for Share {
     fn drop(&mut self) {
         self.preview_stop.store(true, Ordering::Relaxed);
+        crate::desktop::desktop().window_previews(0.0, &[]);
     }
 }
 
@@ -483,6 +486,8 @@ pub enum ShareEvent {
     Listed(u64, Arc<Listing>),
     /// A picture from this listing, keyed by source kind and id.
     Picture(u64, Source, SourcePreview),
+    /// Pictures of the panel's, several at once so the window draws once.
+    Pictures(u64, Vec<(Source, SourcePreview)>),
     /// The windows of this listing's panel came, went or changed.
     Windows(u64, Arc<Windows>),
     /// Shares the source at this index at once, as Discord's client does.
@@ -573,6 +578,8 @@ fn program_icon(window: u64) -> Option<ProgramIcon> {
 
 /// How often the panel looks for windows that came or went.
 const RELIST_EVERY: Duration = Duration::from_secs(1);
+/// How often the panel draws the pictures that came.
+const DRAW_EVERY: Duration = Duration::from_millis(80);
 
 /// What the panel as Discord's keeps up to date while it's open.
 struct Live {
@@ -691,6 +698,9 @@ fn watch_sources(
         }
     };
     let mut listed = std::time::Instant::now();
+    // The latest picture of each source, until they go out together.
+    let mut taken: Vec<(Source, SourcePreview)> = Vec::new();
+    let mut sent = std::time::Instant::now();
     while !stop.load(Ordering::Relaxed) {
         if let Some(live) = &mut live {
             if listed.elapsed() >= RELIST_EVERY {
@@ -722,11 +732,17 @@ fn watch_sources(
                 look = next;
             }
         }
+        if !taken.is_empty() && sent.elapsed() >= DRAW_EVERY {
+            if !send(ShareEvent::Pictures(count, std::mem::take(&mut taken))) {
+                return;
+            }
+            sent = std::time::Instant::now();
+        }
         let report = match reports.try_recv() {
             Ok(report) => report,
             Err(tokio::sync::mpsc::error::TryRecvError::Disconnected) => return,
             Err(tokio::sync::mpsc::error::TryRecvError::Empty) => {
-                std::thread::sleep(Duration::from_millis(25));
+                std::thread::sleep(Duration::from_millis(10));
                 continue;
             }
         };
@@ -751,11 +767,15 @@ fn watch_sources(
                 } else {
                     Source::Display(id)
                 };
-                if !send(ShareEvent::Picture(count, source, preview)) {
-                    return;
+                match taken.iter_mut().find(|(other, _)| *other == source) {
+                    Some((_, before)) => *before = preview,
+                    None => taken.push((source, preview)),
                 }
             }
             Report::Ended { error } => {
+                if !taken.is_empty() {
+                    send(ShareEvent::Pictures(count, taken));
+                }
                 if let Some(error) = error {
                     tracing::warn!("no pictures of the sources to share: {error}");
                 }
@@ -895,6 +915,7 @@ pub(crate) fn list(
             .map(|id| listing.minimized.contains(&id))
             .collect(),
         looking: looking.clone(),
+        board: Default::default(),
         games: app.layout.voice.stream_games
             && (voice.quality.resolution, voice.quality.fps) == GAMES,
         custom: None,
@@ -943,6 +964,14 @@ pub(crate) fn list(
         ),
         operation::focus(NOBODY),
     ];
+    if let Some(window) = app.shell.window.filter(|_| panel && cfg!(windows)) {
+        tasks.push(
+            iced::window::run(window, |window| {
+                crate::desktop::desktop().previews_over(window);
+            })
+            .discard(),
+        );
+    }
     if let Some(found) = found {
         app.client
             .dispatch(Action::Voice(Command::StreamAudio(found)));
@@ -974,6 +1003,11 @@ pub(in crate::call) fn share_event(app: &mut App, event: ShareEvent) -> Task<Mes
                 if let Some((_, picture)) = row {
                     *picture = Some(preview);
                 }
+            }
+        }
+        ShareEvent::Pictures(count, pictures) => {
+            for (source, preview) in pictures {
+                let _ = share_event(app, ShareEvent::Picture(count, source, preview));
             }
         }
         ShareEvent::Windows(count, windows) => {
@@ -1451,6 +1485,7 @@ mod tests {
             over: None,
             minimized: vec![],
             looking: Arc::default(),
+            board: Default::default(),
             games: false,
             custom: None,
             windows: vec![],
