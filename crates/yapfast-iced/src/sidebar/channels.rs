@@ -1,6 +1,8 @@
 //! A server's rows: headings, links, channels with their threads under
 //! them, and their faces and inks.
 
+use std::time::Duration;
+
 use iced::{
     Alignment, Color, Element, Length, Padding, Point, Rectangle, Size,
     widget::{Space, column, container, mouse_area, row, stack, text},
@@ -1172,9 +1174,13 @@ impl<'a> super::View<'a> {
         // takes the call's clock's.
         let limit = room.voice_limit.filter(|_| room.badge.is_empty());
         if let Some(started) = room.started.filter(|_| limit.is_none()) {
-            let lasted = yapfast_core::clock::lasted(started, self.cx.minute);
+            // It moves by itself, each second, as the dock's clock does.
+            let clock = move || {
+                let now = yapfast_core::clock::now_ms() / 1000;
+                crate::call::dock::elapsed(Duration::from_secs(now.saturating_sub(started)))
+            };
             face = face.push(
-                text(lasted)
+                crate::widgets::live_text(Duration::from_secs(1), clock)
                     .size(theme.type_size("small", 12.0))
                     .font(theme.font("small", crate::fonts::MEDIUM))
                     .color(if theme.ash {

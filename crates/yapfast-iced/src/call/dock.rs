@@ -46,7 +46,7 @@ pub fn time_call(app: &mut App) {
 }
 
 /// `0:42`, `12:05`, or `1:02:03`.
-fn elapsed(time: Duration) -> String {
+pub(crate) fn elapsed(time: Duration) -> String {
     let seconds = time.as_secs();
     let (hours, minutes, seconds) = (seconds / 3600, seconds / 60 % 60, seconds % 60);
     if hours > 0 {
