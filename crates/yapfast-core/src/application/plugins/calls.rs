@@ -750,6 +750,7 @@ impl Application {
         }
         let suppressor = set.noise_suppression.as_deref().map(|name| match name {
             "rnnoise" => crate::noise::Suppressor::RNNoise,
+            "webrtc" => crate::noise::Suppressor::WebRTC,
             "off" => crate::noise::Suppressor::Off,
             _ => crate::noise::Suppressor::DeepFilterNet,
         });
@@ -1212,6 +1213,7 @@ fn suppressor_name(suppressor: crate::noise::Suppressor) -> &'static str {
     match suppressor {
         crate::noise::Suppressor::DeepFilterNet => "deepfilternet",
         crate::noise::Suppressor::RNNoise => "rnnoise",
+        crate::noise::Suppressor::WebRTC => "webrtc",
         crate::noise::Suppressor::Off => "off",
     }
 }

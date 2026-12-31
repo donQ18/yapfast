@@ -18,6 +18,9 @@ pub enum Suppressor {
     /// Leaves the noise in; RNNoise still tells the gate which blocks are
     /// speech.
     Off,
+    /// WebRTC's own suppressor, without a network: gentler on the voice,
+    /// and it leaves typing in. RNNoise tells the gate what's speech.
+    WebRTC,
 }
 
 impl Suppressor {
@@ -31,9 +34,9 @@ impl Suppressor {
 
     pub const fn choices() -> &'static [Self] {
         if cfg!(feature = "deep-filter") {
-            &[Self::DeepFilterNet, Self::RNNoise, Self::Off]
+            &[Self::DeepFilterNet, Self::RNNoise, Self::WebRTC, Self::Off]
         } else {
-            &[Self::RNNoise, Self::Off]
+            &[Self::RNNoise, Self::WebRTC, Self::Off]
         }
     }
 }
@@ -92,6 +95,7 @@ pub fn chosen() -> Suppressor {
     match SUPPRESSOR.load(Ordering::Relaxed) {
         1 => Suppressor::RNNoise,
         2 => Suppressor::Off,
+        3 => Suppressor::WebRTC,
         _ => Suppressor::DeepFilterNet.effective(),
     }
 }
@@ -419,6 +423,55 @@ mod denoise {
         RNNoise(Box<nnnoiseless::DenoiseState<'static>>),
         /// RNNoise only hears speech; the block goes out as it came.
         Off(Box<nnnoiseless::DenoiseState<'static>>),
+        /// WebRTC takes the noise out; RNNoise only hears speech.
+        WebRTC(WebRtc, Box<nnnoiseless::DenoiseState<'static>>),
+    }
+
+    /// WebRTC's noise suppressor at one of its strengths.
+    struct WebRtc {
+        module: cxx::UniquePtr<webrtc_sys::apm::ffi::AudioProcessingModule>,
+        level: i32,
+    }
+
+    impl WebRtc {
+        /// 12, 18 or 21 dB, for Light, Medium and Full.
+        fn level(decibels: f32) -> i32 {
+            if decibels >= super::FULL {
+                3
+            } else if decibels >= 25.0 {
+                2
+            } else {
+                1
+            }
+        }
+
+        fn new(level: i32) -> Self {
+            Self {
+                module: webrtc_sys::apm::ffi::create_noise_suppressor(level),
+                level,
+            }
+        }
+
+        /// Takes the noise out of 10 ms of mono, in 16-bit range, in place.
+        fn block(&mut self, block: &mut [f32; BLOCK]) {
+            let mut samples = block.map(|value| value.clamp(-32768.0, 32767.0) as i16);
+            let pointer = samples.as_mut_ptr();
+            // SAFETY: both pointers name this block's samples for the whole
+            // call, and WebRTC takes the same buffer for input and output.
+            let failed = unsafe {
+                self.module.pin_mut().process_stream(
+                    pointer.cast_const(),
+                    BLOCK,
+                    pointer,
+                    BLOCK,
+                    48_000,
+                    1,
+                )
+            };
+            if failed == 0 {
+                *block = samples.map(f32::from);
+            }
+        }
     }
 
     impl Denoiser {
@@ -445,6 +498,10 @@ mod denoise {
                 },
                 Suppressor::RNNoise => Network::RNNoise(nnnoiseless::DenoiseState::new()),
                 Suppressor::Off => Network::Off(nnnoiseless::DenoiseState::new()),
+                Suppressor::WebRTC => Network::WebRTC(
+                    WebRtc::new(WebRtc::level(limit)),
+                    nnnoiseless::DenoiseState::new(),
+                ),
             };
             let mut denoiser = Self {
                 suppressor,
@@ -474,6 +531,12 @@ mod denoise {
                 return;
             }
             self.limit = decibels;
+            if let Network::WebRTC(suppressor, _) = &mut self.network {
+                let level = WebRtc::level(decibels);
+                if suppressor.level != level {
+                    *suppressor = WebRtc::new(level);
+                }
+            }
             self.mix = if decibels >= super::FULL {
                 0.0
             } else {
@@ -593,6 +656,12 @@ mod denoise {
                 }),
                 Network::Off(network) => pair.each_ref().map(|block| {
                     network.process_frame(&mut self.clean[..BLOCK], block) >= SPEECH_PROBABILITY
+                }),
+                Network::WebRTC(suppressor, network) => pair.each_mut().map(|block| {
+                    let speech = network.process_frame(&mut self.clean[..BLOCK], block)
+                        >= SPEECH_PROBABILITY;
+                    suppressor.block(block);
+                    speech
                 }),
             }
         }
@@ -788,7 +857,7 @@ mod tests {
         #[cfg(not(feature = "deep-filter"))]
         assert_eq!(
             Suppressor::choices(),
-            &[Suppressor::RNNoise, Suppressor::Off]
+            &[Suppressor::RNNoise, Suppressor::WebRTC, Suppressor::Off]
         );
         #[cfg(feature = "deep-filter")]
         assert_eq!(saved.effective(), Suppressor::DeepFilterNet);

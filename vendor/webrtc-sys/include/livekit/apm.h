@@ -31,6 +31,9 @@ struct AudioProcessingConfig {
   bool gain_controller_enabled;
   bool high_pass_filter_enabled;
   bool noise_suppression_enabled;
+  webrtc::AudioProcessing::Config::NoiseSuppression::Level
+      noise_suppression_level =
+          webrtc::AudioProcessing::Config::NoiseSuppression::kModerate;
 
   webrtc::AudioProcessing::Config ToWebrtcConfig() const {
     webrtc::AudioProcessing::Config config;
@@ -39,6 +42,7 @@ struct AudioProcessingConfig {
     config.gain_controller2.adaptive_digital.enabled = gain_controller_enabled;
     config.high_pass_filter.enabled = high_pass_filter_enabled;
     config.noise_suppression.enabled = noise_suppression_enabled;
+    config.noise_suppression.level = noise_suppression_level;
     return config;
   }
 };
@@ -72,5 +76,8 @@ std::unique_ptr<AudioProcessingModule> create_apm(
     bool gain_controller_enabled,
     bool high_pass_filter_enabled,
     bool noise_suppression_enabled);
+
+// Yapfast: only the noise suppressor, from low (0) to very high (3).
+std::unique_ptr<AudioProcessingModule> create_noise_suppressor(int level);
 
 }  // namespace livekit_ffi

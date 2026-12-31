@@ -70,4 +70,18 @@ std::unique_ptr<AudioProcessingModule> create_apm(
   return std::make_unique<AudioProcessingModule>(config);
 }
 
+std::unique_ptr<AudioProcessingModule> create_noise_suppressor(int level) {
+  using Suppression = webrtc::AudioProcessing::Config::NoiseSuppression;
+  AudioProcessingConfig config;
+  config.echo_canceller_enabled = false;
+  config.gain_controller_enabled = false;
+  config.high_pass_filter_enabled = false;
+  config.noise_suppression_enabled = true;
+  config.noise_suppression_level = level <= 0   ? Suppression::kLow
+                                   : level == 1 ? Suppression::kModerate
+                                   : level == 2 ? Suppression::kHigh
+                                                : Suppression::kVeryHigh;
+  return std::make_unique<AudioProcessingModule>(config);
+}
+
 }  // namespace livekit_ffi
