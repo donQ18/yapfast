@@ -808,13 +808,22 @@ pub(super) fn welcome<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
             .height(40)
             .wrapping(text::Wrapping::None)
     };
+    // Discord's client centres a server's and starts a channel's at the
+    // left, as a DM's, which Discord Ceniza does too.
+    let left = theme.ash && !theme.packaged() && !matches!(edge.intro, Intro::Server(_));
+    let side = if left { 16.0 } else { 0.0 };
     let mut block = column![]
-        .align_x(Alignment::Center)
+        .align_x(if left {
+            Alignment::Start
+        } else {
+            Alignment::Center
+        })
         .width(Length::Fill)
         .padding(Padding {
             top: 47.0,
+            right: side,
             bottom: 12.0,
-            ..Padding::ZERO
+            left: side,
         });
     let note = match &edge.intro {
         Intro::Server(name) => {
