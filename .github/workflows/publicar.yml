@@ -1,0 +1,43 @@
+# Publica una version en Releases. Solo se ejecuta al subir una etiqueta
+# "mod-N", puesta en un commit de la rama "mod" que ya haya compilado bien.
+# No vuelve a compilar: publica el mismo instalador que salio de "Mod". El
+# texto de la etiqueta es la lista de cambios.
+name: Publicar
+
+on:
+  push:
+    tags: ["mod-*"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Buscar el instalador de este commit
+        run: |
+          id=$(gh run list --workflow mod.yml --commit "$GITHUB_SHA" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -z "$id" ]; then
+            echo "::error::El commit $GITHUB_SHA no tiene una compilacion correcta de Mod."
+            exit 1
+          fi
+          gh run download "$id" --name Yapfast-mod-instalador --dir instalador
+          ls -l instalador
+      - name: Publicar la version
+        run: |
+          file=$(ls instalador/*-setup.exe)
+          version=$(basename "$file" | sed -E 's/^Yapfast-(.*)-windows-x64-setup\.exe$/\1/')
+          gh api "repos/$GH_REPO/git/ref/tags/$GITHUB_REF_NAME" --jq '.object | select(.type == "tag") | .sha' > tag
+          if [ -s tag ]; then
+            gh api "repos/$GH_REPO/git/tags/$(cat tag)" --jq .message > notas.md
+          else
+            echo "Yapfast modificado $version" > notas.md
+          fi
+          (cd instalador && sha256sum *.exe > SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" "$file" instalador/SHA256SUMS.txt --verify-tag --latest --title "Yapfast mod $version" --notes-file notas.md

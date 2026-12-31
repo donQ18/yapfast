@@ -1,12 +1,13 @@
 # Compila tu Yapfast modificado para Windows cada vez que llega un commit a
 # la rama "mod". El instalador queda en Actions, al final de cada ejecucion:
 # Yapfast-mod-instalador.
+# Para sacar una version en Releases, mira publicar.yml.
 name: Mod
 
 on:
   push:
     branches: [mod]
-    paths-ignore: ["docs/**"]
+    paths-ignore: ["docs/**", ".github/workflows/publicar.yml"]
   workflow_dispatch:
 
 permissions:
