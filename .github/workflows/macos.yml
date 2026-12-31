@@ -1,8 +1,6 @@
 name: macOS packages
 
 on:
-  push:
-    tags: ["v*"]
   workflow_call:
     inputs:
       commit:

@@ -1,47 +1,46 @@
-# Publica una version en Releases. Solo se ejecuta al subir una etiqueta
-# "mod-N", puesta en un commit de la rama "mod" que ya haya compilado bien.
-# No vuelve a compilar: publica el mismo instalador que salio de "Mod". El
-# texto de la etiqueta es la lista de cambios.
+# Al publicar una release con la version como etiqueta (v0.6.0-nightly...),
+# le adjunta el instalador que salio de "Mod" y sus sumas. No vuelve a
+# compilar: usa la compilacion correcta mas reciente de ese commit o de los
+# anteriores, y comprueba que su version sea la de la etiqueta.
 name: Publicar
 
 on:
-  push:
-    tags: ["mod-*"]
+  release:
+    types: [published]
 
 permissions:
   contents: write
   actions: read
 
 jobs:
-  publicar:
+  adjuntar:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name }}
     steps:
-      - name: Buscar el instalador de este commit
+      - name: Buscar el instalador
         run: |
-          id=$(gh run list --workflow mod.yml --commit "$GITHUB_SHA" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          for sha in $(gh api "repos/$GH_REPO/commits?sha=$TAG&per_page=20" --jq '.[].sha'); do
+            id=$(gh run list --workflow mod.yml --commit "$sha" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            if [ -n "$id" ]; then break; fi
+          done
           if [ -z "$id" ]; then
-            echo "::error::El commit $GITHUB_SHA no tiene una compilacion correcta de Mod."
+            echo "::error::No hay ninguna compilacion correcta de Mod para $TAG."
             exit 1
           fi
           gh run download "$id" --name Yapfast-mod-instalador --dir instalador
           ls -l instalador
-      - name: Publicar la version
-        run: |
-          file=$(ls instalador/*-setup.exe)
-          version=$(basename "$file" | sed -E 's/^Yapfast-(.*)-windows-x64-setup\.exe$/\1/')
-          gh api "repos/$GH_REPO/git/ref/tags/$GITHUB_REF_NAME" --jq '.object | select(.type == "tag") | .sha' > tag
-          if [ -s tag ]; then
-            gh api "repos/$GH_REPO/git/tags/$(cat tag)" --jq .message > notas.md
-          else
-            echo "Yapfast modificado $version" > notas.md
+          if [ ! -f "instalador/Yapfast-${TAG#v}-windows-x64-setup.exe" ]; then
+            echo "::error::La etiqueta $TAG no es la version de la compilacion $id."
+            exit 1
           fi
-          (cd instalador && sha256sum *.exe > SHA256SUMS.txt)
-          # Yapfast busca las actualizaciones por la version de la etiqueta, y
-          # comprueba el instalador con SHA256SUMS.txt.
-          gh release create "v$version" "$file" instalador/SHA256SUMS.txt --target "$GITHUB_SHA" --latest --title "Yapfast donQ $version" --notes-file notas.md
-          # La etiqueta mod-N ya ha hecho su trabajo.
-          gh api --method DELETE "repos/$GH_REPO/git/refs/tags/$GITHUB_REF_NAME"
+      - name: Adjuntarlo a la release
+        run: |
+          cd instalador
+          # Yapfast comprueba con este archivo lo que descarga.
+          sha256sum ./*.exe | sed 's# \./# #' > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "$TAG" ./*.exe SHA256SUMS.txt
