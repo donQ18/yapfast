@@ -27,6 +27,7 @@ use crate::{
 };
 use yapfast_core::i18n::{self, later, tr};
 
+mod ash;
 mod layout;
 pub use layout::{
     CORNER, Focus, Pip, Slot, Stage, share_status, shown_at, speaking, status, tiles,
@@ -153,13 +154,21 @@ fn stage_in(app: &App, size: Size) -> (Vec<Slot>, Option<usize>, Vec<Rectangle>,
     let slots = stage.slots();
     let focused = app.call.focus.as_ref().and_then(|focus| stage.slot(focus));
     let full = full_shown(app);
+    if ash::invites(app, &slots, focused, full) {
+        return (slots, None, vec![ash::halves(size)[0]], size.height);
+    }
+    let widest = if ash::on(app) {
+        f32::INFINITY
+    } else {
+        stage.widest(&slots)
+    };
     let (mut tiles, content) = tiles(
         slots.len(),
         focused,
         size,
         full,
         !full && crate::call::members_hidden(app),
-        stage.widest(&slots),
+        widest,
     );
     if let Some(focused) = focused {
         for (place, slot) in slots.iter().enumerate() {
@@ -551,7 +560,12 @@ pub fn call_view(app: &App) -> Element<'_, Message> {
     );
     let mut stage = column![];
     if !app.plugin_hides_pane(crate::app::HiddenPane::Header) {
-        stage = stage.push(crate::header::view(app.ctx())).push(line);
+        let header = crate::header::view(app.ctx());
+        stage = if ash::on(app) {
+            stage.push(ash::header(app, header))
+        } else {
+            stage.push(header).push(line)
+        };
     }
     stage
         .push(below)
@@ -566,7 +580,9 @@ pub fn call_panel(app: &App) -> Element<'_, Message> {
     let theme = &app.theme;
     let description = voice_description(app);
     let hint = [tr(CALL_HINT), tr(VOICE_HINT)].contains(&description.as_str());
-    let words: Element<'_, Message> = if hint && app.layout.hide_voice_hint {
+    // Discord's client says nothing over a channel's call.
+    let quiet = ash::on(app) && !app.header.direct;
+    let words: Element<'_, Message> = if quiet || hint && app.layout.hide_voice_hint {
         Space::new().width(Length::Fill).into()
     } else {
         let words = text(description).size(14).color(theme.muted);
@@ -720,6 +736,9 @@ fn join_view(app: &App) -> Element<'_, Message> {
     let state = app.client.state();
     let id = state.selected.clone().unwrap_or_default();
     let raised = theme.raised;
+    if ash::on(app) {
+        return ash_join(app, id);
+    }
     let badge = container(app.look().glyph(Icon::Volume, 38, theme.secondary))
         .center(80)
         .style(move |_| rounded(raised, 40));
@@ -772,6 +791,45 @@ fn join_view(app: &App) -> Element<'_, Message> {
         ..Padding::ZERO
     }));
     container(panel).center(Length::Fill).into()
+}
+
+/// [`join_view`] as Discord's client shows it.
+fn ash_join(app: &App, id: String) -> Element<'_, Message> {
+    let theme = &app.theme;
+    let state = app.client.state();
+    let room = state.selected_room();
+    let name = app.ctx().cover_dm(
+        app.header.direct,
+        text(app.header.name.as_str())
+            .size(28)
+            .font(crate::fonts::BOLD)
+            .color(theme.text)
+            .wrapping(text::Wrapping::None),
+    );
+    let empty = room.is_some_and(|room| room.people.is_empty() && !room.locked);
+    let words = if empty {
+        tr("No one is in voice").to_owned()
+    } else {
+        voice_description(app)
+    };
+    let encrypted = state.preview || room.is_some_and(|room| room.call_encrypted());
+    let warning = (!encrypted).then(|| {
+        text(tr(
+            "This channel is unencrypted. Yapfast only joins encrypted voice channels.",
+        ))
+        .size(14)
+        .color(theme.link)
+        .align_x(Alignment::Center)
+        .into()
+    });
+    let label = if state.voice.active() {
+        tr("Switch voice channel")
+    } else {
+        tr("Join voice")
+    };
+    let join = state.can_join_voice(&id);
+    let join = join.then(|| Message::Call(Event::Join(id)));
+    ash::join_view(app, name, words, warning, label, join)
 }
 
 /// The stage: the tiles where they go, scrolled when they're taller
@@ -834,6 +892,14 @@ fn stage_at(app: &App, size: Size) -> Element<'_, Message> {
             tile
         };
         layers = layers.push(pin(tile).x(bounds.x).y(bounds.y));
+    }
+    if ash::invites(app, &slots, focused, full) {
+        let beside = ash::halves(size)[1];
+        layers = layers.push(
+            pin(ash::invitation(app, beside.size()))
+                .x(beside.x)
+                .y(beside.y),
+        );
     }
     let toggle_x = ((size.width - MEMBERS_WIDTH) / 2.0).max(0.0);
     if has_strip
@@ -1057,7 +1123,8 @@ fn stage_tile(
                     bottom: below,
                     ..Padding::ZERO
                 });
-                (content.into(), theme.raised)
+                let ground = ash::ground(app, person.avatar.as_deref());
+                (content.into(), ground.unwrap_or(theme.raised))
             };
             if streams_here && !watched {
                 on_press = Message::Call(Event::Watch(person.id.clone()));
@@ -1539,6 +1606,9 @@ pub fn stream_viewers<'a>(
 /// The call's controls under the stage: mute, deafen, the soundboard, the
 /// camera, share the screen, and leave.
 fn call_controls(app: &App) -> Element<'_, Message> {
+    if ash::on(app) {
+        return ash::call_controls(app);
+    }
     let theme = &app.theme;
     let voice = &app.client.state().voice;
     let ready = voice_ready(voice);

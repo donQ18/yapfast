@@ -1943,6 +1943,10 @@ msgstr "Cámara"
 msgid "Camera"
 msgstr "Cámara"
 
+#: crates/yapfast-iced/src/call/stage/ash.rs
+msgid "Camera options"
+msgstr "Opciones de la cámara"
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Camera preview"
 msgstr "Vista previa de la cámara"
@@ -5291,7 +5295,7 @@ msgstr "Nivel de entrada"
 msgid "Input mode"
 msgstr "Modo de entrada"
 
-#: crates/yapfast-iced/src/account.rs
+#: crates/yapfast-iced/src/account.rs crates/yapfast-iced/src/call/stage/ash.rs
 msgid "Input options"
 msgstr "Opciones de entrada"
 
@@ -5403,7 +5407,7 @@ msgstr "Invitar al canal"
 msgid "Invite to server"
 msgstr "Invitar al servidor"
 
-#: crates/yapfast-iced/src/call/popups/mod.rs
+#: crates/yapfast-iced/src/call/popups/mod.rs crates/yapfast-iced/src/call/stage/ash.rs
 msgid "Invite to Voice"
 msgstr "Invitar a llamada"
 
@@ -5755,7 +5759,7 @@ msgstr "Quita esta cuenta de este dispositivo."
 msgid "Leave thread"
 msgstr "Salir del hilo"
 
-#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/mod.rs
+#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/ash.rs crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Leave voice"
 msgstr "Salir del canal de voz"
 
@@ -6523,7 +6527,7 @@ msgstr "Más acciones"
 msgid "More channels with mentions"
 msgstr "Canales adicionales con menciones"
 
-#: crates/yapfast-iced/src/call/stage/mod.rs crates/yapfast-iced/src/server_settings/people.rs
+#: crates/yapfast-iced/src/call/stage/ash.rs crates/yapfast-iced/src/call/stage/mod.rs crates/yapfast-iced/src/server_settings/people.rs
 msgid "More Options"
 msgstr "Más opciones"
 
@@ -6631,7 +6635,7 @@ msgstr "Debe tener un correo electrónico verificado en su cuenta de Discord."
 msgid "Must have a verified phone on their Discord account."
 msgstr "Debe tener un teléfono verificado en su cuenta de Discord."
 
-#: crates/yapfast-iced/src/account.rs crates/yapfast-iced/src/call/stage/mod.rs crates/yapfast-iced/src/place_menus.rs crates/yapfast-iced/src/playback.rs
+#: crates/yapfast-iced/src/account.rs crates/yapfast-iced/src/call/stage/ash.rs crates/yapfast-iced/src/call/stage/mod.rs crates/yapfast-iced/src/place_menus.rs crates/yapfast-iced/src/playback.rs
 msgid "Mute"
 msgstr "Silenciar"
 
@@ -7034,6 +7038,10 @@ msgstr "No se ha encontrado a nadie."
 #: crates/yapfast-iced/src/switcher.rs
 msgid "No one found. For Matrix, type a full id such as @name:example.org."
 msgstr "No se ha encontrado a nadie. Para Matrix, escribe un ID completo como @nombre:ejemplo.org."
+
+#: crates/yapfast-iced/src/call/stage/mod.rs
+msgid "No one is in voice"
+msgstr "No hay nadie en el chat de voz"
 
 #: crates/yapfast-iced/src/server_settings/roles/editor.rs
 msgid "No permissions found"
@@ -7563,7 +7571,7 @@ msgstr "Abrir enlace"
 msgid "Open Server"
 msgstr "Abrir servidor"
 
-#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/mod.rs
+#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/ash.rs crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Open Soundboard"
 msgstr "Abrir panel de sonidos"
 
@@ -9365,7 +9373,7 @@ msgstr "Compartir audio de la transmisión"
 msgid "Share the game you play"
 msgstr "Compartir el juego al que juegas"
 
-#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/mod.rs
+#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/ash.rs crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Share your screen"
 msgstr "Compartir pantalla"
 
@@ -9825,7 +9833,7 @@ msgstr "Altavoces"
 msgid "Speaking"
 msgstr "Hablando"
 
-#: crates/yapfast-iced/src/account.rs crates/yapfast-iced/src/call/stage/mod.rs crates/yapfast-iced/src/sidebar/voice.rs
+#: crates/yapfast-iced/src/account.rs crates/yapfast-iced/src/call/stage/ash.rs crates/yapfast-iced/src/call/stage/mod.rs crates/yapfast-iced/src/sidebar/voice.rs
 msgid "Speaking is restricted in this channel"
 msgstr "En este canal no se puede hablar sin permiso"
 
@@ -9925,7 +9933,7 @@ msgstr "Iniciando"
 msgid "Starting and closing"
 msgstr "Al abrir y al cerrar"
 
-#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/mod.rs
+#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/ash.rs crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Starting camera..."
 msgstr "Iniciando cámara..."
 
@@ -10029,7 +10037,7 @@ msgstr "Transmisión"
 msgid "Stream Quality"
 msgstr "Calidad de la transmisión"
 
-#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/mod.rs
+#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/ash.rs crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Stream Settings"
 msgstr "Ajustes de la transmisión"
 
@@ -11253,7 +11261,7 @@ msgstr "Prueba el diseño con conversaciones de ejemplo. Nada sale de este orden
 msgid "Turn off"
 msgstr "Desactivar"
 
-#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/mod.rs
+#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/ash.rs crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Turn off camera"
 msgstr "Desactivar cámara"
 
@@ -11277,7 +11285,7 @@ msgstr "Desactiva esta opción para mostrar todos los contadores de menciones en
 msgid "Turn on"
 msgstr "Activar"
 
-#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/mod.rs
+#: crates/yapfast-iced/src/call/dock.rs crates/yapfast-iced/src/call/stage/ash.rs crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Turn on camera"
 msgstr "Activar cámara"
 
@@ -11433,7 +11441,7 @@ msgstr "Se desbloquea en el nivel 2"
 msgid "Unlocks at Level {}"
 msgstr "Se desbloquea en el nivel {}"
 
-#: crates/yapfast-iced/src/account.rs crates/yapfast-iced/src/call/stage/mod.rs crates/yapfast-iced/src/place_menus.rs crates/yapfast-iced/src/playback.rs
+#: crates/yapfast-iced/src/account.rs crates/yapfast-iced/src/call/stage/ash.rs crates/yapfast-iced/src/call/stage/mod.rs crates/yapfast-iced/src/place_menus.rs crates/yapfast-iced/src/playback.rs
 msgid "Unmute"
 msgstr "Quitar silencio"
 
@@ -12782,6 +12790,10 @@ msgstr "Ya estás en {0}. ¿Salir y unirte a {1}?{2}"
 #: crates/yapfast-core/src/i18n.rs
 msgid "You're banned from this server."
 msgstr "Estás baneado de este servidor."
+
+#: crates/yapfast-iced/src/call/stage/ash.rs
+msgid "You're here alone. Invite someone to talk."
+msgstr "Estás solo. Invita a alguien para hablar."
 
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "You're here alone. Stay as long as you like; others can join later."

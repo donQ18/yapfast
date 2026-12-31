@@ -174,6 +174,8 @@ pub struct Call {
     /// The stage's size as the window last laid it out, under whatever
     /// banners sit over the call: what the cameras' frames are placed by.
     pub stage_seen: Cell<Option<iced::Size>>,
+    /// The grounds of people's tiles made from their pictures, by address.
+    pub(crate) grounds: std::cell::RefCell<std::collections::HashMap<String, iced::Color>>,
     /// The DM call panel height when its resize drag began.
     pub dm_panel_drag: Option<f32>,
     /// A call ringing this account, while it rings.

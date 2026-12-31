@@ -875,7 +875,7 @@ const ASH: Theme = Theme {
     sidebar: rgb(0x2c2d32),
     panel: rgb(0x36373e),
     chat: rgb(0x323339),
-    stage: rgb(0x323339),
+    stage: rgb(0x000000),
     raised: rgb(0x393a41),
     field: rgb(0x393a41),
     sunken: rgb(0x2c2d32),
