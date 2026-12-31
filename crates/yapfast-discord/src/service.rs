@@ -531,7 +531,8 @@ pub struct Snapshot {
     /// Friend requests waiting for an answer: those sent to this account
     /// first, then those it sent, the newest first in each.
     pub friend_requests: Arc<[FriendRequest]>,
-    /// Who is in each voice channel, by channel id and then by name.
+    /// Who is in each voice channel, by channel id: those who share their
+    /// screen first, and then by name.
     #[serde(skip)]
     pub voice: HashMap<String, Vec<VoiceMember>>,
     /// When each busy server voice channel's session started, in Unix

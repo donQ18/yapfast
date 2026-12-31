@@ -398,6 +398,9 @@ fn draw(draw: &mut iced_tiny_skia::video::Draw<'_>) -> bool {
 pub struct Sources {
     pub feeds: Vec<(String, Feed)>,
     pub mapped: Vec<(String, Arc<Frames>)>,
+    /// What isn't in sight but may be again, by key: its last frame is
+    /// kept, to show until a new one comes.
+    pub hidden: Vec<String>,
 }
 
 impl Sources {
@@ -473,6 +476,7 @@ impl Shared {
         self.newest.lock().expect("video frames").retain(|key, _| {
             sources.feeds.iter().any(|(id, _)| id == key)
                 || sources.mapped.iter().any(|(id, _)| id == key)
+                || sources.hidden.contains(key)
         });
         let mut current = self.sources.lock().expect("video sources");
         if current.same(&sources) {

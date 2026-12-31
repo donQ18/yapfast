@@ -1517,7 +1517,7 @@ fn open_or_mute(
     }
 }
 
-/// Everyone in the Discord voice channel, this account first, with a feed
+/// Everyone in the Discord voice channel, those who share first, with a feed
 /// for each camera on: this account's `own`, and the others' from
 /// `cameras`, which keeps one for each who films.
 #[allow(
@@ -1626,7 +1626,9 @@ fn discord_participants(
             });
         }
     }
-    participants.sort_by_key(|person| std::cmp::Reverse(person.local));
+    // They come so already, but for this account's own stream, which is live
+    // here before Discord says so.
+    participants.sort_by_key(|person| std::cmp::Reverse(person.streaming));
     participants
 }
 

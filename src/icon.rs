@@ -432,8 +432,9 @@ pub fn set_on(window: windows_sys::Win32::Foundation::HWND, artwork: Artwork, un
         UI::{
             Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass},
             WindowsAndMessaging::{
-                GetPropW, GetSystemMetrics, ICON_BIG, ICON_SMALL, RemovePropW, SM_CXICON,
-                SM_CXSMICON, SendMessageW, SetPropW, WM_DESTROY, WM_NCDESTROY, WM_SETICON,
+                GWL_STYLE, GetPropW, GetSystemMetrics, GetWindowLongW, ICON_BIG, ICON_SMALL,
+                RemovePropW, SM_CXICON, SM_CXSMICON, SendMessageW, SetPropW, WM_DESTROY,
+                WM_NCCALCSIZE, WM_NCDESTROY, WM_SETICON, WS_CAPTION,
             },
         },
     };
@@ -451,6 +452,16 @@ pub fn set_on(window: windows_sys::Win32::Foundation::HWND, artwork: Artwork, un
         // SAFETY: the subclass runs on the window's thread. On destruction
         // its property owns the box installed by set_on.
         unsafe {
+            // winit keeps a maximized window without the desktop's frame to
+            // the monitor's work area, and still does once it's full screen,
+            // which left the taskbar's strip black. Only full screen takes
+            // the caption's style away: all of that window is content.
+            if message == WM_NCCALCSIZE
+                && wparam != 0
+                && GetWindowLongW(window, GWL_STYLE) as u32 & WS_CAPTION == 0
+            {
+                return 0;
+            }
             // The button is new: the window just showed, or Explorer started
             // again. Nothing laid over the last one is on it.
             if message == crate::taskbar_identity::button_created() {

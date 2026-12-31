@@ -111,8 +111,10 @@ The call's views and what they do are in `call/`.
   available cameras, which scroll past two rows of previews. The preview
   worker exits when it finishes or the menu closes. Under them, always in
   view, each setting is one row that names what's chosen (Audio,
-  Resolution, Frame rate), then Higher quality's checkbox and the action
-  button. Click a row to open its choices, or point at Resolution or
+  Resolution, Frame rate), then Higher quality's checkbox. A click on a
+  source shares it at once with those settings, as in Discord's client; a
+  Go Live button stands under them only where nothing could be listed.
+  Click a row to open its choices, or point at Resolution or
   Frame rate. The list opens beside its row with the current choice
   ticked. Like a context submenu, it uses `Place::beside` to fit on the
   right or the left. The menu stays in place and keeps its size.
@@ -146,7 +148,7 @@ The call's views and what they do are in `call/`.
   shrinks below that resolution or a plugin chose a custom frame rate.
   Those values appear as read-only rows. Changes apply to the running
   stream and are remembered for the next share. To share another source,
-  pick it in the share menu and select Switch. Audio changes there apply
+  click it in the share menu. Audio changes there apply
   immediately. If the system dialog is the only source while switching,
   it opens directly. Escape, a second click, another popup or leaving the
   call cancels a pending source listing.

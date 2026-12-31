@@ -13,7 +13,8 @@ pub(super) const GAP: f32 = 12.0;
 
 pub(super) const INSET: f32 = 24.0;
 
-/// Tiles' shape, and the widest a tile of the grid gets.
+/// Tiles' shape, and the widest a tile of the grid gets while nobody shows
+/// a stream or a camera ([`Stage::widest`]).
 pub(super) const ASPECT: f32 = 0.5625;
 
 pub(super) const WIDEST: f32 = 420.0;
@@ -166,6 +167,23 @@ impl<'a> Stage<'a> {
             .collect()
     }
 
+    /// The widest `slots`' tiles get in the grid: streams and cameras fill
+    /// the stage between them, as in Discord's client; avatars alone don't.
+    pub fn widest(&self, slots: &[Slot]) -> f32 {
+        let shows = |slot: &Slot| match *slot {
+            Slot::OwnScreen | Slot::Stream(_) => true,
+            Slot::Person(person) => {
+                let person = &self.participants[person];
+                camera_shown(person, self.disabled) || self.stream_in_tile(person)
+            }
+        };
+        if slots.iter().any(shows) {
+            f32::INFINITY
+        } else {
+            WIDEST
+        }
+    }
+
     /// What a tile is popped out as: someone's tile whose stream is out
     /// keeps them, and goes only with them.
     fn popped_as(&self, slot: Slot) -> Focus {
@@ -280,18 +298,27 @@ impl<'a> Stage<'a> {
 /// Where each tile goes on a stage of `size`, by place, with `focused`
 /// large and the others in rows beneath it, and how tall the tiles are
 /// together. Full screen, or with `hide_members` while a tile is large,
-/// shows the large one alone and sets every other to [`Size::ZERO`].
+/// shows the large one alone and sets every other to [`Size::ZERO`]. The
+/// grid's tiles are at most `widest` wide.
 pub fn tiles(
     count: usize,
     focused: Option<usize>,
     size: Size,
     full: bool,
     hide_members: bool,
+    widest: f32,
 ) -> (Vec<Rectangle>, f32) {
     if count == 0 {
         return (Vec::new(), size.height);
     }
-    let (gap, inset) = if full { (0.0, 0.0) } else { (GAP, INSET) };
+    let (gap, inset) = if full {
+        (0.0, 0.0)
+    } else if widest > WIDEST {
+        // What people watch has the stage to itself, up to its edge.
+        (GAP, GAP)
+    } else {
+        (GAP, INSET)
+    };
     let (width, height) = (size.width, size.height);
     let span = width - 2.0 * inset;
     let focusing = focused.is_some_and(|focused| focused < count);
@@ -303,7 +330,7 @@ pub fn tiles(
     let fitted = |columns: usize| {
         let rows = count.div_ceil(columns) as f32;
         let columns = columns as f32;
-        WIDEST
+        widest
             .min((span - (columns - 1.0) * gap) / columns)
             .min((height - 2.0 * inset - (rows - 1.0) * gap) / rows / ASPECT)
     };
@@ -373,7 +400,7 @@ pub fn tiles(
     } else if fit_all.is_some() {
         fitted(columns)
     } else {
-        WIDEST.min((span - (columns as f32 - 1.0) * gap) / columns as f32)
+        widest.min((span - (columns as f32 - 1.0) * gap) / columns as f32)
     };
     let tile_height = tile_width * ASPECT;
     let placed = if focusing { others } else { count };
@@ -457,15 +484,15 @@ pub(super) fn self_preview(focused: Rectangle, local: Rectangle) -> Option<Recta
 #[test]
 fn hidden_local_camera_fits_inside_the_focused_tile() {
     let stage = Size::new(1000.0, 600.0);
-    let (hidden, _) = tiles(2, Some(1), stage, false, true);
+    let (hidden, _) = tiles(2, Some(1), stage, false, true, WIDEST);
     let preview = self_preview(hidden[1], hidden[0]).unwrap();
     assert!(preview.x > hidden[1].x);
     assert!(preview.x + preview.width < hidden[1].x + hidden[1].width);
     assert!(preview.y + preview.height < hidden[1].y + hidden[1].height);
     assert!(shown_at(preview, 0.0, stage.height, 1.0).is_some());
-    let (visible, _) = tiles(2, Some(1), stage, false, false);
+    let (visible, _) = tiles(2, Some(1), stage, false, false, WIDEST);
     assert!(self_preview(visible[1], visible[0]).is_none());
-    let (full, _) = tiles(2, Some(1), stage, true, false);
+    let (full, _) = tiles(2, Some(1), stage, true, false, WIDEST);
     assert!(self_preview(full[1], full[0]).is_some());
     assert!(self_preview(full[1], full[1]).is_none());
 }
@@ -521,22 +548,53 @@ mod tests {
     #[test]
     fn two_tiles_sit_side_by_side_and_one_large_puts_the_other_under_it() {
         let stage = Size::new(1500.0, 800.0);
-        let (grid, _) = tiles(2, None, stage, false, false);
+        let (grid, _) = tiles(2, None, stage, false, false, WIDEST);
         assert_eq!(grid[0].y, grid[1].y);
         assert!(grid[0].x + grid[0].width <= grid[1].x);
-        let (focused, _) = tiles(2, Some(1), stage, false, false);
+        let (focused, _) = tiles(2, Some(1), stage, false, false, WIDEST);
         assert!(focused[1].width > focused[0].width);
         assert!(focused[0].y > focused[1].y + focused[1].height);
-        let (full, _) = tiles(2, Some(1), stage, true, false);
+        let (full, _) = tiles(2, Some(1), stage, true, false, WIDEST);
         assert_eq!(full[1], Rectangle::new(Point::ORIGIN, stage));
         assert_eq!(shown_at(full[0], 0.0, stage.height, 1.0), None, "alone");
     }
 
     #[test]
+    fn two_streams_fill_the_stage_half_each() {
+        let people = [
+            person("me", true, true, false),
+            person("ana", false, true, false),
+            person("bo", false, false, false),
+        ];
+        let stage = Stage {
+            participants: &people,
+            sharing: true,
+            hide_own_camera: false,
+            hide_non_video: true,
+            disabled: None,
+            out: &[],
+        };
+        let slots = stage.slots();
+        assert_eq!(slots, [Slot::OwnScreen, Slot::Person(1)]);
+        let size = Size::new(1457.0, 754.0);
+        let widest = stage.widest(&slots);
+        let (grid, content) = tiles(slots.len(), None, size, false, false, widest);
+        assert_eq!(grid[0].y, grid[1].y, "side by side");
+        assert!(grid[0].width > 700.0 && grid[1].width > 700.0, "{grid:?}");
+        assert!(grid[1].x + grid[1].width <= size.width);
+        assert_eq!(content, size.height, "nothing to scroll");
+        // Side by side only where that's larger.
+        let (tall, _) = tiles(2, None, Size::new(700.0, 900.0), false, false, widest);
+        assert_eq!(tall[0].x, tall[1].x, "one over the other");
+        // Avatars alone keep their size.
+        assert_eq!(stage.widest(&[Slot::Person(2)]), WIDEST);
+    }
+
+    #[test]
     fn hiding_members_collapses_the_strip_and_expands_the_focused_tile() {
         let stage = Size::new(1500.0, 800.0);
-        let (shown, _) = tiles(3, Some(0), stage, false, false);
-        let (hidden, content) = tiles(3, Some(0), stage, false, true);
+        let (shown, _) = tiles(3, Some(0), stage, false, false, WIDEST);
+        let (hidden, content) = tiles(3, Some(0), stage, false, true, WIDEST);
         assert!(hidden[0].height > shown[0].height);
         assert!(hidden[0].width > shown[0].width);
         assert_eq!(hidden[0].height, stage.height - 2.0 * INSET);
@@ -548,8 +606,8 @@ mod tests {
         assert_eq!(content, stage.height);
         // Without a focused tile, hiding members leaves the grid alone.
         assert_eq!(
-            tiles(3, None, stage, false, true),
-            tiles(3, None, stage, false, false)
+            tiles(3, None, stage, false, true, WIDEST),
+            tiles(3, None, stage, false, false, WIDEST)
         );
     }
 
@@ -564,7 +622,7 @@ mod tests {
             Size::new(524.0, 452.0),
         ] {
             for count in [2, 4, 6, 9] {
-                let (grid, content) = tiles(count, None, stage, false, false);
+                let (grid, content) = tiles(count, None, stage, false, false, WIDEST);
                 assert!(content <= stage.height + 0.5, "{count} in {stage:?} scroll");
                 for tile in &grid {
                     assert!(
@@ -580,7 +638,7 @@ mod tests {
     #[test]
     fn many_tiles_scroll_and_only_those_in_sight_are_made() {
         let stage = Size::new(900.0, 500.0);
-        let (grid, content) = tiles(60, None, stage, false, false);
+        let (grid, content) = tiles(60, None, stage, false, false, WIDEST);
         assert!(content > stage.height, "taller than the stage");
         let last = *grid.last().unwrap();
         assert_eq!(shown_at(last, 0.0, stage.height, 1.0), None, "below");

@@ -27,7 +27,6 @@ use crate::call::{Event, Popup};
 use crate::{
     app::{App, Message, NOBODY},
     controls::{self, Check, Item, Light, heading},
-    fonts::BOLD,
     menus::{PAD, SUB_WIDTH},
     pictures::Icon,
 };
@@ -53,7 +52,7 @@ const ROW_GAP: f32 = 2.0;
 /// Higher quality's row, with its second line.
 const TOGGLE: f32 = 44.0;
 /// The settings' rows among the menu's parts: the sources, the line, the
-/// rows, the button.
+/// rows.
 const SETTINGS: usize = 2;
 
 /// A setting of the stream whose row opens its choices beside it.
@@ -351,6 +350,7 @@ pub enum ShareEvent {
     Listed(u64, Arc<Listing>),
     /// A picture from this listing, keyed by source kind and id.
     Picture(u64, Source, SourcePreview),
+    /// Shares the source at this index at once, as Discord's client does.
     Pick(usize),
     /// A setting's choices open beside its row, or close.
     Side(Option<Setting>),
@@ -428,8 +428,9 @@ fn glance(
                         source_height,
                         width,
                         height,
-                        rgba,
+                        mut rgba,
                     } => {
+                        crate::paint::to_native(&mut rgba);
                         let preview = SourcePreview {
                             handle: Handle::from_rgba(width, height, rgba),
                             width: source_width,
@@ -630,7 +631,7 @@ pub(in crate::call) fn share_event(app: &mut App, event: ShareEvent) -> Task<Mes
         ShareEvent::Pick(pick) => {
             if let Some(share) = &mut app.call.share {
                 share.pick = Some(pick);
-                share.side = None;
+                return share_event(app, ShareEvent::Go);
             }
         }
         ShareEvent::Side(side) => {
@@ -701,8 +702,9 @@ pub(in crate::call) fn share_event(app: &mut App, event: ShareEvent) -> Task<Mes
     Task::none()
 }
 
-/// The share menu: the sources, which scroll, over the settings' rows and
-/// the Go Live or Switch button, which stay in view.
+/// The share menu: the sources, which scroll, over the settings' rows,
+/// which stay in view. A click on a source shares it, with the settings as
+/// they are; a button does only where nothing could be listed.
 pub(super) fn share_menu<'a>(
     ctx: crate::ctx::Ctx<'a>,
     share: &'a Share,
@@ -710,13 +712,6 @@ pub(super) fn share_menu<'a>(
 ) -> Element<'a, Message> {
     let theme = ctx.look.theme;
     let pick = |index: usize| Message::Call(Event::Share(ShareEvent::Pick(index)));
-    let checked = |index: usize| {
-        if share.pick == Some(index) {
-            Check::Current
-        } else {
-            Check::None
-        }
-    };
     let mut choices = column![].spacing(2);
     let card_width = (width - 16.0) / 2.0;
     for (label, sources, first) in [
@@ -737,7 +732,6 @@ pub(super) fn share_menu<'a>(
                     title,
                     picture.as_ref().map(|preview| &preview.handle),
                     card_width,
-                    share.pick == Some(at),
                     pick(at),
                 ));
             }
@@ -755,7 +749,7 @@ pub(super) fn share_menu<'a>(
                     tr("Screen or window"),
                     Some(tr("Picked in the system's dialog").into()),
                     None,
-                    checked(dialog_index),
+                    Check::None,
                     Some(pick(dialog_index)),
                 ));
     }
@@ -774,7 +768,7 @@ pub(super) fn share_menu<'a>(
                 title.as_str(),
                 None,
                 None,
-                checked(at),
+                Check::None,
                 Some(pick(at)),
             ));
         }
@@ -836,41 +830,38 @@ pub(super) fn share_menu<'a>(
             .on_enter(event(ShareEvent::Side(None))),
         );
     }
-    let label = if share.switching {
-        tr("Switch")
-    } else {
-        tr("Go Live")
-    };
-    let start: Element<'a, Message> = controls::action(
-        theme,
-        label,
-        controls::Kind::Primary,
-        (!share.switching || share.pick.is_some())
-            .then_some(Message::Call(Event::Share(ShareEvent::Go))),
-    )
-    .icon(
-        ctx.look
-            .icon(Icon::ScreenShare, 18, crate::theme::rgb(theme.on_accent)),
-    )
-    .wide(38.0)
-    .into();
+    let nothing = share.sources.is_empty();
+    let start = nothing.then(|| {
+        let start = controls::action(
+            theme,
+            tr("Go Live"),
+            controls::Kind::Primary,
+            (!share.switching).then_some(Message::Call(Event::Share(ShareEvent::Go))),
+        )
+        .icon(
+            ctx.look
+                .icon(Icon::ScreenShare, 18, crate::theme::rgb(theme.on_accent)),
+        )
+        .wide(38.0);
+        container(start).padding(Padding {
+            top: 10.0,
+            left: 4.0,
+            right: 4.0,
+            bottom: 4.0,
+        })
+    });
     // The tallest the sources get: from the window's top margin to the
     // control, less the room of what's under them.
     let spot = ctx.call.spot.get();
-    let under = share.settings_height() + 52.0;
+    let under = share.settings_height() + if nothing { 52.0 } else { 0.0 };
     let tallest = (spot.y - 6.0 - 8.0 - 12.0 - under).clamp(80.0, SOURCES_TALLEST);
     // The settings' rows are the part at [`SETTINGS`].
     column![
         container(scroll_view(choices).height(Length::Shrink)).max_height(tallest),
         controls::menu_separator(theme),
         settings,
-        container(start).padding(Padding {
-            top: 10.0,
-            left: 4.0,
-            right: 4.0,
-            bottom: 4.0,
-        }),
     ]
+    .push(start)
     .padding(6)
     .into()
 }
@@ -975,7 +966,6 @@ pub(super) fn screen_card<'a>(
     title: &'a str,
     picture: Option<&Handle>,
     width: f32,
-    checked: bool,
     press: Message,
 ) -> Element<'a, Message> {
     let theme = ctx.look.theme;
@@ -991,10 +981,7 @@ pub(super) fn screen_card<'a>(
             .center(Length::Fill)
             .into(),
     };
-    let (sunken, edge) = (
-        theme.sunken,
-        if checked { theme.accent } else { theme.line },
-    );
+    let (sunken, edge) = (theme.sunken, theme.line);
     let frame = container(shown)
         .width(inner)
         .height(height)
@@ -1003,23 +990,19 @@ pub(super) fn screen_card<'a>(
             background: Some(sunken.into()),
             border: Border {
                 color: edge,
-                width: if checked { 2.0 } else { 1.0 },
+                width: 1.0,
                 radius: 4.0.into(),
             },
             ..Default::default()
         });
-    let (ink, lit_ink) = if checked {
-        (theme.text, theme.text)
-    } else {
-        (theme.secondary, theme.text)
-    };
+    let (ink, lit_ink) = (theme.secondary, theme.text);
     let active = theme.active;
     button(
         column![
             frame,
             text(title)
                 .size(13)
-                .font(if checked { BOLD } else { crate::fonts::REGULAR })
+                .font(crate::fonts::REGULAR)
                 .wrapping(text::Wrapping::None)
                 .width(Length::Fill)
                 .align_x(Alignment::Center),

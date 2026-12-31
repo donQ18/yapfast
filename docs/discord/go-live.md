@@ -38,13 +38,12 @@ shows in a corner, as Discord's picture in picture does
 The window looks for a watched stream's pictures only while its tile is in
 sight on the stage, or it's the corner's: one scrolled away, hidden under
 Hide Members, beside another tile full screen, or off screen gets no
-pictures made. After five seconds of that its worker stops decoding as
-well, and when the stream shows again it asks for a keyframe (`REST_AFTER`
-in `stream_worker`) and decodes from it. Discord's client receives a
+pictures made. Its worker goes on decoding, so the stream shows at once when
+it's back in sight, without waiting for a keyframe, and its last picture is
+kept until then. Discord's client receives a
 watched stream's video while its window shows, wherever its tile is, and
 stops all video after the window has been hidden for 30 seconds
-(`WindowVisibilityVideoManager`); Yapfast saves the decoding sooner, at
-the cost of a keyframe when a stream comes back into sight.
+(`WindowVisibilityVideoManager`).
 
 STREAM_CREATE and STREAM_UPDATE name a stream's
 viewers in `viewer_ids`; Yapfast keeps them for the stream it shares and those
@@ -201,8 +200,8 @@ for each, beside the chosen audio devices (`devices.json`), and starts at
 1080p30 with both off.
 The menu lists every screen, window and camera, and is never taller than
 the window: where they don't all fit, as with many windows open or the window
-short or zoomed, they scroll above the settings and Go Live, which stay in
-view. Each setting is one row naming what's chosen, whose choices open beside
+short or zoomed, they scroll above the settings, which stay in view. A click
+on one shares it. Each setting is one row naming what's chosen, whose choices open beside
 it: Audio, then Resolution and Frame rate in the order of the settings menu of
 Discord's Go Live dialog (`id:"resolution"`, `id:"frame-rate"`).
 Larger screens, and those of another shape, are scaled down to fit. Yapfast

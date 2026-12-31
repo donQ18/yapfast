@@ -2432,10 +2432,11 @@ impl Tracker {
             }
         }
         for members in voice.values_mut() {
+            // Those who share their screen first, as in Discord's client.
             members.sort_by(|a, b| {
-                a.name
-                    .to_lowercase()
-                    .cmp(&b.name.to_lowercase())
+                b.streaming
+                    .cmp(&a.streaming)
+                    .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
                     .then_with(|| a.user_id.cmp(&b.user_id))
             });
         }

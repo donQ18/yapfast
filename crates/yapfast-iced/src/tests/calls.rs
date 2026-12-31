@@ -361,7 +361,7 @@ fn the_share_menu_waits_for_its_own_listing_and_a_cancel_drops_it() {
 }
 
 #[test]
-fn the_share_menu_fits_a_short_window_and_keeps_its_button() {
+fn the_share_menu_fits_a_short_window_and_a_click_shares() {
     use crate::call::{Listing, ShareEvent};
     let (mut app, _folder, _) = in_call();
     app.shell.frame = Size::new(800.0, 560.0);
@@ -400,23 +400,13 @@ fn the_share_menu_fits_a_short_window_and_keeps_its_button() {
         )),
     );
     assert_eq!(app.call.popup, Some(Popup::Share));
-    let mut go = None;
     interact(&mut app, |ui| {
-        let at = last(ui, "Go Live");
-        go = Some(at);
-        assert!(at.y < 560.0 - 8.0, "Go Live is in view, at {at:?}");
-        // The settings' rows stay in view with it, over the sources,
-        // which scroll.
-        assert!(last(ui, "Audio").y < at.y && last(ui, "Higher quality").y < at.y);
-        let screen = ui.find("Entire screen").expect("the screen");
-        ui.point_at(screen.visible_bounds().expect("in view").center());
-        ui.simulate(crate::widgets::swipe(-120.0));
-        ui.click("Window 1").expect("a window to pick");
+        // The settings' rows stay in view under the sources, which scroll.
+        let at = last(ui, "Higher quality");
+        assert!(at.y < 560.0 - 8.0, "the settings are in view, at {at:?}");
+        assert!(last(ui, "Audio").y < at.y);
     });
-    assert_eq!(
-        app.call.share.as_ref().and_then(|share| share.pick),
-        Some(2)
-    );
+    assert!(!super::present(&app, "Go Live"), "a source is the button");
 
     // Window 1 and the screen have the same numeric ID. A picture is applied
     // only to its source kind and only to the listing that requested it.
@@ -437,6 +427,27 @@ fn the_share_menu_fits_a_short_window_and_keeps_its_button() {
         assert!(share.screens[0].1.is_none());
         assert_eq!(share.windows[1].1.is_some(), preview_count == count);
     }
+    interact(&mut app, |ui| {
+        let screen = ui.find("Entire screen").expect("the screen");
+        ui.point_at(screen.visible_bounds().expect("in view").center());
+        ui.simulate(crate::widgets::swipe(-120.0));
+        ui.click("Window 1").expect("a window to share");
+    });
+    assert!(app.call.share.is_none(), "it goes live with the click");
+    assert_eq!(app.call.popup, None);
+}
+
+/// Where nothing could be listed, a button still shares, as the system may
+/// offer something of its own.
+#[test]
+fn the_share_menu_has_a_button_only_with_nothing_to_click() {
+    let size = Size::new(1200.0, 720.0);
+    let (mut app, _folder) = share_menu(size, Point::new(300.0, 640.0), vec![], false);
+    interact(&mut app, |ui| {
+        ui.click("Go Live").expect("the button");
+    });
+    assert!(app.call.share.is_none());
+    assert_eq!(app.call.popup, None);
 }
 
 /// The share menu open over a window `size` large from the share button
@@ -557,7 +568,6 @@ fn the_share_menus_settings_are_rows_that_open_their_choices_beside_them() {
         "Frame rate",
         "30 fps",
         "Higher quality",
-        "Go Live",
     ] {
         assert!(shows(&app, shown), "{shown}");
     }
@@ -575,7 +585,6 @@ fn the_share_menus_settings_are_rows_that_open_their_choices_beside_them() {
         "Resolution",
         "Frame rate",
         "Higher quality",
-        "Go Live",
     ];
     let closed = places(&app, &parts);
     let right = spot.x - 6.0 + 496.0;
@@ -631,19 +640,13 @@ fn the_share_menus_settings_are_rows_that_open_their_choices_beside_them() {
     assert_eq!(side(&app), Some(Setting::Audio));
     assert!(shows(&app, "No audio") && shows(&app, "Excludes Yapfast's own audio"));
     assert!(!super::present(&app, "Changes apply immediately"));
-    // The pointer on a row without choices closes them, as picking what
-    // to share does.
+    // The pointer on a row without choices closes them.
     point_at(&mut app, "Higher quality");
     assert_eq!(side(&app), None);
     let _ = crate::call::update(
         &mut app,
         Event::Share(ShareEvent::Side(Some(Setting::Audio))),
     );
-    interact(&mut app, |ui| {
-        ui.click("Window 1").expect("a window to share");
-    });
-    let share = app.call.share.as_ref().expect("the menu stays");
-    assert_eq!((share.pick, share.side), (Some(2), None));
     // Escape closes the choices, then the menu.
     let _ = crate::call::update(
         &mut app,
@@ -722,7 +725,7 @@ fn the_share_menus_audio_is_an_application_picked_beside_its_row() {
     assert!((named[0].y - named[1].y).abs() < 3.0, "its row names it");
     // More windows than fit: the list scrolls inside the window, and the
     // menu stays where it was.
-    let parts = ["Entire screen", "Audio", "Go Live"];
+    let parts = ["Entire screen", "Audio"];
     open_share_menu(&mut app, size, spot, sources(40), true);
     let closed = places(&app, &parts);
     let _ = crate::call::update(
@@ -2061,7 +2064,7 @@ fn stream_audio_can_change_while_sharing_without_picking_a_new_source() {
     assert_eq!(app.call.share.as_ref().and_then(|share| share.pick), None);
     // A live stream keeps its quality: only the audio has a row, whose
     // choices say they apply at once.
-    assert!(shows(&app, "Audio") && shows(&app, "Switch"));
+    assert!(shows(&app, "Audio") && !super::present(&app, "Switch"));
     for hidden in ["Resolution", "Frame rate", "Higher quality"] {
         assert!(!super::present(&app, hidden), "{hidden}");
     }

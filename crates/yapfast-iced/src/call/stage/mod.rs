@@ -159,6 +159,7 @@ fn stage_in(app: &App, size: Size) -> (Vec<Slot>, Option<usize>, Vec<Rectangle>,
         size,
         full,
         !full && crate::call::members_hidden(app),
+        stage.widest(&slots),
     );
     if let Some(focused) = focused {
         for (place, slot) in slots.iter().enumerate() {
@@ -232,7 +233,7 @@ pub fn keep_focus(app: &mut App) {
 /// shared, a message's video. With the call off screen, the corner's
 /// shows there; a tile popped out shows in its window, at its size. A
 /// stream watched that shows nowhere has its frames left untaken, so its
-/// worker makes it no pictures.
+/// worker makes it no pictures, and keeps its last for when it shows again.
 pub fn place_videos(app: &mut App) {
     let shown = stage_shown(app);
     let (slots, focused, tiles, content) = stage(app);
@@ -349,6 +350,8 @@ pub fn place_videos(app: &mut App) {
             sources
                 .mapped
                 .push((stream_key(&watching.user), frames.clone()));
+        } else {
+            sources.hidden.push(stream_key(&watching.user));
         }
     }
     if let Some(sharing) = &voice.sharing {
