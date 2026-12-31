@@ -204,6 +204,8 @@ catalog! {
         "ptt";
     UnmuteOnJoin in Input: later("Turn on your microphone when you join a call"),
         later("Off, you join muted and unmute when you're ready."), "", "mute";
+    AskVoiceSwitch in Input: later("Ask before switching voice channels"),
+        later("Off, you move to the other channel as soon as you click it."), "", "confirm change room";
     NoiseSuppression in Processing: later("Noise suppression"),
         later("Takes background noise out of your microphone."),
         if Suppressor::choices().len() == 4 {
@@ -806,6 +808,7 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
             call(Voice::TalkDelay(DEFAULT_RELEASE_DELAY, true))
         }
         Key::UnmuteOnJoin if !on(layout.unmute_on_join) => call(Voice::UnmuteOnJoin(true)),
+        Key::AskVoiceSwitch if !on(layout.ask_voice_switch) => call(Voice::AskVoiceSwitch(true)),
         Key::NoiseSuppression
             if voice.noise_suppression.effective() != Suppressor::default().effective() =>
         {

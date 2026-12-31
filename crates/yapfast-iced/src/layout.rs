@@ -154,6 +154,8 @@ pub struct Layout {
     /// How calls are joined: unmuted unless turned off, and deafened.
     pub unmute_on_join: Option<bool>,
     pub deafen_on_join: bool,
+    /// Changing voice channels asks first; on unless turned off.
+    pub ask_voice_switch: Option<bool>,
     /// The dock lists who else is in the call under its status; off
     /// unless turned on, as Discord's "Show Voice Users".
     pub dock_people: bool,

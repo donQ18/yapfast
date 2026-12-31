@@ -8,7 +8,7 @@ use std::time::Duration;
 use iced::{
     Alignment, Border, Color, Element, Length, Padding,
     advanced::{Shell, renderer},
-    widget::{Space, column, container, opaque, row, text},
+    widget::{Space, button, column, container, opaque, row, text},
     window,
 };
 use yapfast_core::chat::{ChatRoom, VoicePerson};
@@ -343,6 +343,21 @@ fn switch_prompt(app: &App) -> Option<(String, bool)> {
     })
 }
 
+/// Whether the question before switching is only that: turning the camera
+/// on, or joining from no call to watch, always asks.
+fn plain_switch(app: &App) -> bool {
+    let state = app.client.state();
+    state.voice.active() && state.switch_voice.is_some() && state.pending_camera.is_none()
+}
+
+/// Switches at once when this account chose not to be asked.
+pub(crate) fn switch_unasked(app: &mut App) {
+    if !app.layout.ask_voice_switch.unwrap_or(true) && plain_switch(app) {
+        app.client
+            .dispatch(yapfast_core::application::Action::ConfirmVoiceSwitch);
+    }
+}
+
 /// Switching voice channels asks first; Escape cancels and Enter confirms.
 pub fn switch_view(app: &App) -> Option<Element<'_, Message>> {
     let (prompt, joins) = switch_prompt(app)?;
@@ -351,6 +366,19 @@ pub fn switch_view(app: &App) -> Option<Element<'_, Message>> {
     let badge = container(app.look().glyph(Icon::Volume, 20, theme.accent))
         .center(40)
         .style(move |_| rounded(soft, 20));
+    let unasked = plain_switch(app).then(|| {
+        button(
+            row![
+                app.look().checkbox(app.call.switch_unasked, false),
+                text(tr("Don't ask again")).size(14).color(theme.secondary),
+            ]
+            .spacing(10)
+            .align_y(Alignment::Center),
+        )
+        .padding(Padding::ZERO.left(54))
+        .on_press(Message::Call(Event::SwitchUnasked))
+        .style(|_, _| button::Style::default())
+    });
     let body = column![
         row![
             column![badge],
@@ -374,6 +402,9 @@ pub fn switch_view(app: &App) -> Option<Element<'_, Message>> {
             .width(Length::Fill),
         ]
         .spacing(14),
+    ]
+    .extend(unasked.map(Element::from))
+    .push(
         row![
             Space::new().width(Length::Fill),
             Element::from(controls::action(
@@ -394,7 +425,7 @@ pub fn switch_view(app: &App) -> Option<Element<'_, Message>> {
             )),
         ]
         .spacing(8),
-    ]
+    )
     .spacing(18)
     .padding(20);
     let width = 420f32.min(app.window.width - 48.0);

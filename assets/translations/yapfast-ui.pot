@@ -1580,6 +1580,10 @@ msgstr ""
 msgid "As Discord's \"Find or start a conversation\" does."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Ask before switching voice channels"
+msgstr ""
+
 #: crates/yapfast-iced/src/message/mod.rs
 msgid "Ask for a new invite"
 msgstr ""
@@ -3924,7 +3928,7 @@ msgstr ""
 msgid "Do not filter"
 msgstr ""
 
-#: crates/yapfast-iced/src/person_menu.rs
+#: crates/yapfast-iced/src/call/dm.rs crates/yapfast-iced/src/person_menu.rs
 msgid "Don't ask again"
 msgstr ""
 
@@ -7386,6 +7390,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Off, you join muted and unmute when you're ready."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Off, you move to the other channel as soon as you click it."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/streamer.rs

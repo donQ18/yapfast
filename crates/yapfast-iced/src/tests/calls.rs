@@ -120,6 +120,41 @@ fn switching_to_video_says_the_camera_will_come_on() {
     assert!(shows(&app, "Switch voice channel?"));
 }
 
+#[test]
+fn switching_calls_can_stop_asking() {
+    let (mut app, folder, _) = in_call();
+    let switch = |app: &mut App, action: Action| {
+        app.client.dispatch(action);
+        let _ = app.sync();
+        app.client.state().switch_voice.is_some()
+    };
+    let to = || Action::RequestJoinVoice("party-voice".into());
+    let room = |app: &App| app.client.state().voice.room.clone();
+    let before = room(&app);
+    // Ticked and then cancelled, it goes on asking.
+    assert!(switch(&mut app, to()));
+    assert!(shows(&app, "Don't ask again"));
+    let _ = crate::call::update(&mut app, Event::SwitchUnasked);
+    let _ = crate::call::update(&mut app, Event::Switch(false));
+    assert!(switch(&mut app, to()));
+    let _ = crate::call::update(&mut app, Event::SwitchUnasked);
+    let _ = crate::call::update(&mut app, Event::Switch(true));
+    assert_eq!(
+        crate::layout::Layout::read(folder.path()).ask_voice_switch,
+        Some(false)
+    );
+    assert_eq!(room(&app).as_deref(), Some("party-voice"));
+    // From now on a click is enough, but the camera still asks.
+    let back = before.unwrap();
+    assert!(!switch(&mut app, Action::RequestJoinVoice(back.clone())));
+    assert_eq!(room(&app), Some(back));
+    assert!(switch(
+        &mut app,
+        Action::StartVideoCall("party-voice".into())
+    ));
+    assert!(!shows(&app, "Don't ask again"));
+}
+
 /// Discord's client keeps the user's own mute apart from deafening: a
 /// call joined deafened undeafens to the microphone its other preference
 /// asks for, and deafening in a call leaves the mute as it was.

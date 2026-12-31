@@ -174,6 +174,8 @@ pub struct Call {
     /// The stage's size as the window last laid it out, under whatever
     /// banners sit over the call: what the cameras' frames are placed by.
     pub stage_seen: Cell<Option<iced::Size>>,
+    /// "Don't ask again" is ticked in the question before switching.
+    pub(crate) switch_unasked: bool,
     /// The grounds of people's tiles made from their pictures, by address.
     pub(crate) grounds: std::cell::RefCell<std::collections::HashMap<String, iced::Color>>,
     /// The DM call panel height when its resize drag began.
@@ -357,6 +359,8 @@ pub enum Event {
     Start(bool),
     /// Switching calls confirmed, or not.
     Switch(bool),
+    /// Ticks the question's "Don't ask again", which counts once answered.
+    SwitchUnasked,
     /// The corner picture pressed, its grip's or elsewhere; the pointer
     /// moved to here in the window while it's held, and let go.
     Grab,
@@ -765,8 +769,21 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
                 Action::RequestJoinVoice(room)
             }
         }
-        Event::Switch(true) => Action::ConfirmVoiceSwitch,
-        Event::Switch(false) => Action::CancelVoiceSwitch,
+        Event::SwitchUnasked => {
+            app.call.switch_unasked = !app.call.switch_unasked;
+            return Task::none();
+        }
+        Event::Switch(true) => {
+            if std::mem::take(&mut app.call.switch_unasked) {
+                app.layout.ask_voice_switch = Some(false);
+                crate::layout::store(app.client.root(), "ask_voice_switch", false);
+            }
+            Action::ConfirmVoiceSwitch
+        }
+        Event::Switch(false) => {
+            app.call.switch_unasked = false;
+            Action::CancelVoiceSwitch
+        }
         Event::Grab => {
             // Its grip makes it larger or smaller; anywhere else, it moves.
             let at = app.pressed.get();

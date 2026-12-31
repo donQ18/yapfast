@@ -77,6 +77,7 @@ pub enum Event {
     MicTest,
     Volume(bool, u32, bool),
     UnmuteOnJoin(bool),
+    AskVoiceSwitch(bool),
     DockPeople(bool),
     LevelVoice(bool),
     Dereverb(bool),
@@ -263,6 +264,10 @@ impl Settings {
             Event::UnmuteOnJoin(on) => {
                 cx.layout.unmute_on_join = Some(on);
                 crate::layout::store(&root, "unmute_on_join", on);
+            }
+            Event::AskVoiceSwitch(on) => {
+                cx.layout.ask_voice_switch = Some(on);
+                crate::layout::store(&root, "ask_voice_switch", on);
             }
             Event::DockPeople(on) => {
                 cx.layout.dock_people = on;
@@ -557,11 +562,20 @@ impl<'a> Page<'a> {
             card = card.push(self.sensitivity());
         }
         let unmute = self.cx.layout.unmute_on_join.unwrap_or(true);
+        let asks = self.cx.layout.ask_voice_switch.unwrap_or(true);
         card.push(
             self.switch(
                 Key::UnmuteOnJoin,
                 unmute,
                 Some(voice_message(Event::UnmuteOnJoin(!unmute))),
+            )
+            .view(look),
+        )
+        .push(
+            self.switch(
+                Key::AskVoiceSwitch,
+                asks,
+                Some(voice_message(Event::AskVoiceSwitch(!asks))),
             )
             .view(look),
         )
