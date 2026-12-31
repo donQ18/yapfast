@@ -126,6 +126,16 @@ pub fn fitted(source: &[u8], from: (u32, u32), to: (u32, u32), cover: bool) -> V
         let to = ((start + (index + 1) as f32 * step).ceil() as u32).clamp(from + 1, limit);
         (from, to)
     };
+    if sx > 1.0 && sy > 1.0 && width.max(height) <= SHARPEST {
+        return sharp(
+            source,
+            source_width,
+            (crop_x, sx, width),
+            (crop_y, sy, height),
+            source_height,
+            straight,
+        );
+    }
     // Enlarging a premultiplied thumbnail samples at most two source
     // pixels per axis. Repeat a lone sample so every average has four
     // terms. This gives the same rounding without per-channel division.
@@ -194,6 +204,113 @@ pub fn fitted(source: &[u8], from: (u32, u32), to: (u32, u32), cover: bool) -> V
                     .unwrap_or(0) as u8;
             }
             out[at + 3] = ((sum[3] + count / 2) / count) as u8;
+        }
+    }
+    out
+}
+
+/// The largest side, in pixels, [`sharp`] makes: server icons, avatars and
+/// emoji. Averaging whole pixels blurs those most: 128 pixels shrunk to 40
+/// took four or five for each where 3.2 belong to it.
+const SHARPEST: u32 = 160;
+
+/// A picture shrunk with a Lanczos filter, as browsers do, one way and then
+/// the other. `across` and `down` are where the shown part starts, how many
+/// source pixels go to each one made, and how many are made.
+fn sharp(
+    source: &[u8],
+    source_width: u32,
+    across: (f32, f32, u32),
+    down: (f32, f32, u32),
+    source_height: u32,
+    straight: bool,
+) -> Vec<u8> {
+    const LOBES: f32 = 3.0;
+    let filter = |x: f32| {
+        let x = x.abs() * std::f32::consts::PI;
+        if x < 1e-4 {
+            1.0
+        } else if x < LOBES * std::f32::consts::PI {
+            (x.sin() / x) * ((x / LOBES).sin() / (x / LOBES))
+        } else {
+            0.0
+        }
+    };
+    // Which source pixels make each one, and how much of each.
+    let spans = |(start, step, count): (f32, f32, u32), limit: u32| -> Vec<(usize, Vec<f32>)> {
+        (0..count)
+            .map(|index| {
+                let middle = start + (index as f32 + 0.5) * step;
+                let first = (middle - LOBES * step).floor().max(0.0) as u32;
+                let last = ((middle + LOBES * step).ceil() as u32).min(limit);
+                let mut weights: Vec<f32> = (first..last)
+                    .map(|at| filter((at as f32 + 0.5 - middle) / step))
+                    .collect();
+                let sum: f32 = weights.iter().sum();
+                weights.iter_mut().for_each(|weight| *weight /= sum);
+                (first as usize, weights)
+            })
+            .collect()
+    };
+    let columns = spans(across, source_width);
+    let rows = spans(down, source_height);
+    let pixels = source.as_chunks::<4>().0;
+    let top = rows.iter().map(|(first, _)| *first).min().unwrap_or(0);
+    let bottom = rows
+        .iter()
+        .map(|(first, weights)| first + weights.len())
+        .max()
+        .unwrap_or(0);
+    let mut narrow = Vec::with_capacity((bottom - top) * columns.len());
+    for row in pixels
+        .chunks_exact(source_width as usize)
+        .take(bottom)
+        .skip(top)
+    {
+        for (first, weights) in &columns {
+            let mut sum = [0.0f32; 4];
+            for (pixel, weight) in row[*first..].iter().zip(weights) {
+                let alpha = f32::from(pixel[3]);
+                let share = if straight {
+                    weight * alpha / 255.0
+                } else {
+                    *weight
+                };
+                for channel in 0..3 {
+                    sum[channel] += f32::from(pixel[channel]) * share;
+                }
+                sum[3] += alpha * weight;
+            }
+            narrow.push(sum);
+        }
+    }
+    let mut out = Vec::with_capacity(rows.len() * columns.len() * 4);
+    for (first, weights) in &rows {
+        for column in 0..columns.len() {
+            let mut sum = [0.0f32; 4];
+            for (row, weight) in (first - top..).zip(weights) {
+                let pixel = narrow[row * columns.len() + column];
+                for channel in 0..4 {
+                    sum[channel] += pixel[channel] * weight;
+                }
+            }
+            let alpha = sum[3].clamp(0.0, 255.0);
+            // The filter overshoots at hard edges: no colour goes past what
+            // its alpha allows.
+            let colour = |value: f32| {
+                let value = value.clamp(0.0, alpha);
+                if straight && alpha > 0.0 {
+                    value * 255.0 / alpha
+                } else {
+                    value
+                }
+            };
+            out.extend([
+                colour(sum[0]).round() as u8,
+                colour(sum[1]).round() as u8,
+                colour(sum[2]).round() as u8,
+                alpha.round() as u8,
+            ]);
         }
     }
     out
@@ -759,6 +876,43 @@ mod tests {
             for cover in [false, true] {
                 assert_eq!(super::fitted(&pixels, (w, h), (w, h), cover), pixels);
             }
+        }
+    }
+
+    #[test]
+    fn a_shrunk_icon_stays_sharp_and_a_flat_one_flat() {
+        let flat = [40u8, 80, 120, 255].repeat(128 * 128);
+        assert_eq!(
+            fitted(&flat, (128, 128), (40, 40), true),
+            [40u8, 80, 120, 255].repeat(40 * 40)
+        );
+        // A hard edge in the middle takes at most two pixels to turn.
+        let edge: Vec<u8> = (0..128 * 128)
+            .flat_map(|at| {
+                if at % 128 < 64 {
+                    [0, 0, 0, 255]
+                } else {
+                    [255; 4]
+                }
+            })
+            .collect();
+        let out = fitted(&edge, (128, 128), (40, 40), true);
+        let between = (0..40)
+            .filter(|x| (24..232).contains(&out[(20 * 40 + x) * 4]))
+            .count();
+        assert!(between <= 2, "{between} grey pixels");
+        // See-through pixels lend no colour, and none passes its alpha.
+        let hole: Vec<u8> = (0..128 * 128)
+            .flat_map(|at| {
+                if at % 128 < 64 {
+                    [0; 4]
+                } else {
+                    [200, 0, 0, 255]
+                }
+            })
+            .collect();
+        for pixel in fitted(&hole, (128, 128), (40, 40), true).as_chunks::<4>().0 {
+            assert!(crate::renderer::gpu() || pixel[0] <= pixel[3]);
         }
     }
 
