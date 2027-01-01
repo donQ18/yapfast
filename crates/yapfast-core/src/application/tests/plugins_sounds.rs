@@ -38,6 +38,7 @@ fn in_a_call() -> Application {
         soundboard: Some(
             vec![voice::SoundGroup {
                 name: "Sounds".into(),
+                server: None,
                 sounds: vec![
                     voice::SoundChoice {
                         id: "1".into(),

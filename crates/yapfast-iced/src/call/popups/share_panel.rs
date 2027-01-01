@@ -47,7 +47,7 @@ fn send(event: ShareEvent) -> Message {
 }
 
 /// The ground of the tabs and of SD and HD.
-fn well(theme: &Theme) -> Color {
+pub(super) fn well(theme: &Theme) -> Color {
     mix(theme.raised, Color::BLACK, 0.76)
 }
 

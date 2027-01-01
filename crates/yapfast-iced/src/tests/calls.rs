@@ -1239,6 +1239,7 @@ fn the_soundboard_plays_for_the_call_unless_the_speaker_is_clicked() {
         state.voice.soundboard = Some(
             [voice::SoundGroup {
                 name: "Default".into(),
+                server: None,
                 sounds: vec![voice::SoundChoice {
                     id: "1".into(),
                     name: "Quack".into(),
@@ -1281,6 +1282,103 @@ fn the_soundboard_plays_for_the_call_unless_the_speaker_is_clicked() {
         ),
         "{actions:?}"
     );
+}
+
+/// Discord Ceniza's soundboard, as Discord's own: the pointer on a sound
+/// brings up Preview and the star, the search finds one in any group, and a
+/// group folds under its heading.
+#[test]
+fn ash_shows_the_soundboard_as_discords_client_does() {
+    use crate::{app::Message, call::popups::BoardEvent};
+
+    let (mut app, _folder, _) = in_call();
+    app.theme = app.themes.find("ash").expect("the theme");
+    let sound = |id: &str, name: &str, favorite| voice::SoundChoice {
+        id: id.into(),
+        name: name.into(),
+        emoji: "🦆".into(),
+        picture: None,
+        favorite,
+        guild: None,
+    };
+    let group = |name: &str, server: Option<&str>, sounds| voice::SoundGroup {
+        name: name.into(),
+        server: server.map(str::to_owned),
+        sounds,
+    };
+    super::change(&mut app, |state| {
+        state.voice.soundboard = Some(
+            [
+                group("Favorites", None, vec![sound("2", "Horn", true)]),
+                group("Den", Some("7"), vec![sound("9", "Growl", false)]),
+                group(
+                    "Default",
+                    None,
+                    vec![sound("1", "Quack", false), sound("2", "Horn", true)],
+                ),
+            ]
+            .into(),
+        );
+    });
+    let board = |event| Message::Call(Event::Board(event));
+    let clicks = |app: &App, points: &[Point]| -> Vec<Event> {
+        let frame = app.shell.frame;
+        let mut ui = iced_test::Simulator::with_size(iced::Settings::default(), frame, app.view());
+        for point in points {
+            ui.point_at(*point);
+            ui.simulate(iced_test::simulator::click());
+        }
+        ui.into_messages()
+            .filter_map(|message| match message {
+                Message::Call(event) if !matches!(event, Event::Board(_)) => Some(event),
+                _ => None,
+            })
+            .collect()
+    };
+    let _ = app.update(Message::Call(Event::Open(Popup::Soundboard)));
+    for words in ["FAVORITES", "DEN", "DISCORD SOUNDS", "Growl", "Quack"] {
+        assert!(shows(&app, words), "{words}");
+    }
+    let quack = {
+        let frame = app.shell.frame;
+        let mut ui = iced_test::Simulator::with_size(iced::Settings::default(), frame, app.view());
+        ui.find("Quack").expect("the sound").bounds()
+    };
+    // The cell is 40 px high around its name and its emoji, 28 px before
+    // it, with Preview and the star at its sides only under the pointer.
+    let middle = quack.center_x() - 14.0;
+    let sides = [middle - 56.0, middle, middle + 56.0].map(|x| Point::new(x, quack.center_y()));
+    let resting = clicks(&app, &sides[1..2]);
+    assert!(
+        matches!(resting.as_slice(), [Event::Play(id)] if id == "1"),
+        "{resting:?} {quack:?}"
+    );
+    let _ = app.update(board(BoardEvent::Over(2, 0, true)));
+    let over = clicks(&app, &sides);
+    assert!(
+        matches!(
+            over.as_slice(),
+            [Event::Preview(_), Event::Play(_), Event::Favorite(_, true)]
+        ),
+        "{over:?}"
+    );
+    let _ = app.update(board(BoardEvent::Over(2, 0, false)));
+
+    // A favourite is found once, in its own group.
+    let _ = app.update(board(BoardEvent::Search("HOR".into())));
+    assert!(shows(&app, "Horn") && shows(&app, "DISCORD SOUNDS"));
+    assert!(!shows(&app, "FAVORITES") && !shows(&app, "Quack") && !shows(&app, "DEN"));
+    let _ = app.update(board(BoardEvent::Search("zzz".into())));
+    assert!(shows(&app, "No sounds match your search"));
+    let _ = app.update(board(BoardEvent::Search(String::new())));
+
+    let _ = app.update(board(BoardEvent::Fold("7".into())));
+    assert!(shows(&app, "DEN") && !shows(&app, "Growl"));
+    let _ = app.update(Message::Call(Event::Close));
+    let _ = app.update(Message::Call(Event::Open(Popup::Soundboard)));
+    assert!(!shows(&app, "Growl"), "it stays folded");
+    let _ = app.update(board(BoardEvent::Fold("7".into())));
+    assert!(shows(&app, "Growl"));
 }
 
 #[test]

@@ -659,6 +659,10 @@ msgstr "Añadir reacciones"
 msgid "Add someone with their Discord username."
 msgstr "Añade a alguien con su nombre de usuario de Discord."
 
+#: crates/yapfast-iced/src/call/popups/soundboard_panel.rs
+msgid "Add Sound"
+msgstr "Añadir sonido"
+
 #: crates/yapfast-iced/src/forum.rs
 msgid "Add tags"
 msgstr "Añadir etiquetas"
@@ -667,7 +671,7 @@ msgstr "Añadir etiquetas"
 msgid "Add to channel list"
 msgstr "Añadir a la lista de canales"
 
-#: crates/yapfast-iced/src/call/popups/soundboard.rs crates/yapfast-iced/src/message/attachments.rs crates/yapfast-iced/src/picker/gifs.rs crates/yapfast-iced/src/place_menus.rs
+#: crates/yapfast-iced/src/call/popups/soundboard.rs crates/yapfast-iced/src/call/popups/soundboard_panel.rs crates/yapfast-iced/src/message/attachments.rs crates/yapfast-iced/src/picker/gifs.rs crates/yapfast-iced/src/place_menus.rs
 msgid "Add to Favorites"
 msgstr "Añadir a favoritos"
 
@@ -2363,7 +2367,7 @@ msgstr "Quitar filtros ({})"
 msgid "Clear permissions"
 msgstr "Borrar permisos"
 
-#: crates/yapfast-iced/src/search.rs
+#: crates/yapfast-iced/src/call/popups/soundboard_panel.rs crates/yapfast-iced/src/search.rs
 msgid "Clear search"
 msgstr "Borrar búsqueda"
 
@@ -2790,6 +2794,10 @@ msgstr "No se ha podido cambiar el volumen del panel de sonidos: {}"
 #: crates/yapfast-core/src/application.rs
 msgid "Couldn't change your entrance sound: {}"
 msgstr "No se ha podido cambiar tu sonido de entrada: {}"
+
+#: crates/yapfast-core/src/discord_voice.rs
+msgid "Couldn't change your favorite sounds: {}"
+msgstr "No se han podido cambiar tus sonidos favoritos: {}"
 
 #: crates/yapfast-core/src/discord_text/account.rs
 msgid "Couldn't change your interest: {}"
@@ -3643,6 +3651,14 @@ msgstr "Discord no ha enviado los comandos. Inténtalo en un momento."
 msgid "Discord didn't open the DM."
 msgstr "Discord no ha abierto el MD."
 
+#: crates/yapfast-core/src/discord_voice.rs
+msgid "Discord didn't play {}: {}"
+msgstr "Discord no ha reproducido {}: {}"
+
+#: crates/yapfast-core/src/discord_voice.rs
+msgid "Discord didn't ring them: {}"
+msgstr "Discord no los ha llamado: {}"
+
 #: crates/yapfast-core/src/discord_text/server_settings.rs
 msgid "Discord didn't send a code: {}"
 msgstr "Discord no ha enviado el código: {}"
@@ -3846,6 +3862,10 @@ msgstr "Discord dice que no tienes permiso para hacer eso aquí."
 #: crates/yapfast-iced/src/settings/pages/messages.rs
 msgid "Discord shows"
 msgstr "Discord muestra"
+
+#: crates/yapfast-iced/src/call/popups/soundboard.rs crates/yapfast-iced/src/call/popups/soundboard_panel.rs
+msgid "Discord Sounds"
+msgstr "Sonidos de Discord"
 
 #: crates/yapfast-core/src/discord_text/open_channel.rs
 msgid "Discord stopped sending this image. Try again."
@@ -4062,6 +4082,10 @@ msgstr "Fácil de leer (Atkinson)"
 #: crates/yapfast-discord/src/activity.rs
 msgid "Eating"
 msgstr "Comiendo"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Echo cancellation"
+msgstr "Cancelación de eco"
 
 #: crates/yapfast-iced/src/message/hover_bar.rs crates/yapfast-iced/src/server_settings/expressions.rs crates/yapfast-iced/src/server_settings/roles/list.rs crates/yapfast-iced/src/settings/appearance.rs crates/yapfast-iced/src/settings/pages/account.rs crates/yapfast-iced/src/settings/pages/games.rs
 msgid "Edit"
@@ -4451,7 +4475,7 @@ msgstr "Falso"
 msgid "Favorite Game"
 msgstr "Juego favorito"
 
-#: crates/yapfast-iced/src/picker/emoji.rs crates/yapfast-iced/src/picker/gifs.rs crates/yapfast-iced/src/rail.rs crates/yapfast-iced/src/sidebar/rows.rs
+#: crates/yapfast-iced/src/call/popups/soundboard.rs crates/yapfast-iced/src/call/popups/soundboard_panel.rs crates/yapfast-iced/src/picker/emoji.rs crates/yapfast-iced/src/picker/gifs.rs crates/yapfast-iced/src/rail.rs crates/yapfast-iced/src/sidebar/rows.rs
 msgid "Favorites"
 msgstr "Favoritos"
 
@@ -4530,6 +4554,10 @@ msgstr "Busca uno en la tienda, añade uno desde su repositorio de GitHub o haz 
 #: crates/yapfast-iced/src/sidebar/top.rs
 msgid "Find or start a conversation"
 msgstr "Busca o inicia una conversación"
+
+#: crates/yapfast-iced/src/call/popups/soundboard_panel.rs
+msgid "Find the perfect sound"
+msgstr "Encuentra el sonido perfecto"
 
 #: crates/yapfast-iced/src/picker/stickers.rs
 msgid "Find the perfect sticker"
@@ -5672,6 +5700,10 @@ msgid "Keep notifications back"
 msgstr "Retener las notificaciones"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Keeps what your speakers play out of your microphone."
+msgstr "Evita que lo que suena por tus altavoces entre por tu micrófono."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Keeps your mouse pointer out of shared screens and windows. Applies to your next stream."
 msgstr "Tu puntero no sale en las pantallas y ventanas que compartes. Se aplica a tu próxima transmisión."
 
@@ -6027,7 +6059,7 @@ msgstr "Cargando servidores públicos..."
 msgid "Loading server onboarding..."
 msgstr "Cargando la bienvenida del servidor..."
 
-#: crates/yapfast-iced/src/call/popups/soundboard.rs
+#: crates/yapfast-iced/src/call/popups/soundboard.rs crates/yapfast-iced/src/call/popups/soundboard_panel.rs
 msgid "Loading sounds..."
 msgstr "Cargando sonidos..."
 
@@ -7175,6 +7207,10 @@ msgstr "sin espacios disponibles"
 msgid "No Sounds"
 msgstr "Sin sonidos"
 
+#: crates/yapfast-iced/src/call/popups/soundboard_panel.rs
+msgid "No sounds match your search"
+msgstr "Ningún sonido coincide con tu búsqueda"
+
 #: crates/yapfast-iced/src/call/popups/device.rs
 msgid "No speakers found. Connect one, then reopen this menu."
 msgstr "No se han encontrado altavoces. Conecta unos y vuelve a abrir este menú."
@@ -8129,7 +8165,7 @@ msgstr "Vista previa no disponible"
 msgid "Preview voice"
 msgstr "Escuchar la voz"
 
-#: crates/yapfast-iced/src/call/popups/soundboard.rs
+#: crates/yapfast-iced/src/call/popups/soundboard.rs crates/yapfast-iced/src/call/popups/soundboard_panel.rs
 msgid "Preview {}"
 msgstr "Previsualizar {}"
 
@@ -8549,7 +8585,7 @@ msgstr "Eliminar amigo"
 msgid "Remove from channel list"
 msgstr "Quitar de la lista de canales"
 
-#: crates/yapfast-iced/src/call/popups/soundboard.rs crates/yapfast-iced/src/message/attachments.rs crates/yapfast-iced/src/picker/gifs.rs crates/yapfast-iced/src/place_menus.rs
+#: crates/yapfast-iced/src/call/popups/soundboard.rs crates/yapfast-iced/src/call/popups/soundboard_panel.rs crates/yapfast-iced/src/message/attachments.rs crates/yapfast-iced/src/picker/gifs.rs crates/yapfast-iced/src/place_menus.rs
 msgid "Remove from Favorites"
 msgstr "Quitar de favoritos"
 
@@ -9889,7 +9925,7 @@ msgstr "Panel de sonidos desactivado mientras el servidor te silencia"
 msgid "Soundboard disabled when suppressed"
 msgstr "Panel de sonidos desactivado por falta de permisos"
 
-#: crates/yapfast-iced/src/call/popups/device.rs crates/yapfast-iced/src/settings/catalog.rs
+#: crates/yapfast-iced/src/call/popups/device.rs crates/yapfast-iced/src/call/popups/soundboard_panel.rs crates/yapfast-iced/src/settings/catalog.rs
 msgid "Soundboard volume"
 msgstr "Volumen del panel de sonidos"
 
@@ -12452,6 +12488,10 @@ msgstr "Con el menú de un mensaje abierto, 1 a 4 añaden las cuatro reacciones 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "With a notification, until you come back to Yapfast."
 msgstr "Con una notificación, hasta que vuelvas a Yapfast."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "With headphones you can turn it off, which saves a little processing. With speakers, leave it on, or the others hear themselves. A call going on switches straight away."
+msgstr "Con auriculares puedes apagarla y ahorrar un poco de procesador. Con altavoces, déjala encendida, o los demás se oirán a sí mismos. Si estás en una llamada, el cambio se aplica al momento."
 
 #: crates/yapfast-iced/src/active_now.rs
 msgid "with {}"

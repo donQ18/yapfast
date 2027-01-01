@@ -370,7 +370,10 @@ pub struct JoinSound {
 /// Discord's own.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SoundGroup {
+    /// The server's name; "Favorites" and "Default" without one.
     pub name: String,
+    /// The server the sounds are of, by Discord's id.
+    pub server: Option<String>,
     pub sounds: Vec<SoundChoice>,
 }
 

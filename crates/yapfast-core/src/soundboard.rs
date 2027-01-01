@@ -307,6 +307,7 @@ pub fn grouped(
     if !favorite.is_empty() {
         groups.push(SoundGroup {
             name: "Favorites".into(),
+            server: None,
             sounds: favorite,
         });
     }
@@ -316,6 +317,7 @@ pub fn grouped(
         let sounds = choices(&mut servers.get(&server.id)?.iter());
         (!sounds.is_empty()).then(|| SoundGroup {
             name: server.name.clone(),
+            server: Some(server.id.clone()),
             sounds,
         })
     }));
@@ -323,6 +325,7 @@ pub fn grouped(
     if !defaults.is_empty() {
         groups.push(SoundGroup {
             name: "Default".into(),
+            server: None,
             sounds: defaults,
         });
     }

@@ -660,6 +660,10 @@ msgstr ""
 msgid "Add someone with their Discord username."
 msgstr ""
 
+#: crates/yapfast-iced/src/call/popups/soundboard_panel.rs
+msgid "Add Sound"
+msgstr ""
+
 #: crates/yapfast-iced/src/forum.rs
 msgid "Add tags"
 msgstr ""
@@ -668,7 +672,7 @@ msgstr ""
 msgid "Add to channel list"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/soundboard.rs crates/yapfast-iced/src/message/attachments.rs crates/yapfast-iced/src/picker/gifs.rs crates/yapfast-iced/src/place_menus.rs
+#: crates/yapfast-iced/src/call/popups/soundboard.rs crates/yapfast-iced/src/call/popups/soundboard_panel.rs crates/yapfast-iced/src/message/attachments.rs crates/yapfast-iced/src/picker/gifs.rs crates/yapfast-iced/src/place_menus.rs
 msgid "Add to Favorites"
 msgstr ""
 
@@ -2364,7 +2368,7 @@ msgstr ""
 msgid "Clear permissions"
 msgstr ""
 
-#: crates/yapfast-iced/src/search.rs
+#: crates/yapfast-iced/src/call/popups/soundboard_panel.rs crates/yapfast-iced/src/search.rs
 msgid "Clear search"
 msgstr ""
 
@@ -2790,6 +2794,10 @@ msgstr ""
 
 #: crates/yapfast-core/src/application.rs
 msgid "Couldn't change your entrance sound: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_voice.rs
+msgid "Couldn't change your favorite sounds: {}"
 msgstr ""
 
 #: crates/yapfast-core/src/discord_text/account.rs
@@ -3644,6 +3652,14 @@ msgstr ""
 msgid "Discord didn't open the DM."
 msgstr ""
 
+#: crates/yapfast-core/src/discord_voice.rs
+msgid "Discord didn't play {}: {}"
+msgstr ""
+
+#: crates/yapfast-core/src/discord_voice.rs
+msgid "Discord didn't ring them: {}"
+msgstr ""
+
 #: crates/yapfast-core/src/discord_text/server_settings.rs
 msgid "Discord didn't send a code: {}"
 msgstr ""
@@ -3846,6 +3862,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/messages.rs
 msgid "Discord shows"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/popups/soundboard.rs crates/yapfast-iced/src/call/popups/soundboard_panel.rs
+msgid "Discord Sounds"
 msgstr ""
 
 #: crates/yapfast-core/src/discord_text/open_channel.rs
@@ -4062,6 +4082,10 @@ msgstr ""
 
 #: crates/yapfast-discord/src/activity.rs
 msgid "Eating"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Echo cancellation"
 msgstr ""
 
 #: crates/yapfast-iced/src/message/hover_bar.rs crates/yapfast-iced/src/server_settings/expressions.rs crates/yapfast-iced/src/server_settings/roles/list.rs crates/yapfast-iced/src/settings/appearance.rs crates/yapfast-iced/src/settings/pages/account.rs crates/yapfast-iced/src/settings/pages/games.rs
@@ -4452,7 +4476,7 @@ msgstr ""
 msgid "Favorite Game"
 msgstr ""
 
-#: crates/yapfast-iced/src/picker/emoji.rs crates/yapfast-iced/src/picker/gifs.rs crates/yapfast-iced/src/rail.rs crates/yapfast-iced/src/sidebar/rows.rs
+#: crates/yapfast-iced/src/call/popups/soundboard.rs crates/yapfast-iced/src/call/popups/soundboard_panel.rs crates/yapfast-iced/src/picker/emoji.rs crates/yapfast-iced/src/picker/gifs.rs crates/yapfast-iced/src/rail.rs crates/yapfast-iced/src/sidebar/rows.rs
 msgid "Favorites"
 msgstr ""
 
@@ -4530,6 +4554,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/sidebar/top.rs
 msgid "Find or start a conversation"
+msgstr ""
+
+#: crates/yapfast-iced/src/call/popups/soundboard_panel.rs
+msgid "Find the perfect sound"
 msgstr ""
 
 #: crates/yapfast-iced/src/picker/stickers.rs
@@ -5673,6 +5701,10 @@ msgid "Keep notifications back"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Keeps what your speakers play out of your microphone."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Keeps your mouse pointer out of shared screens and windows. Applies to your next stream."
 msgstr ""
 
@@ -6028,7 +6060,7 @@ msgstr ""
 msgid "Loading server onboarding..."
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/soundboard.rs
+#: crates/yapfast-iced/src/call/popups/soundboard.rs crates/yapfast-iced/src/call/popups/soundboard_panel.rs
 msgid "Loading sounds..."
 msgstr ""
 
@@ -7176,6 +7208,10 @@ msgstr ""
 msgid "No Sounds"
 msgstr ""
 
+#: crates/yapfast-iced/src/call/popups/soundboard_panel.rs
+msgid "No sounds match your search"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/popups/device.rs
 msgid "No speakers found. Connect one, then reopen this menu."
 msgstr ""
@@ -8130,7 +8166,7 @@ msgstr ""
 msgid "Preview voice"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/soundboard.rs
+#: crates/yapfast-iced/src/call/popups/soundboard.rs crates/yapfast-iced/src/call/popups/soundboard_panel.rs
 msgid "Preview {}"
 msgstr ""
 
@@ -8550,7 +8586,7 @@ msgstr ""
 msgid "Remove from channel list"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/soundboard.rs crates/yapfast-iced/src/message/attachments.rs crates/yapfast-iced/src/picker/gifs.rs crates/yapfast-iced/src/place_menus.rs
+#: crates/yapfast-iced/src/call/popups/soundboard.rs crates/yapfast-iced/src/call/popups/soundboard_panel.rs crates/yapfast-iced/src/message/attachments.rs crates/yapfast-iced/src/picker/gifs.rs crates/yapfast-iced/src/place_menus.rs
 msgid "Remove from Favorites"
 msgstr ""
 
@@ -9890,7 +9926,7 @@ msgstr ""
 msgid "Soundboard disabled when suppressed"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/popups/device.rs crates/yapfast-iced/src/settings/catalog.rs
+#: crates/yapfast-iced/src/call/popups/device.rs crates/yapfast-iced/src/call/popups/soundboard_panel.rs crates/yapfast-iced/src/settings/catalog.rs
 msgid "Soundboard volume"
 msgstr ""
 
@@ -12452,6 +12488,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "With a notification, until you come back to Yapfast."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "With headphones you can turn it off, which saves a little processing. With speakers, leave it on, or the others hear themselves. A call going on switches straight away."
 msgstr ""
 
 #: crates/yapfast-iced/src/active_now.rs

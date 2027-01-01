@@ -144,6 +144,8 @@ pub struct Call {
     pub listing: bool,
     /// The soundboard slider's position while it is being adjusted.
     pub soundboard_volume: Option<u32>,
+    /// The soundboard as Discord's client shows it.
+    pub board: popups::Board,
     /// The DM call whose region picker is open.
     pub region_picker: Option<String>,
     /// The share menu's choices, once its sources are listed; while
@@ -297,6 +299,7 @@ pub enum Event {
     Play(String),
     Preview(String),
     Favorite(String, bool),
+    Board(popups::BoardEvent),
     /// Someone's voice or stream volume in their menu, and whether it's the
     /// drag's last.
     Volume(yapfast_core::volume::Kind, u32, bool),
@@ -554,6 +557,7 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
             choose_suppressor(app, suppressor);
             return Task::none();
         }
+        Event::Board(event) => return popups::board(app, event),
         Event::Play(sound) => Action::Voice(Command::Soundboard(sound)),
         Event::Preview(sound) => Action::Voice(Command::PreviewSound(sound)),
         Event::Favorite(sound, on) => Action::Voice(Command::FavoriteSound(sound, on)),

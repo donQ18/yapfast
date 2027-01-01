@@ -1020,7 +1020,7 @@ async fn attempt(
                                 sending_sounds.push(tokio::spawn(async move {
                                     if let Err(error) = discord.send_sound(&channel, &sound).await {
                                         tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "Discord didn't play a soundboard sound");
-                                        let _ = events.send(SoundEvent::Refused(format!("Discord didn't play {}: {error}", sound.name)));
+                                        let _ = events.send(SoundEvent::Refused(crate::i18n::fill(crate::i18n::tr("Discord didn't play {}: {}"), &[&sound.name, &crate::i18n::known(&error.to_string())])));
                                     }
                                 }));
                             }
@@ -1040,7 +1040,7 @@ async fn attempt(
                                 tokio::spawn(async move {
                                     if let Err(error) = discord.set_favorite_sounds(&favorites).await {
                                         tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not change the favourite sounds");
-                                        let _ = events.send(SoundEvent::Refused(format!("Couldn't change your favorite sounds: {error}")));
+                                        let _ = events.send(SoundEvent::Refused(crate::i18n::fill(crate::i18n::tr("Couldn't change your favorite sounds: {}"), &[&crate::i18n::known(&error.to_string())])));
                                     }
                                 });
                             }
@@ -1181,7 +1181,7 @@ async fn attempt(
                         )),
                         Err(error) => {
                             tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not ring the DM call");
-                            Some(format!("Discord didn't ring them: {error}"))
+                            Some(crate::i18n::fill(crate::i18n::tr("Discord didn't ring them: {}"), &[&crate::i18n::known(&error.to_string())]))
                         }
                     };
                     if warning.is_some() && alone(&discord_states.borrow(), &channel, &me) {

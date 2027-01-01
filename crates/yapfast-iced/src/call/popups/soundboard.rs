@@ -62,7 +62,7 @@ pub(crate) fn sound_board<'a>(
     for group in groups {
         rows = rows.push(
             container(
-                text(group.name.to_uppercase())
+                text(group_name(group).to_uppercase())
                     .size(12)
                     .font(BOLD)
                     .color(theme.muted)
@@ -102,6 +102,15 @@ pub(crate) fn sound_board<'a>(
         ..Padding::ZERO
     })
     .into()
+}
+
+/// A group's heading: its server's name, or what the others are.
+fn group_name(group: &voice::SoundGroup) -> &str {
+    match group.server {
+        Some(_) => &group.name,
+        None if group.name == "Favorites" => tr("Favorites"),
+        None => tr("Discord Sounds"),
+    }
 }
 
 /// The emoji and name play the sound. Only the speaker previews it.
@@ -233,6 +242,9 @@ pub(super) fn soundboard<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     } else {
         None
     };
+    if super::share_panel::on(ctx.look.theme) {
+        return super::soundboard_panel::panel(ctx, note);
+    }
     let groups = voice.soundboard.as_deref().unwrap_or(&[]);
     sound_board(ctx, tr("Soundboard"), groups, note, true, |sound| {
         Message::Call(Event::Play(sound.id.clone()))

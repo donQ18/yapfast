@@ -25,6 +25,7 @@ pub mod person;
 pub mod share;
 mod share_panel;
 pub mod soundboard;
+mod soundboard_panel;
 use device::DEVICE_WIDTH;
 pub use device::device_rows;
 #[cfg(test)]
@@ -32,6 +33,7 @@ pub use share::Listing;
 use share::{SHARE_NARROW, SHARE_WIDE, list_sources};
 pub use share::{Share, ShareEvent};
 pub(crate) use soundboard::SOUNDBOARD_WIDTH;
+pub use soundboard_panel::{Board, BoardEvent};
 
 pub(super) fn open_popup(app: &mut App, popup: Popup) -> Task<Message> {
     // A second click closes it, or cancels the share menu's listing.
@@ -53,7 +55,7 @@ pub(super) fn open_popup(app: &mut App, popup: Popup) -> Task<Message> {
         }
         Popup::SoundboardVolume | Popup::MoreOptions => app.call.popup = Some(popup),
         Popup::Soundboard => {
-            let pictures: Vec<String> = app
+            let mut pictures: Vec<String> = app
                 .client
                 .state()
                 .voice
@@ -63,6 +65,7 @@ pub(super) fn open_popup(app: &mut App, popup: Popup) -> Task<Message> {
                 .flat_map(|group| &group.sounds)
                 .filter_map(|sound| sound.picture.clone())
                 .collect();
+            pictures.extend(soundboard_panel::icons(app));
             if !pictures.is_empty() {
                 app.client
                     .dispatch(yapfast_core::application::Action::LoadPictures(pictures));
@@ -98,6 +101,7 @@ pub fn close_popup(app: &mut App) {
     app.call.share_listing = None;
     app.call.listing = false;
     app.call.soundboard_volume = None;
+    app.call.board.close();
     app.call.meter = None;
 }
 
@@ -148,7 +152,11 @@ pub fn call_popup_view<'a>(
         ),
         Popup::Soundboard => (
             crate::call::popups::soundboard::soundboard(ctx),
-            SOUNDBOARD_WIDTH,
+            if share_panel::on(ctx.look.theme) {
+                soundboard_panel::width(ctx)
+            } else {
+                SOUNDBOARD_WIDTH
+            },
         ),
         // Under its signal, or above it without room.
         Popup::Link => {
@@ -184,6 +192,11 @@ pub fn call_popup_view<'a>(
         );
     }
     Some(place.into())
+}
+
+/// Something done on the soundboard's panel.
+pub(super) fn board(app: &mut App, event: BoardEvent) -> Task<Message> {
+    soundboard_panel::update(app, event)
 }
 
 /// A popup's panel, `width` wide.
