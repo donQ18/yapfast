@@ -509,22 +509,21 @@ async fn read_limited(mut response: reqwest::Response, limit: u64) -> Result<Vec
     Ok(bytes)
 }
 
-/// Asks GitHub for the releases, donQ's and the official ones: a request
-/// each, with no account or identifier beyond the program's name and
-/// version. The choice between them is made as they show ([`offered_from`]).
-pub async fn check() -> Result<Vec<Release>, String> {
-    let mut releases = list(OWN).await?;
-    releases.extend(list(OFFICIAL).await?);
-    Ok(releases)
+/// The releases of donQ's version, and the official ones, each as they came:
+/// one that couldn't be asked for doesn't keep the other's from showing.
+pub struct Listed {
+    pub own: Result<Vec<Release>, String>,
+    pub official: Result<Vec<Release>, String>,
 }
 
-/// The releases of donQ's version, or the official ones.
-pub fn offered_from(releases: &[Release], own: bool) -> Vec<Release> {
-    releases
-        .iter()
-        .filter(|release| release.own == own)
-        .cloned()
-        .collect()
+/// Asks GitHub for the releases, donQ's and the official ones: a request
+/// each, with no account or identifier beyond the program's name and
+/// version.
+pub async fn check() -> Listed {
+    Listed {
+        own: list(OWN).await,
+        official: list(OFFICIAL).await,
+    }
 }
 
 async fn list(from: Repository) -> Result<Vec<Release>, String> {
@@ -565,13 +564,13 @@ mod tests {
             "assets": [
               {"name": "a.exe", "browser_download_url": "https://github.com/donQ18/yapfast/releases/download/v1/a.exe"},
               {"name": "b.exe", "browser_download_url": "https://github.com/someone/yapfast/releases/download/v1/b.exe"}]}]"#;
-        let mut found = parse_releases(json, OWN).unwrap();
+        let found = parse_releases(json, OWN).unwrap();
         assert_eq!(found[0].assets.len(), 1, "only from his repository");
         assert!(found[0].page.starts_with(OWN.pages));
-        found.push(release("v0.6.0-nightly.20270105.36"));
+        let official = [release("v0.6.0-nightly.20270105.36")];
         let current = version("0.6.0-nightly.20261230.35.6");
         let offered = |own, nightlies| match decide(
-            &offered_from(&found, own),
+            if own { &found } else { &official },
             &current,
             Channel::Nightly,
             nightlies,

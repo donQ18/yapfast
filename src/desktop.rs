@@ -25,7 +25,7 @@ use crate::{
     icon::Artwork,
     keybinds, paste,
     update::{
-        self, Outcome, Release, Version,
+        self, Listed, Outcome, Release, Version,
         install::{self, Prepared, Progress, Stage},
     },
 };
@@ -44,13 +44,33 @@ pub struct Shell {
     taskbar: Mutex<Option<crate::taskbar::Badge>>,
 }
 
+/// What the last look at one version's releases found: donQ's, or the
+/// official ones.
+#[derive(Default)]
+struct Looked {
+    /// The last successful list of releases, kept across failed checks.
+    found: Option<Vec<Release>>,
+    error: String,
+}
+
+impl Looked {
+    fn checked(&mut self, found: Result<Vec<Release>, String>) {
+        match found {
+            Ok(found) => {
+                self.found = Some(found);
+                self.error.clear();
+            }
+            Err(error) => self.error = error,
+        }
+    }
+}
+
 /// What the last look at the releases found, and an update under way. The
 /// tasks write their results here.
 #[derive(Default)]
 struct Updating {
-    /// The last successful list of releases, kept across failed checks.
-    found: Option<Vec<Release>>,
-    check_error: String,
+    own: Looked,
+    official: Looked,
     checking: bool,
     /// The last look's task and the last update's: dropping one stops it,
     /// and a finished one is replaced by the next.
@@ -63,14 +83,18 @@ struct Updating {
 }
 
 impl Updating {
-    fn checked(&mut self, found: Result<Vec<Release>, String>) {
+    fn checked(&mut self, listed: Listed) {
         self.checking = false;
-        match found {
-            Ok(found) => {
-                self.found = Some(found);
-                self.check_error.clear();
-            }
-            Err(error) => self.check_error = error,
+        self.own.checked(listed.own);
+        self.official.checked(listed.official);
+    }
+
+    /// The version the person follows, whose trouble alone is told.
+    fn followed(&self, choices: &UpdateChoices) -> &Looked {
+        if choices.own {
+            &self.own
+        } else {
+            &self.official
         }
     }
 }
@@ -608,12 +632,13 @@ pub fn release_memory() {
     tracing::info!("memory released");
 }
 
-/// What the releases mean for this build under the layout's choices.
+/// What the releases of the version followed mean for this build under the
+/// layout's choices.
 fn outcome(choices: &UpdateChoices, found: &[Release]) -> Option<Outcome> {
     let build = crate::build_info::current();
     let current = Version::parse(build.version())?;
     Some(update::decide(
-        &update::offered_from(found, choices.own),
+        found,
         &current,
         build.channel(),
         // donQ's are all numbered as the nightly they grow from.
@@ -649,8 +674,10 @@ impl yapfast_iced::Updates for Shell {
         let (shared, tell) = (self.updates.clone(), self.tell.get().cloned());
         updating.look = Some(self.runtime.spawn(async move {
             let found = update::check().await;
-            if let Err(error) = &found {
-                tracing::warn!(%error, "could not look for a newer release");
+            for (error, own) in [(&found.own, true), (&found.official, false)] {
+                if let Err(error) = error {
+                    tracing::warn!(%error, own, "could not look for a newer release");
+                }
             }
             let mut updating = shared
                 .lock()
@@ -672,14 +699,15 @@ impl yapfast_iced::Updates for Shell {
 
     fn shown(&self, choices: &UpdateChoices) -> UpdatesShown {
         let updating = self.lock_updates();
+        let looked = updating.followed(choices);
         let mut shown = UpdatesShown {
             manager: tr(update::source().manager().unwrap_or_default()).to_owned(),
-            error: updating.check_error.clone(),
+            error: looked.error.clone(),
             install_error: updating.install_error.clone(),
             installing: updating.installing.is_some() || updating.prepared.is_some(),
             ..UpdatesShown::default()
         };
-        shown.status = match &updating.found {
+        shown.status = match &looked.found {
             _ if updating.checking => UpdateStatus::Checking,
             None if !shown.error.is_empty() => UpdateStatus::Failed,
             None => UpdateStatus::Idle,
@@ -724,7 +752,7 @@ impl yapfast_iced::Updates for Shell {
 
     fn offered(&self, choices: &UpdateChoices) -> Option<Offered> {
         let updating = self.lock_updates();
-        let found = updating.found.as_ref()?;
+        let found = updating.followed(choices).found.as_ref()?;
         let (release, skipped) = match outcome(choices, found)? {
             Outcome::Available(release) => (release, false),
             Outcome::Skipped(release) => (release, true),
@@ -742,7 +770,7 @@ impl yapfast_iced::Updates for Shell {
         if updating.installing.is_some() || updating.prepared.is_some() {
             return;
         }
-        let Some(found) = &updating.found else {
+        let Some(found) = &updating.followed(choices).found else {
             return;
         };
         let Some(Outcome::Available(release)) = outcome(choices, found) else {
@@ -873,16 +901,43 @@ mod tests {
             notes: String::new(),
             own: false,
         };
-        updating.checked(Ok(vec![release.clone()]));
+        updating.checked(Listed {
+            own: Ok(vec![release.clone()]),
+            official: Ok(Vec::new()),
+        });
         updating.checking = true;
-        updating.checked(Err("offline".into()));
+        updating.checked(Listed {
+            own: Err("offline".into()),
+            official: Err("offline".into()),
+        });
 
         assert!(!updating.checking);
-        assert_eq!(updating.check_error, "offline");
-        assert_eq!(updating.found.as_deref(), Some(&[release][..]));
+        assert_eq!(updating.own.error, "offline");
+        assert_eq!(updating.own.found.as_deref(), Some(&[release][..]));
 
-        updating.checked(Ok(Vec::new()));
-        assert!(updating.check_error.is_empty());
-        assert_eq!(updating.found.as_deref(), Some(&[][..]));
+        updating.checked(Listed {
+            own: Ok(Vec::new()),
+            official: Ok(Vec::new()),
+        });
+        assert!(updating.own.error.is_empty());
+        assert_eq!(updating.own.found.as_deref(), Some(&[][..]));
+    }
+
+    #[test]
+    fn trouble_with_the_official_releases_leaves_donqs_as_they_are() {
+        let mut updating = Updating::default();
+        updating.checked(Listed {
+            own: Ok(Vec::new()),
+            official: Err("rate limited".into()),
+        });
+        let choices = |own| UpdateChoices {
+            own,
+            nightlies: true,
+            skipped: None,
+        };
+        let own = updating.followed(&choices(true));
+        assert!(own.found.is_some() && own.error.is_empty());
+        let official = updating.followed(&choices(false));
+        assert!(official.found.is_none() && !official.error.is_empty());
     }
 }
