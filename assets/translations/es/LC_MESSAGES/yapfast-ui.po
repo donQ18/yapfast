@@ -1520,6 +1520,10 @@ msgid "Applied theme"
 msgstr "Tema aplicado"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Applies from the next start. Windows asks once, now, and doesn't let files be dragged into a program run as administrator: paste them with Ctrl+V or use the + button. Yapfast and its plugins can change anything on the computer, so it's less safe."
+msgstr "Se aplica desde el próximo inicio. Windows pregunta una vez, ahora, y no deja arrastrar archivos desde el Explorador a un programa abierto como administrador: pégalos con Ctrl+V o usa el botón +. Yapfast y sus plugins pueden cambiar cualquier cosa del ordenador, así que es menos seguro."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Applies to this account on this device. Turning it off stops new reports and leaves past activity on Discord."
 msgstr "Se aplica a esta cuenta en este dispositivo. Al desactivarlo no se envía actividad nueva; la anterior se queda en Discord."
 
@@ -5727,6 +5731,10 @@ msgstr "Con los atajos puedes silenciarte, ensordecerte, hablar o usar la acció
 msgid "Keybinds work in any app."
 msgstr "Los atajos funcionan en cualquier aplicación."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Keybinds work over games run as administrator, but files can't be dragged in from Explorer."
+msgstr "Los atajos funcionan sobre juegos abiertos como administrador, pero no podrás arrastrar archivos."
+
 #: crates/yapfast-core/src/call_details.rs
 msgid "Keyframes asked for:"
 msgstr "Fotogramas clave pedidos:"
@@ -6095,7 +6103,7 @@ msgstr "Cargando tu perfil en este servidor..."
 msgid "Loading your profile..."
 msgstr "Cargando tu perfil..."
 
-#: crates/yapfast-iced/src/call/corner.rs crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/discover.rs crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/header_popovers.rs crates/yapfast-iced/src/info_cards.rs crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/playback.rs crates/yapfast-iced/src/profile/editor/card.rs crates/yapfast-iced/src/reactions.rs crates/yapfast-iced/src/server_settings/mod.rs crates/yapfast-iced/src/server_settings/moderation.rs crates/yapfast-iced/src/server_settings/people.rs crates/yapfast-iced/src/server_settings/roles/members.rs crates/yapfast-iced/src/settings/pages/connected_apps.rs crates/yapfast-iced/src/settings/pages/sounds.rs
+#: crates/yapfast-iced/src/call/corner.rs crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/discover.rs crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/header_popovers.rs crates/yapfast-iced/src/info_cards.rs crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/playback.rs crates/yapfast-iced/src/profile/editor/card.rs crates/yapfast-iced/src/reactions.rs crates/yapfast-iced/src/server_settings/mod.rs crates/yapfast-iced/src/server_settings/moderation.rs crates/yapfast-iced/src/server_settings/people.rs crates/yapfast-iced/src/server_settings/roles/members.rs crates/yapfast-iced/src/settings/pages/connected_apps.rs crates/yapfast-iced/src/settings/pages/sounds.rs crates/yapfast-iced/src/stream_card.rs
 msgid "Loading..."
 msgstr "Cargando..."
 
@@ -7146,6 +7154,10 @@ msgstr "No se han encontrado permisos"
 #: crates/yapfast-iced/src/forum.rs
 msgid "No posts match the selected tags."
 msgstr "Ninguna publicación coincide con las etiquetas elegidas."
+
+#: crates/yapfast-iced/src/stream_card.rs
+msgid "No preview yet."
+msgstr "Todavía no hay vista previa."
 
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "No reason provided"
@@ -12269,7 +12281,7 @@ msgstr "Ver"
 msgid "Watch Stream"
 msgstr "Ver transmisión"
 
-#: crates/yapfast-iced/src/call/stage/mod.rs
+#: crates/yapfast-iced/src/call/stage/mod.rs crates/yapfast-iced/src/stream_card.rs
 msgid "Watch stream"
 msgstr "Ver transmisión"
 
@@ -12468,10 +12480,6 @@ msgstr "Ventana"
 #: crates/yapfast-iced/src/call/popups/share.rs
 msgid "WINDOWS"
 msgstr "Ventanas"
-
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Windows asks once, now. Files can't be dragged in from Explorer, and Yapfast and its plugins can change anything on the computer, so it's less safe."
-msgstr "Windows pregunta una vez, ahora. No podrás arrastrar archivos desde el Explorador, y es menos seguro: Yapfast y sus plugins podrán cambiar cualquier cosa del ordenador."
 
 #: crates/yapfast-discord/src/message.rs
 msgid "Winning answer: {}."
@@ -13054,10 +13062,6 @@ msgstr "Tu correo, tu teléfono y la tarjeta de tu cuenta en Ajustes, como «Ocu
 #: crates/yapfast-core/src/chat.rs
 msgid "Your files are too powerful"
 msgstr "Tus archivos son demasiado potentes"
-
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Your keybinds work over games run as administrator. Applies from the next start."
-msgstr "Tus atajos funcionan con juegos abiertos como administrador. Se aplica al volver a abrir Yapfast."
 
 #: crates/yapfast-iced/src/settings/pages/notifications.rs
 msgid "Your Matrix notification rules decide"

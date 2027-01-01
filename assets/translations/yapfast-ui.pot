@@ -1521,6 +1521,10 @@ msgid "Applied theme"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Applies from the next start. Windows asks once, now, and doesn't let files be dragged into a program run as administrator: paste them with Ctrl+V or use the + button. Yapfast and its plugins can change anything on the computer, so it's less safe."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Applies to this account on this device. Turning it off stops new reports and leaves past activity on Discord."
 msgstr ""
 
@@ -5728,6 +5732,10 @@ msgstr ""
 msgid "Keybinds work in any app."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Keybinds work over games run as administrator, but files can't be dragged in from Explorer."
+msgstr ""
+
 #: crates/yapfast-core/src/call_details.rs
 msgid "Keyframes asked for:"
 msgstr ""
@@ -6096,7 +6104,7 @@ msgstr ""
 msgid "Loading your profile..."
 msgstr ""
 
-#: crates/yapfast-iced/src/call/corner.rs crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/discover.rs crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/header_popovers.rs crates/yapfast-iced/src/info_cards.rs crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/playback.rs crates/yapfast-iced/src/profile/editor/card.rs crates/yapfast-iced/src/reactions.rs crates/yapfast-iced/src/server_settings/mod.rs crates/yapfast-iced/src/server_settings/moderation.rs crates/yapfast-iced/src/server_settings/people.rs crates/yapfast-iced/src/server_settings/roles/members.rs crates/yapfast-iced/src/settings/pages/connected_apps.rs crates/yapfast-iced/src/settings/pages/sounds.rs
+#: crates/yapfast-iced/src/call/corner.rs crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/discover.rs crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/header_popovers.rs crates/yapfast-iced/src/info_cards.rs crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/playback.rs crates/yapfast-iced/src/profile/editor/card.rs crates/yapfast-iced/src/reactions.rs crates/yapfast-iced/src/server_settings/mod.rs crates/yapfast-iced/src/server_settings/moderation.rs crates/yapfast-iced/src/server_settings/people.rs crates/yapfast-iced/src/server_settings/roles/members.rs crates/yapfast-iced/src/settings/pages/connected_apps.rs crates/yapfast-iced/src/settings/pages/sounds.rs crates/yapfast-iced/src/stream_card.rs
 msgid "Loading..."
 msgstr ""
 
@@ -7146,6 +7154,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/forum.rs
 msgid "No posts match the selected tags."
+msgstr ""
+
+#: crates/yapfast-iced/src/stream_card.rs
+msgid "No preview yet."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/moderation.rs
@@ -12270,7 +12282,7 @@ msgstr ""
 msgid "Watch Stream"
 msgstr ""
 
-#: crates/yapfast-iced/src/call/stage/mod.rs
+#: crates/yapfast-iced/src/call/stage/mod.rs crates/yapfast-iced/src/stream_card.rs
 msgid "Watch stream"
 msgstr ""
 
@@ -12468,10 +12480,6 @@ msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/share.rs
 msgid "WINDOWS"
-msgstr ""
-
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Windows asks once, now. Files can't be dragged in from Explorer, and Yapfast and its plugins can change anything on the computer, so it's less safe."
 msgstr ""
 
 #: crates/yapfast-discord/src/message.rs
@@ -13054,10 +13062,6 @@ msgstr ""
 
 #: crates/yapfast-core/src/chat.rs
 msgid "Your files are too powerful"
-msgstr ""
-
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Your keybinds work over games run as administrator. Applies from the next start."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/notifications.rs
