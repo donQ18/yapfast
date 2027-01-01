@@ -80,6 +80,7 @@ pub const DEFAULT_SENSITIVITY: f32 = -60.0;
 static SUPPRESSOR: AtomicU8 = AtomicU8::new(0);
 static LIMIT: AtomicU32 = AtomicU32::new(Strength::Medium.limit().to_bits());
 static SENSITIVITY: AtomicU32 = AtomicU32::new(DEFAULT_SENSITIVITY.to_bits());
+static ECHO: AtomicBool = AtomicBool::new(true);
 static DEREVERB: AtomicBool = AtomicBool::new(false);
 static DECLICK: AtomicBool = AtomicBool::new(true);
 static LIFTING: AtomicBool = AtomicBool::new(true);
@@ -126,6 +127,17 @@ pub fn set_sensitivity(decibels: f32) {
 #[cfg(feature = "discord")]
 pub(crate) fn sensitivity() -> f32 {
     f32::from_bits(SENSITIVITY.load(Ordering::Relaxed))
+}
+
+/// Takes what the speakers play out of every call's microphone; a call going
+/// on takes it at its next block.
+pub fn set_echo_cancellation(on: bool) {
+    ECHO.store(on, Ordering::Relaxed);
+}
+
+#[cfg(feature = "discord")]
+pub(crate) fn echo_cancellation() -> bool {
+    ECHO.load(Ordering::Relaxed)
 }
 
 /// Takes a room's late reverb out of every call's microphone, before the

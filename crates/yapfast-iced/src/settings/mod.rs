@@ -1282,6 +1282,7 @@ impl<'a> Page<'a> {
             Key::InputSensitivity
             | Key::NoiseSuppression
             | Key::NoiseStrength
+            | Key::EchoCancellation
             | Key::RoomEcho
             | Key::RawMicrophone
             | Key::StereoMicrophone

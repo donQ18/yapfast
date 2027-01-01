@@ -80,6 +80,7 @@ pub enum Event {
     AskVoiceSwitch(bool),
     DockPeople(bool),
     LevelVoice(bool),
+    EchoCancellation(bool),
     Dereverb(bool),
     WindowsEffects(bool),
     DiscordVoiceQos(bool),
@@ -277,6 +278,11 @@ impl Settings {
                 voice.level_voice = Some(on);
                 yapfast_core::leveling::set_enabled(on);
                 crate::layout::store(&root, "level_voice", on);
+            }
+            Event::EchoCancellation(on) => {
+                voice.echo_cancellation = Some(on);
+                yapfast_core::noise::set_echo_cancellation(on);
+                crate::layout::store(&root, "echo_cancellation", on);
             }
             Event::Dereverb(on) => {
                 voice.reduce_room_echo = on;
@@ -582,8 +588,8 @@ impl<'a> Page<'a> {
         .view(look)
     }
 
-    /// What Yapfast does to the voice before it's sent: noise suppression
-    /// and its strength, evening it out, and the room's echo. All but
+    /// What Yapfast does to the voice before it's sent: echo cancellation,
+    /// noise suppression and its strength, evening it out, and the room's echo. All but
     /// evening out are Discord calls' own, and rest while the microphone
     /// goes out raw.
     fn processing_card(self) -> Option<Element<'a, Message>> {
@@ -603,7 +609,18 @@ impl<'a> Page<'a> {
                 .position(|kind| *kind == voice.noise_strength)
                 .unwrap_or(1);
             let suppresses = voice.noise_suppression != Suppressor::Off;
+            let cancels = voice.echo_cancellation.unwrap_or(true);
             card = card
+                .push(
+                    self.switch(
+                        Key::EchoCancellation,
+                        cancels,
+                        processed.then(|| voice_message(Event::EchoCancellation(!cancels))),
+                    )
+                    .badge(self.discord_only())
+                    .off(rests)
+                    .view(look),
+                )
                 .push(
                     self.row(Key::NoiseSuppression)
                         .badge(self.discord_only())

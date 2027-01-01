@@ -206,6 +206,10 @@ catalog! {
         later("Off, you join muted and unmute when you're ready."), "", "mute";
     AskVoiceSwitch in Input: later("Ask before switching voice channels"),
         later("Off, you move to the other channel as soon as you click it."), "", "confirm change room";
+    EchoCancellation in Processing: later("Echo cancellation"),
+        later("Keeps what your speakers play out of your microphone."),
+        later("With headphones you can turn it off, which saves a little processing. With speakers, leave it on, or the others hear themselves. A call going on switches straight away."),
+        "aec headphones speakers";
     NoiseSuppression in Processing: later("Noise suppression"),
         later("Takes background noise out of your microphone."),
         if Suppressor::choices().len() == 4 {
@@ -828,6 +832,9 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
             call(Voice::Strength(1))
         }
         Key::LevelVoice if !on(voice.level_voice) => call(Voice::LevelVoice(true)),
+        Key::EchoCancellation if !on(voice.echo_cancellation) => {
+            call(Voice::EchoCancellation(true))
+        }
         Key::RoomEcho if voice.reduce_room_echo => call(Voice::Dereverb(false)),
         Key::GpuEncoding => back_on(voice.gpu_encoding, Pref::GpuEncoding),
         Key::GpuDecoding => back_on(voice.gpu_decoding, Pref::GpuDecoding),

@@ -843,6 +843,11 @@ that shifts phase left much of a click between 4 and 10 kHz. Rebuilding the
 click's samples from the speech around them (least-squares AR interpolation)
 did worse: at 48 kHz an order of 32 spans less than a pitch period.
 
+"Echo cancellation" (`echo_cancellation`, on unless turned off) leaves the
+canceller out, and keeps the high-pass filter, for those on headphones: nothing
+the speakers play reaches the microphone. It saves little, about 0.6% of a
+core of the 8% a call took in a test build.
+
 "Take out your room's echo in Discord calls" (`reduce_room_echo`, off unless
 turned on) is for a voice that sounds far away in a bare room: the reverb the
 room puts on it, which echo cancellation doesn't touch, since that only takes

@@ -930,6 +930,9 @@ pub struct Voice {
     pub level_voice: Option<bool>,
     pub noise_suppression: yapfast_core::noise::Suppressor,
     pub noise_strength: yapfast_core::noise::Strength,
+    /// What the speakers play is taken out of the microphone; on unless
+    /// turned off.
+    pub echo_cancellation: Option<bool>,
     pub reduce_room_echo: bool,
     pub windows_microphone_effects: bool,
     /// Stereo, the bitrate, the boost and the raw microphone, under one
@@ -1004,6 +1007,7 @@ impl Voice {
         leveling::set_enabled(self.level_voice.unwrap_or(true));
         noise::set(self.noise_suppression);
         noise::set_strength(self.noise_strength);
+        noise::set_echo_cancellation(self.echo_cancellation.unwrap_or(true));
         noise::set_dereverb(self.reduce_room_echo);
         yapfast_core::set_windows_effects(self.windows_microphone_effects);
         yapfast_core::voice_modules::set(self.voice_modules);

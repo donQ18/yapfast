@@ -754,7 +754,9 @@ pub fn speakers(
 /// speech, WebRTC controls the gain of what's left, and Yapfast levels it and
 /// sets its volume. The gate decides what's sent.
 struct Processing {
+    /// The high-pass filter, and while `cancels`, the echo cancellation.
     echo: AudioProcessingModule,
+    cancels: bool,
     /// Takes out the room's reverb while asked to.
     dereverb: Option<crate::dereverb::Dereverb>,
     denoiser: Denoiser,
@@ -774,14 +776,24 @@ struct Processing {
     sent_by: [usize; PAIR],
 }
 
+/// The microphone's first module: the high-pass filter, with echo
+/// cancellation if it `cancels`.
+fn echo_module(cancels: bool) -> AudioProcessingModule {
+    let mut module = AudioProcessingModule::new(cancels, false, true, false);
+    if cancels {
+        let _ = module.set_stream_delay_ms(ECHO_DELAY_MS);
+    }
+    module
+}
+
 impl Processing {
     /// Takes up `denoiser` if it's the suppressor chosen.
     fn new(denoiser: Option<Denoiser>) -> Self {
-        let mut echo = AudioProcessingModule::new(true, false, true, false);
-        let _ = echo.set_stream_delay_ms(ECHO_DELAY_MS);
+        let cancels = crate::noise::echo_cancellation();
         let chosen = crate::noise::chosen();
         Self {
-            echo,
+            echo: echo_module(cancels),
+            cancels,
             dereverb: None,
             denoiser: denoiser
                 .filter(|denoiser| denoiser.suppressor() == chosen)
@@ -800,14 +812,24 @@ impl Processing {
 
     /// Notes what the speakers played, for echo cancellation.
     fn played(&mut self, frame: &mut [i16]) {
+        if !self.cancels {
+            return;
+        }
         let _ = self
             .echo
             .process_reverse_stream(frame, SAMPLE_RATE as i32, i32::from(CHANNELS));
     }
 
     /// Cancels the echo in 10 ms of mono microphone, in place, as it's
-    /// read, between what the speakers played before and after it.
+    /// read, between what the speakers played before and after it. With
+    /// echo cancellation off, only the rumble goes.
     fn hear(&mut self, block: &mut [i16]) {
+        let cancels = crate::noise::echo_cancellation();
+        if self.cancels != cancels {
+            tracing::info!(cancels, "Discord microphone switches echo cancellation");
+            self.echo = echo_module(cancels);
+            self.cancels = cancels;
+        }
         let _ = self.echo.process_stream(block, SAMPLE_RATE as i32, 1);
     }
 
@@ -1240,6 +1262,7 @@ impl CaptureRequest {
 /// `YAPFAST_NOISE_LIFT=off` leaves a quiet microphone as it is for
 /// DeepFilterNet; a number is the lift in dB it starts from, as one kept from
 /// an earlier call.
+/// `YAPFAST_ECHO=off` leaves echo cancellation out.
 /// `YAPFAST_PUSH_TO_TALK`, a byte for each block, not 0 while the key is
 /// down, puts the microphone in push-to-talk.
 #[test]
@@ -1250,6 +1273,9 @@ fn processes_a_recording() {
     }
     if let Ok(limit) = std::env::var("YAPFAST_NOISE_LIMIT") {
         crate::noise::set_limit(limit.parse().unwrap());
+    }
+    if std::env::var("YAPFAST_ECHO").is_ok_and(|value| value == "off") {
+        crate::noise::set_echo_cancellation(false);
     }
     if std::env::var("YAPFAST_DEREVERB").is_ok_and(|value| value == "on") {
         crate::noise::set_dereverb(true);
@@ -1398,6 +1424,41 @@ fn open_microphone(microphone: Option<&str>, channels: u16) -> Result<LastingInp
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Hissing speakers the microphone hears 60 ms later: what's left of
+    /// them in the last second, in RMS dBFS.
+    fn echo_left(cancels: bool) -> f32 {
+        let mut module = echo_module(cancels);
+        let mut seed = 1u32;
+        let mut heard = std::collections::VecDeque::from(vec![0i16; 6 * BLOCK]);
+        let mut left = Vec::new();
+        for turn in 0..500 {
+            let hiss: Vec<i16> = (0..BLOCK)
+                .map(|_| {
+                    seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                    (seed >> 19) as i16 - 4096
+                })
+                .collect();
+            if cancels {
+                let mut played: Vec<i16> = hiss.iter().flat_map(|&sample| [sample; 2]).collect();
+                let _ = module.process_reverse_stream(&mut played, SAMPLE_RATE as i32, 2);
+            }
+            heard.extend(hiss.iter().map(|sample| sample / 2));
+            let mut block: Vec<i16> = heard.drain(..BLOCK).collect();
+            let _ = module.process_stream(&mut block, SAMPLE_RATE as i32, 1);
+            if turn >= 400 {
+                left.extend(block);
+            }
+        }
+        decibels(&left)
+    }
+
+    #[test]
+    fn echo_cancellation_can_be_left_out() {
+        let (with, without) = (echo_left(true), echo_left(false));
+        assert!(without > -35.0, "the speakers are heard: {without}");
+        assert!(with < without - 20.0, "{with} against {without}");
+    }
 
     #[test]
     fn a_stopped_capture_cannot_resume_the_track() {
