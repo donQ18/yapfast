@@ -848,6 +848,10 @@ canceller out, and keeps the high-pass filter, for those on headphones: nothing
 the speakers play reaches the microphone. It saves little, about 0.6% of a
 core of the 8% a call took in a test build.
 
+A microphone that gives nothing at all for a second, as a headset muted on
+itself does, rests the suppressor until its next sound: DeepFilterNet takes
+longer on digital silence than on a quiet room, whose frames it skips most of.
+
 "Take out your room's echo in Discord calls" (`reduce_room_echo`, off unless
 turned on) is for a voice that sounds far away in a bare room: the reverb the
 room puts on it, which echo cancellation doesn't touch, since that only takes

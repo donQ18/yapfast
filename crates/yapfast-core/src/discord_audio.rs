@@ -603,6 +603,10 @@ const QUEUE: usize = 4;
 const SPEAKER_QUEUE: Duration = Duration::from_millis(60);
 /// Roughly how late the microphone hears what the speakers played.
 const ECHO_DELAY_MS: i32 = 60;
+
+/// How many 10 ms blocks of nothing at all, as from a microphone muted on
+/// itself, rest the suppressor: what was said before is long out of it.
+const STILL: u32 = 100;
 /// Capture works in WebRTC's 10 ms blocks, which are the suppressors'
 /// frames too.
 const BLOCK: usize = SAMPLE_RATE as usize / 100;
@@ -757,6 +761,8 @@ struct Processing {
     /// The high-pass filter, and while `cancels`, the echo cancellation.
     echo: AudioProcessingModule,
     cancels: bool,
+    /// How many blocks in a row the microphone gave nothing at all in.
+    still: u32,
     /// Takes out the room's reverb while asked to.
     dereverb: Option<crate::dereverb::Dereverb>,
     denoiser: Denoiser,
@@ -794,6 +800,7 @@ impl Processing {
         Self {
             echo: echo_module(cancels),
             cancels,
+            still: 0,
             dereverb: None,
             denoiser: denoiser
                 .filter(|denoiser| denoiser.suppressor() == chosen)
@@ -830,7 +837,16 @@ impl Processing {
             self.echo = echo_module(cancels);
             self.cancels = cancels;
         }
+        self.still = if block.iter().all(|sample| *sample == 0) {
+            self.still.saturating_add(1)
+        } else {
+            0
+        };
         let _ = self.echo.process_stream(block, SAMPLE_RATE as i32, 1);
+        if self.still >= STILL {
+            // The canceller leaves a noise of its own on nothing at all.
+            block.fill(0);
+        }
     }
 
     /// Processes two blocks of mono microphone that [`Self::hear`] took, in
@@ -870,7 +886,14 @@ impl Processing {
             Some(false) if self.preview => Sent::Always,
             Some(false) => Sent::Never,
         };
-        let speech = self.denoiser.pair(&mut self.samples, sent, lightly);
+        // Nothing from the device has nothing to take noise out of, and a
+        // network works hardest on it.
+        let speech = if self.still >= STILL + PAIR as u32 {
+            self.samples = [[0.0; BLOCK]; PAIR];
+            [false; PAIR]
+        } else {
+            self.denoiser.pair(&mut self.samples, sent, lightly)
+        };
         self.gate.sensitivity = crate::noise::sensitivity();
         self.sent.clear();
         for (((block, samples), speech), sent_by) in blocks
@@ -1458,6 +1481,29 @@ mod tests {
         let (with, without) = (echo_left(true), echo_left(false));
         assert!(without > -35.0, "the speakers are heard: {without}");
         assert!(with < without - 20.0, "{with} against {without}");
+    }
+
+    /// A second after the microphone gives nothing at all, the suppressor
+    /// rests and nothing is left in the blocks; the first sound wakes it.
+    #[test]
+    fn a_microphone_that_gives_nothing_rests_the_suppressor() {
+        let mut processing = Processing::new(None);
+        let mut take = |sample: i16| {
+            let mut pair = [[0i16; BLOCK]; PAIR];
+            pair[0][0] = sample;
+            for block in &mut pair {
+                processing.hear(block);
+            }
+            let sent = processing.pair(&mut pair, false).len();
+            (processing.still, sent, pair)
+        };
+        for _ in 0..STILL {
+            assert_eq!(take(0).1, 0, "silence isn't sent");
+        }
+        let (still, sent, pair) = take(0);
+        assert!(still >= STILL + PAIR as u32);
+        assert_eq!((sent, pair), (0, [[0; BLOCK]; PAIR]));
+        assert!(take(900).0 < STILL, "a click wakes it");
     }
 
     #[test]
