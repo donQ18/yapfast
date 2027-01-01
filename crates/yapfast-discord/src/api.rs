@@ -2819,6 +2819,18 @@ impl Api {
             .await
     }
 
+    /// The address of the picture Discord keeps of someone's live stream,
+    /// which their client sends every few minutes.
+    pub async fn stream_picture(&self, stream_key: &str) -> Result<String> {
+        let path = format!("/streams/{stream_key}/preview");
+        let answer = self.json(self.request(Method::GET, &path)).await?;
+        answer["url"]
+            .as_str()
+            .filter(|url| !url.is_empty())
+            .map(str::to_owned)
+            .context("the stream has no preview")
+    }
+
     /// Discord's own soundboard sounds, which every account may play.
     pub async fn default_soundboard_sounds(&self) -> Result<Vec<crate::soundboard::Sound>> {
         let sounds = self

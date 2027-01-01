@@ -567,7 +567,10 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
         }
         Event::Person(room, user, at) => {
             app.call.stream_click = None;
-            return crate::call::popups::person::open_voice_menu(app, None, None, room, user, at);
+            let closed = crate::stream_card::close(app);
+            let menu =
+                crate::call::popups::person::open_voice_menu(app, None, None, room, user, at);
+            return Task::batch([closed, menu]);
         }
         Event::TileMenu(room, user, tile, at) => {
             return crate::call::popups::person::open_voice_menu(
@@ -686,9 +689,11 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
                 at,
                 due,
             });
-            return Task::perform(async { tokio::time::sleep(WAIT).await }, move |()| {
+            let closed = crate::stream_card::close(app);
+            let profile = Task::perform(async { tokio::time::sleep(WAIT).await }, move |()| {
                 Message::Call(Event::StreamerProfile(due))
             });
+            return Task::batch([closed, profile]);
         }
         Event::StreamerProfile(due) => {
             if let Some(click) = app.call.stream_click.take_if(|click| click.due == due)
@@ -712,6 +717,7 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
                     app.call.focus = Some(focus);
                 }
             }
+            crate::stream_card::reset(app);
             Action::ShowVoicePerson { room, user }
         }
         Event::Profile(user) => {

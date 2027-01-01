@@ -687,6 +687,58 @@ impl<M: Clone> Hooks<M> for Spot<'_> {
     }
 }
 
+/// Its child, and a message as the pointer comes onto it, with where in the
+/// window the child is, even in a list that scrolls: a card opens beside it
+/// there.
+pub struct Arrives<'a, M> {
+    on: Box<dyn Fn(Rectangle) -> M + 'a>,
+}
+
+impl<'a, M: Clone> Arrives<'a, M> {
+    pub fn new(
+        child: impl Into<Element<'a, M>>,
+        on: impl Fn(Rectangle) -> M + 'a,
+    ) -> Wrap<'a, Self, M> {
+        Wrap::new(child, Self { on: Box::new(on) })
+    }
+}
+
+/// Whether the pointer is on an [`Arrives`].
+#[derive(Default)]
+pub struct Arrived(bool);
+
+impl<M: Clone> Hooks<M> for Arrives<'_, M> {
+    type State = Arrived;
+
+    fn update(
+        &mut self,
+        state: &mut Arrived,
+        event: &iced::Event,
+        at: At,
+        shell: &mut Shell<'_, M>,
+        child: &mut Inner<'_, '_, M>,
+    ) {
+        child.update(shell);
+        let was = state.0;
+        let over = at
+            .cursor
+            .position_over(at.bounds)
+            .filter(|position| at.viewport.contains(*position));
+        match event {
+            // The list may have scrolled: the event's own place is the
+            // window's, the pointer's here the list's.
+            iced::Event::Mouse(mouse::Event::CursorMoved { position }) => {
+                state.0 = over.is_some();
+                if let Some(here) = over.filter(|_| !was) {
+                    shell.publish((self.on)(at.bounds + (*position - here)));
+                }
+            }
+            iced::Event::Mouse(mouse::Event::CursorLeft) => state.0 = false,
+            _ => {}
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Ctrl and the wheel
 

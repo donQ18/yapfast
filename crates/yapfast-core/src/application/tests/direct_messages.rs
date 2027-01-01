@@ -1330,3 +1330,35 @@ fn group_dm_fallback_avatars_are_mapped_and_requested() {
     assert!(asked.iter().any(|url| url == "https://cdn.example/a2.png"));
     assert!(asked.iter().any(|url| url == "https://cdn.example/a3.png"));
 }
+
+#[test]
+fn a_streams_picture_shows_while_its_card_does_and_goes_with_it() {
+    let mut app = discord_dms(vec![]);
+    let room = discord::room_id("1", "2");
+    let stream = (room.clone(), "bob".to_owned());
+    let came = |user: &str| Event::StreamPicture {
+        room: discord::room_id("1", "2"),
+        user: user.into(),
+        picture: None,
+    };
+    assert!(matches!(
+        app.dispatch(Action::StreamPicture(Some(stream.clone()))).as_slice(),
+        [Effect::Backend(Command::Discord(DiscordCommand::StreamPicture { user, .. }))]
+            if user == "bob"
+    ));
+    assert!(
+        app.dispatch(Action::StreamPicture(Some(stream))).is_empty(),
+        "asked for once"
+    );
+    // Another's, asked for before, doesn't take its place.
+    app.apply(came("ann"));
+    assert_eq!(app.state.stream_picture.as_ref().unwrap().picture, None);
+    app.apply(came("bob"));
+    assert_eq!(
+        app.state.stream_picture.as_ref().unwrap().picture,
+        Some(None)
+    );
+    app.dispatch(Action::StreamPicture(None));
+    app.apply(came("bob"));
+    assert_eq!(app.state.stream_picture, None);
+}

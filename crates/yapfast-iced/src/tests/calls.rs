@@ -2259,6 +2259,74 @@ fn a_streamer_click_follows_the_person_even_if_the_sidebar_changes() {
 }
 
 #[test]
+fn resting_on_a_streamers_row_shows_their_card_until_the_pointer_leaves_both() {
+    use crate::{
+        app::Message,
+        stream_card::{Event as Card, row_id},
+    };
+    let (mut app, _folder, room) = in_call();
+    super::change(&mut app, |state| {
+        let lounge = state.rooms.iter_mut().find(|r| r.id == room).unwrap();
+        let mut bob = voice_person("bob", "Bob Listed");
+        bob.streaming = true;
+        let mut cat = voice_person("cat", "Cat Listed");
+        cat.streaming = true;
+        let ann = voice_person("ann", "Ann Listed");
+        std::sync::Arc::make_mut(lounge).people = vec![bob, ann, cat];
+    });
+    let onto = |app: &mut App, name: &str| {
+        interact(app, |ui| {
+            let at = last(ui, name);
+            ui.point_at(at);
+            let position = at;
+            ui.simulate([iced::Event::Mouse(iced::mouse::Event::CursorMoved {
+                position,
+            })]);
+        });
+    };
+    let card = |app: &mut App, event| drop(app.update(Message::StreamCard(event)));
+    let due = |app: &mut App| {
+        for turn in 0..9 {
+            card(app, Card::Due(turn));
+        }
+    };
+    let open = |app: &App| shows(app, "Watch stream");
+
+    onto(&mut app, "Ann Listed");
+    due(&mut app);
+    assert!(!open(&app), "Ann isn't live");
+    onto(&mut app, "Bob Listed");
+    assert!(!open(&app), "not before the pointer rests there");
+    due(&mut app);
+    assert!(open(&app));
+    // From the row to the card, which keeps it open, and off it.
+    card(&mut app, Card::Over(true));
+    let _ = app.update(Message::Side(crate::sidebar::Event::Point(
+        row_id(&room, "bob"),
+        false,
+    )));
+    card(&mut app, Card::Left);
+    assert!(open(&app));
+    card(&mut app, Card::Over(false));
+    // Onto another's row: its card comes even as this one closes.
+    onto(&mut app, "Cat Listed");
+    card(&mut app, Card::Left);
+    assert!(!open(&app));
+    due(&mut app);
+    assert_eq!(
+        app.client.state().stream_picture.as_ref().unwrap().user,
+        "cat"
+    );
+    let _ = app.update(Message::Side(crate::sidebar::Event::Point(
+        row_id(&room, "cat"),
+        false,
+    )));
+    card(&mut app, Card::Left);
+    assert!(!open(&app));
+    assert_eq!(app.client.state().stream_picture, None);
+}
+
+#[test]
 fn double_clicking_a_streamer_focuses_the_stream_without_opening_a_profile() {
     let (mut app, _folder, room) = in_call();
     super::change(&mut app, |state| {

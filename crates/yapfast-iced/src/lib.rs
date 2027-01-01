@@ -148,6 +148,7 @@ mod shell;
 mod sidebar;
 mod signin;
 mod status;
+mod stream_card;
 use yapfast_iced_kit::style;
 mod keybinds;
 mod shortcuts;

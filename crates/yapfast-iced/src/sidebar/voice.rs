@@ -116,7 +116,7 @@ impl<'a> super::View<'a> {
         live: Option<&yapfast_core::voice::Participant>,
     ) -> Element<'a, Message> {
         let theme = self.cx.look.theme;
-        let id = format!("person:{room}:{}", person.id);
+        let id = crate::stream_card::row_id(room, &person.id);
         let pointed = self.cx.pointed.side.as_deref() == Some(id.as_str());
         let marks = Marks::of(person, live);
         let opacity = if marks.elsewhere && !pointed {
@@ -300,9 +300,29 @@ impl<'a> super::View<'a> {
         } else {
             crate::call::Event::Profile(user.clone())
         };
+        let place = room.clone();
+        // Someone live, whose stream's latest picture shows beside the row.
+        let pictured = marks.streaming
+            && !marks.elsewhere
+            && !live.is_some_and(|live| live.local)
+            && self.cx.state.discord_user.as_ref() != Some(&user)
+            && crate::stream_card::on(theme);
         let drags = Drags::new(menu).click(Message::Call(click)).drag(move |_| {
             Message::Arrange(crate::arrange::Event::Take(room.clone(), user.clone()))
         });
+        let drags: Element<'a, Message> = if pictured {
+            let (room, user) = (place, person.id.clone());
+            crate::widgets::Arrives::new(drags, move |at| {
+                Message::StreamCard(crate::stream_card::Event::Row(
+                    room.clone(),
+                    user.clone(),
+                    at,
+                ))
+            })
+            .into()
+        } else {
+            drags.into()
+        };
         #[cfg(feature = "plugins")]
         if let Some(tip) = plugged.tip.filter(|_| !marks.elsewhere) {
             return tooltip(drags, controls::tip(theme, tip), tooltip::Position::Right)
@@ -325,7 +345,7 @@ impl<'a> super::View<'a> {
                         .gap(4)
                         .into()
                 }
-                None => drags.into(),
+                None => drags,
             };
         }
         // This account, in the call from another client.

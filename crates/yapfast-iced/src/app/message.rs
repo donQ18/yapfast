@@ -239,6 +239,8 @@ pub enum Message {
     Popover(crate::header_popovers::Event),
     /// Peeking at a row of the sidebar while Alt is held (`peek.rs`).
     Peek(crate::peek::Event),
+    /// The card of someone's live stream (`stream_card.rs`).
+    StreamCard(crate::stream_card::Event),
     /// A sidebar row dragged toward the conversation for a plugin
     /// (`row_drag.rs`).
     RowDrag(crate::row_drag::Event),

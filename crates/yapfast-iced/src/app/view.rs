@@ -649,6 +649,9 @@ impl App {
         if let Some(peek) = crate::peek::view(self, self.ctx()) {
             layers = layers.push(peek);
         }
+        if let Some(card) = crate::stream_card::view(self, self.ctx()) {
+            layers = layers.push(card);
+        }
         if let Some(face) = crate::rail::drag_face(self) {
             layers = layers.push(face);
         }

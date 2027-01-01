@@ -23,7 +23,7 @@ use crate::{
 pub mod device;
 pub mod person;
 pub mod share;
-mod share_panel;
+pub(crate) mod share_panel;
 pub mod soundboard;
 mod soundboard_panel;
 use device::DEVICE_WIDTH;

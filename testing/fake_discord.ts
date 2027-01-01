@@ -6686,6 +6686,14 @@ async function api(req: Request, path: string, origin: string): Promise<Response
     return json({ ...properties, roles: serverRoles, emojis: guild().emojis, stickers: [] });
   }
 
+  // Where a live stream's picture is, for whoever's pointer is on its
+  // streamer; only Bob's has one.
+  if (method === "GET" && (m = path.match(/^\/streams\/([^/]+)\/preview$/))) {
+    const stream = decodeURIComponent(m[1]!);
+    if (!stream.endsWith(`:${users.bob.id}`)) return json({ message: "404: Not Found", code: 0 }, 404);
+    return json({ url: `${new URL(req.url).origin}/stream-previews/bob.png` });
+  }
+
   // A live stream's preview, from its streamer: a JPEG as a data URI.
   if (method === "POST" && (m = path.match(/^\/streams\/([^/]+)\/preview$/))) {
     const stream = decodeURIComponent(m[1]!);
@@ -9743,6 +9751,14 @@ const server = Bun.serve<SocketData>({
     if (collectible) {
       if (collectible[2] === "animated") collectibleAnimations++;
       return new Response(collectiblePicture(collectible[1]!, collectible[2] === "animated"), { headers: { "content-type": "image/png" } });
+    }
+    if (req.method === "GET" && path === "/stream-previews/bob.png") {
+      const game = png(512, 288, (x, y) => {
+        const hill = 170 + 30 * Math.sin(x / 50);
+        if (Math.hypot(x - 400, y - 70) < 28) return [250, 220, 120, 255];
+        return y > hill ? [40, Math.round(150 - (y - hill) / 2), 70, 255] : [Math.round(60 + y / 3), Math.round(110 + y / 3), 200, 255];
+      });
+      return new Response(game, { headers: { "content-type": "image/png" } });
     }
     if (req.method === "GET" && /^\/(app-icons\/\d+\/[a-z0-9]+\.png|app-assets\/\d+\/[a-z0-9]+\.png|spotify\/[A-Za-z0-9]+)$/.test(path)) {
       return new Response(picture(path), { headers: { "content-type": "image/png" } });

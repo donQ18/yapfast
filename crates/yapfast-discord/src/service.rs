@@ -4974,6 +4974,14 @@ impl Discord {
         self.api.stream_preview(stream_key, thumbnail).await
     }
 
+    /// The latest picture Discord has of someone's live stream, at most
+    /// `limit` bytes. It isn't kept on disk: the next may come at the same
+    /// address.
+    pub async fn stream_picture(&self, stream_key: &str, limit: usize) -> Result<Vec<u8>> {
+        let url = self.api.stream_picture(stream_key).await?;
+        self.api.download_now(&url, limit).await
+    }
+
     /// Downloads a file from Discord's CDN, or a picture kept on disk.
     pub async fn download(&self, url: &str, limit: usize) -> Result<Vec<u8>> {
         self.fetch(url, limit, true).await

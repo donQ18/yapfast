@@ -465,7 +465,11 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
             app.peek.placing = entered && app.layout.peek_channels;
             // A DM's nameplate and moving decoration come as it's
             // pointed at; a peek follows the row.
-            return Task::batch([app.ask(), crate::peek::follow(app)]);
+            return Task::batch([
+                app.ask(),
+                crate::peek::follow(app),
+                crate::stream_card::follow(app),
+            ]);
         }
         // A click a plugin's manifest takes (Ctrl, Shift, Alt, the middle
         // button) goes to it in place of opening the room.

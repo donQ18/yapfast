@@ -275,6 +275,8 @@ pub struct App {
     pub popovers: crate::header_popovers::Popovers,
     /// The room peeked at while Alt is held over the sidebar.
     pub peek: crate::peek::Peeking,
+    /// The card over the row of someone live in a voice channel.
+    pub stream_card: crate::stream_card::Hovering,
     /// A row pressed while a plugin takes rows dragged beside
     /// (`row_drags`).
     pub row_drag: Option<crate::row_drag::RowDrag>,
@@ -494,6 +496,7 @@ impl App {
             drafts: Default::default(),
             popovers: Default::default(),
             peek: Default::default(),
+            stream_card: Default::default(),
             row_drag: None,
             folds: Default::default(),
             modal: Default::default(),
@@ -1065,6 +1068,7 @@ impl App {
             Message::Thread(event) => crate::thread::update(self, event),
             Message::Popover(event) => crate::header_popovers::popover_event(self, event),
             Message::Peek(event) => crate::peek::update(self, event),
+            Message::StreamCard(event) => crate::stream_card::update(self, event),
             Message::RowDrag(event) => crate::row_drag::update(self, event),
             Message::Fold(event) => crate::pane_fold::update(self, event),
             Message::Modal(event) => {

@@ -3716,6 +3716,12 @@ pub enum DiscordCommand {
     Peek {
         room: String,
     },
+    /// The latest picture Discord has of `user`'s live stream in `room`, for
+    /// the card over their row; [`Event::StreamPicture`] follows.
+    StreamPicture {
+        room: String,
+        user: String,
+    },
     /// A Discord DM's or channel's unread messages, for the inbox's
     /// Unreads tab: the oldest [`INBOX_UNREADS`] after `after`, the last
     /// item read there, or its newest that many without one;
@@ -5507,6 +5513,13 @@ pub enum Event {
     Peeked {
         room: String,
         result: Result<Vec<ChatMessage>, String>,
+    },
+    /// [`DiscordCommand::StreamPicture`]'s picture; none where Discord has
+    /// none yet, or it didn't come.
+    StreamPicture {
+        room: String,
+        user: String,
+        picture: Option<Arc<Picture>>,
     },
     /// [`DiscordCommand::Unreads`]'s messages, or why they didn't come.
     Unreads {

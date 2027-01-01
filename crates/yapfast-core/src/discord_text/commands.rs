@@ -85,6 +85,10 @@ pub fn command(
         peek(room, discord, channels, events);
         return;
     }
+    if let Command::Discord(DiscordCommand::StreamPicture { room, user }) = command {
+        stream_picture(room, user, discord.ok(), events);
+        return;
+    }
     if let Command::Discord(DiscordCommand::Unreads { room, after }) = command {
         unreads(room, after, discord, channels, events);
         return;
@@ -1124,6 +1128,46 @@ fn peek(
             }
         };
         let _ = events.send(Event::Peeked { room, result });
+    });
+}
+
+/// The most a stream's picture may weigh, and the size it's made at: what
+/// Discord's clients send, 512 by 288.
+const STREAM_PICTURE: usize = 2 * 1024 * 1024;
+const STREAM_PICTURE_SIZE: (u32, u32) = (512, 288);
+
+/// Fetches the latest picture of someone's live stream.
+fn stream_picture(
+    room: String,
+    user: String,
+    discord: Option<&Discord>,
+    events: &UnboundedSender<Event>,
+) {
+    let key = discord::parse_room(&room)
+        .map(|(guild, channel)| yapfast_discord::stream::key(guild, channel, &user));
+    let (discord, events) = (discord.cloned(), events.clone());
+    tokio::spawn(async move {
+        let picture = async {
+            let data = match discord?.stream_picture(&key?, STREAM_PICTURE).await {
+                Ok(data) => data,
+                Err(error) => {
+                    tracing::debug!(failure = ?yapfast_discord::api::request_failure(&error), "no picture of the stream");
+                    return None;
+                }
+            };
+            let (width, height) = STREAM_PICTURE_SIZE;
+            tokio::task::spawn_blocking(move || crate::chat::decode_picture(&data, width, height))
+                .await
+                .ok()
+                .flatten()
+                .map(Arc::new)
+        };
+        let picture = picture.await;
+        let _ = events.send(Event::StreamPicture {
+            room,
+            user,
+            picture,
+        });
     });
 }
 

@@ -48,7 +48,7 @@ fn send(event: ShareEvent) -> Message {
 }
 
 /// The ground of the tabs and of SD and HD.
-pub(super) fn well(theme: &Theme) -> Color {
+pub(crate) fn well(theme: &Theme) -> Color {
     let kept = if theme.dark { 0.76 } else { 0.94 };
     mix(theme.raised, Color::BLACK, kept)
 }

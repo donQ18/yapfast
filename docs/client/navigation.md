@@ -299,6 +299,9 @@ In a voice channel someone is in, each person's row shows them speaking
 (a green ring), muted or deafened, and LIVE while they stream, which
 watches the stream on a click, joining the call first. A click on the
 row opens their card at the pointer, and a right click their voice menu.
+The pointer resting on the row of someone live brings up the latest
+picture of their stream beside it, with Watch stream
+(`stream_card.rs`; `GET /streams/{key}/preview`), in Yapfast's own themes.
 In a narrow sidebar the name gives way first, cut with an ellipsis but
 keeping its start, and then the server tag and a plugin's badges drop,
 each whole, so that LIVE and the mute marks keep their room and nothing

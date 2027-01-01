@@ -63,6 +63,7 @@ mod server_settings;
 mod session;
 mod slash;
 mod stickers;
+mod stream_picture;
 mod threads;
 mod unreads;
 
@@ -357,6 +358,17 @@ pub struct Peek {
     /// Oldest first; `None` while they're on their way.
     pub messages: Option<Result<Vec<ChatMessage>, String>>,
 }
+
+/// The picture of someone's live stream, while the card over their row
+/// shows it. It goes when the card closes.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StreamPicture {
+    pub room: String,
+    pub user: String,
+    /// `None` while it's on its way, then the picture, if Discord has one.
+    pub picture: Option<Option<Arc<Picture>>>,
+}
+
 /// The most of this account's recent mentions Yapfast keeps, which is all
 /// Discord's page sends.
 pub const RECENT_MENTIONS: usize = 100;
@@ -1120,6 +1132,8 @@ pub struct AppState {
     /// The room peeked at, and its newest messages once they came, while
     /// the peek shows.
     pub peek: Option<Peek>,
+    /// The live stream whose card shows, and its picture once it came.
+    pub stream_picture: Option<StreamPicture>,
     /// The inbox's Unreads tab's messages while it shows, by room: `None`
     /// while asked for, then the page or why it didn't come.
     pub unreads: HashMap<String, Option<Result<chat::UnreadPage, String>>>,
@@ -2552,6 +2566,9 @@ pub enum Action {
     /// Peek at a room's newest messages without opening or reading it, as
     /// holding Alt over it in the channel list asks, or stop.
     Peek(Option<String>),
+    /// Show the picture Discord has of someone's live stream, by the voice
+    /// channel's room and their id, for the card over their row, or stop.
+    StreamPicture(Option<(String, String)>),
     /// Asks for these rooms' unread messages for the inbox's Unreads tab,
     /// those not asked for already, without opening or reading them.
     LoadUnreads(Vec<String>),
@@ -5148,6 +5165,7 @@ impl Application {
             Action::CloseDm(room) => self.close_dm(room),
             Action::ShowPins(shown) => self.show_pins(shown),
             Action::Peek(room) => self.peek(room),
+            Action::StreamPicture(stream) => self.stream_picture(stream),
             Action::LoadUnreads(rooms) => self.load_unreads(rooms),
             Action::UndoMarkRead {
                 room,
@@ -6416,6 +6434,11 @@ impl Application {
             Event::ThreadOpened { room, result } => self.thread_opened(room, result),
             Event::Pins { room, result } => self.pins_came(room, result),
             Event::Peeked { room, result } => self.peeked(room, result),
+            Event::StreamPicture {
+                room,
+                user,
+                picture,
+            } => self.stream_pictured(room, user, picture),
             Event::Unreads { room, result } => self.unreads_came(room, result),
             Event::RecentMentions { query, result } => self.recent_mentions_came(query, result),
             Event::GifCategories(result) => self.gif_categories_came(result),

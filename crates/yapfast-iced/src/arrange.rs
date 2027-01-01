@@ -168,6 +168,7 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
         Event::Take(place, user) => {
             app.call.stream_click = None;
             start_moving(app, place, user);
+            return crate::stream_card::close(app);
         }
         Event::Onto(room, over) => {
             if let Some(moving) = &mut app.sidebar.moving_person {
