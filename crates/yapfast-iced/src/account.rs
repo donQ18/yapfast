@@ -334,7 +334,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                 .color(theme.muted)
                 .wrapping(text::Wrapping::None),
         )
-    } else if theme.ash && !theme.packaged() && ctx.state.voice.sharing.is_some() {
+    } else if !theme.packaged() && ctx.state.voice.sharing.is_some() {
         // Sharing a screen comes before any status, as in Discord's panel.
         row![
             ctx.look

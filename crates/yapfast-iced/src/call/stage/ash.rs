@@ -1,7 +1,7 @@
 //! The call as Discord's own client shows it, for Discord Ceniza: on black,
 //! each person on their picture's colour, the controls in two rounded groups
-//! with Leave beside them, an invitation beside someone alone, and an empty
-//! voice channel over a glow. The other themes keep Yapfast's call.
+//! with Leave beside them, and an empty voice channel over a glow. The other
+//! themes keep Yapfast's call, and share the invitation beside someone alone.
 
 use std::sync::OnceLock;
 
@@ -217,10 +217,13 @@ fn rgb_of(colour: u32) -> Color {
 /// Whether the one tile on the stage has an invitation beside it: this
 /// account alone in a server's voice channel, with nothing large.
 pub(super) fn invites(app: &App, slots: &[Slot], focused: Option<usize>, full: bool) -> bool {
-    on(app)
-        && matches!(slots, [Slot::Person(_)])
-        && focused.is_none()
-        && !full
+    alone(app) && matches!(slots, [Slot::Person(_)]) && focused.is_none() && !full
+}
+
+/// Whether this account is alone in the server's voice channel shown, where
+/// the invitation says so.
+pub(super) fn alone(app: &App) -> bool {
+    !app.theme.packaged()
         && voice_here(app)
         && app.client.state().voice.participants.len() == 1
         && app
@@ -240,8 +243,19 @@ pub(super) fn halves(size: Size) -> [Rectangle; 2] {
 pub(super) fn invitation<'a>(app: &'a App, size: Size) -> Element<'a, Message> {
     let theme = &app.theme;
     let ink = theme.text;
-    let ground = rgb_of(GROUP);
-    let lit = theme.raised;
+    let discords = on(app);
+    // Black under a purple light as Discord's, or the other themes' tile.
+    let (ground, lit, line, mark) = if discords {
+        (
+            rgb_of(GROUP),
+            theme.raised,
+            rgb_of(0x2a_2a2e),
+            rgb_of(0x8f_6cd9),
+        )
+    } else {
+        (theme.wash(0.06), theme.wash(0.12), theme.line, theme.accent)
+    };
+    let tile = theme.raised;
     let invite = button(
         row![
             app.look().glyph(Icon::UserPlus, 18, ink),
@@ -262,14 +276,14 @@ pub(super) fn invitation<'a>(app: &'a App, size: Size) -> Element<'a, Message> {
             .into(),
         ),
         border: Border {
-            color: rgb_of(0x2a_2a2e),
+            color: line,
             width: 1.0,
             radius: 8.0.into(),
         },
         ..Default::default()
     });
     let words = column![
-        app.look().glyph(Icon::Volume, 44, rgb_of(0x8f_6cd9)),
+        app.look().glyph(Icon::Volume, 44, mark),
         text(tr("You're here alone. Invite someone to talk."))
             .size(15)
             .color(theme.secondary)
@@ -282,13 +296,17 @@ pub(super) fn invitation<'a>(app: &'a App, size: Size) -> Element<'a, Message> {
         .center_x(size.width)
         .center_y(size.height)
         .clip(true)
-        .style(|_| container::Style {
-            background: Some(Background::Gradient(
-                iced::gradient::Linear::new(iced::Radians(std::f32::consts::PI))
-                    .add_stop(0.0, rgb_of(0x2a_0c33))
-                    .add_stop(0.55, Color::BLACK)
-                    .into(),
-            )),
+        .style(move |_| container::Style {
+            background: Some(if !discords {
+                tile.into()
+            } else {
+                Background::Gradient(
+                    iced::gradient::Linear::new(iced::Radians(std::f32::consts::PI))
+                        .add_stop(0.0, rgb_of(0x2a_0c33))
+                        .add_stop(0.55, Color::BLACK)
+                        .into(),
+                )
+            }),
             border: crate::style::round(8),
             ..Default::default()
         })

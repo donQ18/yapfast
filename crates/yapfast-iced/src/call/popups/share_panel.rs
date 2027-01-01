@@ -1,8 +1,9 @@
-//! Sharing a screen as Discord's own client offers it, for Discord Ceniza:
+//! Sharing a screen as Discord's own client offers it, in the theme's colours:
 //! a panel over the window with the applications, the screens and the devices
 //! each on their tab, a large picture of each and a button over the one under
 //! the pointer; under them the stream's quality, SD or HD at a click, and a
-//! gear with the rest. The other themes keep Yapfast's menu.
+//! gear with the rest. A theme package, which draws its own, keeps Yapfast's
+//! menu.
 
 use iced::{
     Alignment, Border, Color, Element, Length, Padding, Task,
@@ -39,7 +40,7 @@ const GEAR_WIDTH: f32 = 244.0;
 
 /// Whether sharing is offered as Discord's client does.
 pub(super) fn on(theme: &Theme) -> bool {
-    theme.ash && !theme.packaged()
+    !theme.packaged()
 }
 
 fn send(event: ShareEvent) -> Message {
@@ -48,7 +49,14 @@ fn send(event: ShareEvent) -> Message {
 
 /// The ground of the tabs and of SD and HD.
 pub(super) fn well(theme: &Theme) -> Color {
-    mix(theme.raised, Color::BLACK, 0.76)
+    let kept = if theme.dark { 0.76 } else { 0.94 };
+    mix(theme.raised, Color::BLACK, kept)
+}
+
+/// The panel's ground a step towards the pointer's wash, `part` of the way:
+/// lighter on a dark theme, darker on a light one.
+pub(super) fn lifted(theme: &Theme, part: f32) -> Color {
+    mix(theme.wash(1.0), theme.raised, part)
 }
 
 /// How strongly the system's picture of a minimized window shows while the
@@ -251,7 +259,11 @@ fn choice<'a>(
     message: Message,
 ) -> Element<'a, Message> {
     let ground = well(theme);
-    let raised = mix(theme.raised, Color::WHITE, 0.985);
+    let raised = if theme.dark {
+        lifted(theme, 0.015)
+    } else {
+        theme.raised
+    };
     let lit = mix(ground, theme.raised, 0.5);
     button(container(face).center(Length::Fill))
         .padding(0)
@@ -346,7 +358,7 @@ fn source_card<'a>(
     let ring = if chosen {
         Some(theme.accent)
     } else {
-        over.then(|| mix(theme.raised, Color::WHITE, 0.86))
+        over.then(|| lifted(theme, 0.14))
     };
     if let Some(ring) = ring {
         layers = layers.push(
@@ -456,10 +468,7 @@ fn foot<'a>(ctx: crate::ctx::Ctx<'a>, share: &'a Share) -> Element<'a, Message> 
             .height(BAR),
         );
     }
-    let (rest, lit) = (
-        mix(theme.raised, Color::WHITE, 0.96),
-        mix(theme.raised, Color::WHITE, 0.92),
-    );
+    let (rest, lit) = (lifted(theme, 0.04), lifted(theme, 0.08));
     let gear = button(
         ctx.look
             .glyph(Icon::Settings, 20, theme.text)

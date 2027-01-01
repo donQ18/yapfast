@@ -36,6 +36,16 @@ fn in_call() -> (App, tempfile::TempDir, String) {
     (app, folder, room)
 }
 
+/// Dresses the window as a theme package does, whose menus stay Yapfast's.
+fn packaged(app: &mut App) {
+    let (dressed, _folder) = super::themed(
+        serde_json::json!({ "shape": { "borders": { "menu": "dashed" } } }),
+        &[],
+    );
+    app.theme = dressed.theme;
+    assert!(app.theme.packaged());
+}
+
 #[test]
 fn a_watched_stream_shares_its_voice_channels_chat() {
     use crate::call::stage;
@@ -532,6 +542,7 @@ fn the_share_menu_waits_for_its_own_listing_and_a_cancel_drops_it() {
 fn the_share_menu_fits_a_short_window_and_a_click_shares() {
     use crate::call::{Listing, ShareEvent};
     let (mut app, _folder, _) = in_call();
+    packaged(&mut app);
     app.shell.frame = Size::new(800.0, 560.0);
     crate::window_bar::fit_window(&mut app);
     // More than the window is tall: a screen, twelve windows, four cameras.
@@ -605,15 +616,14 @@ fn the_share_menu_fits_a_short_window_and_a_click_shares() {
     assert_eq!(app.call.popup, None);
 }
 
-/// Discord Ceniza offers what can be shared as Discord's client does: in
-/// tabs, with the quality at a click and the rest behind a gear.
+/// What can be shared is offered as Discord's client does: in tabs, with the
+/// quality at a click and the rest behind a gear.
 #[test]
-fn discord_ceniza_shares_from_discords_panel() {
+fn a_share_is_picked_in_discords_panel() {
     use crate::call::popups::share::{Setting, Tab};
     let size = Size::new(1200.0, 800.0);
     let spot = Point::new(300.0, 740.0);
     let (mut app, _folder, _) = in_call();
-    app.theme = app.themes.find("ash").expect("the theme");
     open_share_menu(&mut app, size, spot, sources(3), true);
     let share = |app: &App| {
         let share = app.call.share.as_ref().expect("the panel");
@@ -911,6 +921,7 @@ fn the_share_menus_settings_are_rows_that_open_their_choices_beside_them() {
     use iced::keyboard::{Key, key};
     let spot = Point::new(300.0, 640.0);
     let (mut app, _folder) = share_menu(Size::new(1200.0, 720.0), spot, sources(3), false);
+    packaged(&mut app);
     assert!(shows(&app, "Quality preset for the GPU encoder"));
     interact(&mut app, |ui| {
         ui.click("Higher quality").expect("GPU quality");
@@ -1071,7 +1082,9 @@ fn the_share_menus_audio_is_an_application_picked_beside_its_row() {
     let spot = Point::new(300.0, 640.0);
     // Where the audio can be one application's, its windows follow the
     // two choices there always are.
-    let (mut app, _folder) = share_menu(size, spot, sources(3), true);
+    let (mut app, _folder, _) = in_call();
+    packaged(&mut app);
+    open_share_menu(&mut app, size, spot, sources(3), true);
     interact(&mut app, |ui| {
         ui.click("Audio").expect("the audio row");
     });
@@ -1109,6 +1122,7 @@ fn the_share_menu_can_pick_playback_without_a_window() {
     let size = Size::new(1200.0, 720.0);
     let spot = Point::new(300.0, 640.0);
     let (mut app, _folder) = share_menu(size, spot, sources(0), false);
+    packaged(&mut app);
     let _ = crate::call::update(&mut app, Event::Close);
     let _ = crate::call::update(&mut app, Event::Open(Popup::Share));
     let count = app.call.share_listing.unwrap();
@@ -1156,6 +1170,7 @@ fn an_application_chosen_for_the_audio_is_found_again_or_everything_is_shared() 
     // As a new start has it: the application by its program, everything
     // shared until a window of it is listed.
     let (mut app, _folder, _) = in_call();
+    packaged(&mut app);
     remembered(&mut app, voice::StreamAudio::All);
     open_share_menu(&mut app, size, spot, sources(4), true);
     assert_eq!(audio(&app), voice::StreamAudio::Window(2));
@@ -1235,6 +1250,7 @@ fn the_soundboard_plays_for_the_call_unless_the_speaker_is_clicked() {
     use crate::app::Message;
 
     let (mut app, _folder, _) = in_call();
+    packaged(&mut app);
     super::change(&mut app, |state| {
         state.voice.soundboard = Some(
             [voice::SoundGroup {
@@ -1284,15 +1300,14 @@ fn the_soundboard_plays_for_the_call_unless_the_speaker_is_clicked() {
     );
 }
 
-/// Discord Ceniza's soundboard, as Discord's own: the pointer on a sound
+/// The soundboard, as Discord's own: the pointer on a sound
 /// brings up Preview and the star, the search finds one in any group, and a
 /// group folds under its heading.
 #[test]
-fn ash_shows_the_soundboard_as_discords_client_does() {
+fn the_soundboard_is_laid_out_as_discords_client_does() {
     use crate::{app::Message, call::popups::BoardEvent};
 
     let (mut app, _folder, _) = in_call();
-    app.theme = app.themes.find("ash").expect("the theme");
     let sound = |id: &str, name: &str, favorite| voice::SoundChoice {
         id: id.into(),
         name: name.into(),
@@ -1522,7 +1537,7 @@ fn clicking_the_docks_channel_line_opens_the_call() {
     });
     assert_eq!(app.client.state().selected.as_deref(), Some(room.as_str()));
     assert!(
-        shows(&app, &crate::call::stage::voice_description(&app)),
+        shows(&app, "You're here alone. Invite someone to talk."),
         "the call shows"
     );
 }
@@ -1563,7 +1578,13 @@ fn the_calls_stays_connected_hint_closes_for_good() {
     });
     let alone = crate::call::stage::voice_description(&app);
     assert!(alone.starts_with("You're here alone."), "{alone}");
+    // The invitation beside this account's tile says it instead, but for a
+    // theme package, which draws the call its own way.
+    assert!(!super::present(&app, &alone));
+    assert!(shows(&app, "You're here alone. Invite someone to talk."));
+    packaged(&mut app);
     assert!(shows(&app, &alone));
+    assert!(!super::present(&app, "Invite to Voice"));
 }
 
 #[test]
@@ -2507,6 +2528,7 @@ fn both_live_stream_quality_menus_mark_the_current_format_and_filter_presets() {
 #[test]
 fn stream_audio_can_change_while_sharing_without_picking_a_new_source() {
     let (mut app, _folder, _) = in_call();
+    packaged(&mut app);
     super::change(&mut app, |state| {
         state.voice.stream_audio = voice::StreamAudio::Window(42);
         state.voice.sharing = Some(voice::Sharing {

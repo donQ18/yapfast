@@ -1,8 +1,8 @@
-//! The call's soundboard as Discord's own client shows it, for Discord
-//! Ceniza: a search with the volume beside it, a column with each server's
+//! The call's soundboard as Discord's own client shows it, in the theme's
+//! colours: a search with the volume beside it, a column with each server's
 //! icon down the left, and the sounds three to a row under headings that
 //! fold. The pointer on a sound brings up Play over it, with Preview and the
-//! favourites' star at its sides. The other themes keep Yapfast's.
+//! favourites' star at its sides. A theme package keeps Yapfast's.
 
 use std::collections::HashSet;
 
@@ -19,7 +19,7 @@ use yapfast_core::{
     voice::{SoundChoice, SoundGroup, State},
 };
 
-use super::share_panel::well;
+use super::share_panel::{lifted, well};
 use crate::{
     app::{App, Message},
     call::Event,
@@ -266,7 +266,11 @@ pub(super) fn panel<'a>(ctx: Ctx<'a>, note: Option<&'static str>) -> Element<'a,
                 .align_y(Alignment::Center),
         );
     }
-    let rule = mix(theme.raised, Color::BLACK, 0.8);
+    let rule = if theme.dark {
+        mix(theme.raised, Color::BLACK, 0.8)
+    } else {
+        lifted(theme, 0.12)
+    };
     page = page.push(
         container(Space::new())
             .width(Length::Fill)
@@ -413,7 +417,7 @@ fn mark<'a>(ctx: Ctx<'a>, group: &Shown<'_>, side: u32, tile: bool) -> Element<'
             .radius(radius)
             .into();
     }
-    let ground = mix(theme.raised, Color::WHITE, 0.93);
+    let ground = lifted(theme, 0.07);
     container(
         text(initials(group.name))
             .size(across * 0.45)
@@ -523,12 +527,8 @@ fn sound_cell<'a>(
             Space::new(),
         ))
         .width(Length::Shrink);
-    let rest = mix(theme.raised, Color::WHITE, 0.955);
-    let ground = if over {
-        mix(theme.raised, Color::WHITE, 0.91)
-    } else {
-        rest
-    };
+    let rest = lifted(theme, 0.045);
+    let ground = if over { lifted(theme, 0.09) } else { rest };
     let base = button(container(face).center(Length::Fill).clip(true))
         .padding([0, 10])
         .width(width)
@@ -539,6 +539,7 @@ fn sound_cell<'a>(
             border: crate::style::round(8),
             ..Default::default()
         });
+    let play = if theme.dark { Color::WHITE } else { theme.text };
     let mut layers = stack![base].width(width).height(CELL);
     if over {
         let small = |icon, label: String, tint: Color, message| {
@@ -563,8 +564,8 @@ fn sound_cell<'a>(
             (Icon::Star, tr("Add to Favorites"), theme.text)
         };
         if plays {
-            layers = layers
-                .push(container(ctx.look.glyph(Icon::Play, 20, Color::WHITE)).center(Length::Fill));
+            layers =
+                layers.push(container(ctx.look.glyph(Icon::Play, 20, play)).center(Length::Fill));
         }
         layers = layers.push(
             container(

@@ -611,8 +611,9 @@ pub fn call_panel(app: &App) -> Element<'_, Message> {
     let theme = &app.theme;
     let description = voice_description(app);
     let hint = [tr(CALL_HINT), tr(VOICE_HINT)].contains(&description.as_str());
-    // Discord's client says nothing over a channel's call.
-    let quiet = ash::on(app) && !app.header.direct;
+    // Discord's client says nothing over a channel's call, and the invitation
+    // says that this account is alone.
+    let quiet = ash::on(app) && !app.header.direct || ash::alone(app);
     let words: Element<'_, Message> = if quiet || hint && app.layout.hide_voice_hint {
         Space::new().width(Length::Fill).into()
     } else {
