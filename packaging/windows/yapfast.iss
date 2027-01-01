@@ -97,3 +97,6 @@ Filename: "{app}\yapfast.exe"; Description: "{cm:LaunchProgram,Yapfast}"; Flags:
 ; Before the files go: discord:// links open in the app that had them again,
 ; if Settings claimed them for this Yapfast.
 Filename: "{app}\yapfast.exe"; Parameters: "--release-discord-links"; Flags: runhidden waituntilterminated; RunOnceId: "ReleaseDiscordLinks"
+; The task of "Always run as administrator" (src/administrator.rs), where that's
+; on; Windows asks before it goes.
+Filename: "{app}\yapfast.exe"; Parameters: "--forget-administrator"; Flags: runhidden waituntilterminated; RunOnceId: "ForgetAdministrator"

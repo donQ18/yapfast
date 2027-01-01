@@ -208,6 +208,10 @@ fn main() -> Result<()> {
             protocol::set_discord_enabled(&yapfast_core::default_directory()?, false)
                 .context("could not give Discord links back")
         }
+        #[cfg(feature = "desktop")]
+        [argument] if argument == FORGET_ADMINISTRATOR => {
+            administrator::forget().context("could not remove the administrator task")
+        }
         [argument] if argument == "--smoke-test" => {
             runtime.block_on(runtime.spawn(yapfast_core::check_build()))?;
             println!(
@@ -600,6 +604,11 @@ const OPEN_LINK: &str = "--open-link";
 /// Gives `discord:` back to the app that had it; the uninstaller runs it.
 #[cfg(feature = "desktop")]
 const RELEASE_DISCORD_LINKS: &str = "--release-discord-links";
+
+/// Removes the task that starts Yapfast as administrator, where there is
+/// one; Windows' uninstaller runs it.
+#[cfg(feature = "desktop")]
+const FORGET_ADMINISTRATOR: &str = "--forget-administrator";
 
 /// The link after `--open-link`, taking both, and anything after them, out
 /// of `arguments`. Windows writes a link into the registered command line

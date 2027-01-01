@@ -45,6 +45,17 @@ pub fn set(on: bool) -> std::io::Result<()> {
     }
 }
 
+/// Turns it off where it's on for this copy, as uninstalling does: the task
+/// would go on naming a program that's gone. Windows asks, as it did for
+/// turning it on.
+pub fn forget() -> std::io::Result<()> {
+    if on() == Some(true) {
+        set(false)
+    } else {
+        Ok(())
+    }
+}
+
 /// Starts Yapfast again as administrator with `arguments`, where the person
 /// asked for it and this start isn't. Whether it did, and this start is to
 /// end.

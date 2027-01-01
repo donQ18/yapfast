@@ -178,6 +178,7 @@ scan code); other keys are never logged.
 Settings → Window → "Always run as administrator" lets the hook hear those
 programs too: Yapfast then starts through a scheduled task with the account's
 highest privileges, which Windows asks about once (`src/administrator.rs`).
+Uninstalling removes the task with `yapfast.exe --forget-administrator`.
 
 The hooks heard nothing while Yapfast's own window had the focus, in every
 release up to 0.4.1 (issue #249): keybinds worked with another app in front
